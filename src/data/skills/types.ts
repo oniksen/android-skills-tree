@@ -10,4 +10,6 @@ export interface Skill {
   sortOrder: number;
   requiredForLevelUp: boolean;
   studyMaterial?: string;
+  /** Anchor of the section covering this skill in its category's study material. */
+  studyAnchor?: string;
 }

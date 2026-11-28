@@ -20,6 +20,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 1,
     requiredForLevelUp: true,
+    studyAnchor: "peremennye",
   },
   {
     id: "junior-osnovy-tipy",
@@ -38,6 +39,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 2,
     requiredForLevelUp: true,
+    studyAnchor: "tipy-dannyh",
   },
   {
     id: "junior-osnovy-uslov",
@@ -57,6 +59,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 3,
     requiredForLevelUp: true,
+    studyAnchor: "uslovnye-konstruktsii",
   },
   {
     id: "junior-osnovy-cikly",
@@ -75,6 +78,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 4,
     requiredForLevelUp: true,
+    studyAnchor: "tsikly",
   },
   {
     id: "junior-osnovy-funkc",
@@ -94,6 +98,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 5,
     requiredForLevelUp: true,
+    studyAnchor: "funktsii",
   },
   {
     id: "junior-osnovy-oop",
@@ -114,6 +119,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 6,
     requiredForLevelUp: true,
+    studyAnchor: "oop-osnovy",
   },
   {
     id: "junior-osnovy-coll",
@@ -133,6 +139,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 7,
     requiredForLevelUp: true,
+    studyAnchor: "kollektsii",
   },
   {
     id: "junior-osnovy-oshibki",
@@ -152,6 +159,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 8,
     requiredForLevelUp: true,
+    studyAnchor: "obrabotka-oshibok",
   },
   {
     id: "junior-osnovy-algo",
@@ -170,6 +178,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 9,
     requiredForLevelUp: false,
+    studyAnchor: "osnovy-algoritmov",
   },
 
   // ============================
@@ -193,6 +202,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 1,
     requiredForLevelUp: true,
+    studyAnchor: "struktura-kotlin-fayla",
   },
   {
     id: "junior-kotlin-null",
@@ -212,6 +222,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 2,
     requiredForLevelUp: true,
+    studyAnchor: "nullable-i-non-null-tipy",
   },
   {
     id: "junior-kotlin-data",
@@ -230,6 +241,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 3,
     requiredForLevelUp: true,
+    studyAnchor: "sintaksis-data-class",
   },
   {
     id: "junior-kotlin-properties",
@@ -247,6 +259,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 4,
     requiredForLevelUp: false,
+    studyAnchor: "obyavlenie-svoystv-val-i-var",
   },
   {
     id: "junior-kotlin-object",
@@ -265,6 +278,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 5,
     requiredForLevelUp: false,
+    studyAnchor: "object-declaration",
   },
   {
     id: "junior-kotlin-ext",
@@ -283,6 +297,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 6,
     requiredForLevelUp: false,
+    studyAnchor: "sintaksis-extension-functions",
   },
   {
     id: "junior-kotlin-lambda",
@@ -302,6 +317,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 7,
     requiredForLevelUp: false,
+    studyAnchor: "sintaksis-lambda-expression",
   },
   {
     id: "junior-kotlin-hof",
@@ -319,6 +335,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 8,
     requiredForLevelUp: false,
+    studyAnchor: "funktsiya-kak-parametr",
   },
   {
     id: "junior-kotlin-scope",
@@ -338,6 +355,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 9,
     requiredForLevelUp: false,
+    studyAnchor: "let",
   },
   {
     id: "junior-kotlin-enum",
@@ -356,6 +374,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 10,
     requiredForLevelUp: false,
+    studyAnchor: "sintaksis-enum-class",
   },
   {
     id: "junior-kotlin-sealed",
@@ -373,6 +392,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 11,
     requiredForLevelUp: false,
+    studyAnchor: "sintaksis-sealed-class",
   },
   {
     id: "junior-kotlin-packages",
@@ -392,6 +412,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 12,
     requiredForLevelUp: false,
+    studyAnchor: "obyavlenie-paketa",
   },
   {
     id: "junior-kotlin-generics",
@@ -409,6 +430,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 13,
     requiredForLevelUp: false,
+    studyAnchor: "parametry-tipov-t-e-k-v",
   },
 
   // ============================
@@ -432,6 +454,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 1,
     requiredForLevelUp: true,
+    studyAnchor: "android-studio",
   },
   {
     id: "junior-android-project",
@@ -450,6 +473,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 2,
     requiredForLevelUp: true,
+    studyAnchor: "proekt-i-moduli",
   },
   {
     id: "junior-android-gradle",
@@ -470,6 +494,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 3,
     requiredForLevelUp: true,
+    studyAnchor: "gradle",
   },
   {
     id: "junior-android-manifest",
@@ -490,6 +515,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 4,
     requiredForLevelUp: true,
+    studyAnchor: "androidmanifest",
   },
   {
     id: "junior-android-resources",
@@ -509,6 +535,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 5,
     requiredForLevelUp: true,
+    studyAnchor: "resources",
   },
   {
     id: "junior-android-context",
@@ -528,6 +555,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 6,
     requiredForLevelUp: true,
+    studyAnchor: "context-i-application",
   },
   {
     id: "junior-android-layouts",
@@ -547,6 +575,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 7,
     requiredForLevelUp: true,
+    studyAnchor: "layouts-xml",
   },
   {
     id: "junior-android-view",
@@ -569,6 +598,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 8,
     requiredForLevelUp: true,
+    studyAnchor: "view-i-viewgroup",
   },
   {
     id: "junior-android-lifecycle",
@@ -589,6 +619,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 9,
     requiredForLevelUp: true,
+    studyAnchor: "activity-lifecycle",
   },
   {
     id: "junior-android-intent",
@@ -611,6 +642,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 10,
     requiredForLevelUp: false,
+    studyAnchor: "intent-i-activity-result-api",
   },
   {
     id: "junior-android-permissions",
@@ -630,6 +662,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 11,
     requiredForLevelUp: false,
+    studyAnchor: "permissions",
   },
   {
     id: "junior-android-task",
@@ -648,6 +681,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 12,
     requiredForLevelUp: false,
+    studyAnchor: "task-i-back-stack",
   },
   {
     id: "junior-android-main-thread",
@@ -666,6 +700,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 13,
     requiredForLevelUp: true,
+    studyAnchor: "main-thread-i-anr",
   },
   {
     id: "junior-android-toast",
@@ -684,6 +719,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 14,
     requiredForLevelUp: false,
+    studyAnchor: "toast-dialog-i-snackbar",
   },
   {
     id: "junior-android-notifications",
@@ -702,6 +738,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 15,
     requiredForLevelUp: false,
+    studyAnchor: "notifications",
   },
   {
     id: "junior-android-security",
@@ -720,6 +757,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 16,
     requiredForLevelUp: false,
+    studyAnchor: "android-security-basics",
   },
 
   // ============================
@@ -742,6 +780,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 1,
     requiredForLevelUp: true,
+    studyAnchor: "textview",
   },
   {
     id: "junior-ui-button",
@@ -760,6 +799,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 2,
     requiredForLevelUp: true,
+    studyAnchor: "button",
   },
   {
     id: "junior-ui-imageview",
@@ -781,6 +821,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 3,
     requiredForLevelUp: true,
+    studyAnchor: "imageview",
   },
   {
     id: "junior-ui-edittext",
@@ -799,6 +840,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 4,
     requiredForLevelUp: true,
+    studyAnchor: "edittext",
   },
   {
     id: "junior-ui-linear",
@@ -817,6 +859,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 5,
     requiredForLevelUp: true,
+    studyAnchor: "linearlayout",
   },
   {
     id: "junior-ui-constraint",
@@ -836,6 +879,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 6,
     requiredForLevelUp: true,
+    studyAnchor: "constraintlayout",
   },
   {
     id: "junior-ui-viewbinding",
@@ -854,6 +898,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 7,
     requiredForLevelUp: true,
+    studyAnchor: "view-binding",
   },
   {
     id: "junior-ui-recyclerview",
@@ -873,6 +918,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 8,
     requiredForLevelUp: true,
+    studyAnchor: "recyclerview-basics",
   },
   {
     id: "junior-ui-style",
@@ -893,6 +939,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 9,
     requiredForLevelUp: false,
+    studyAnchor: "styles-themes-i-material-3",
   },
   {
     id: "junior-ui-dimensions",
@@ -912,6 +959,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 10,
     requiredForLevelUp: false,
+    studyAnchor: "razmery-i-accessibility",
   },
   {
     id: "junior-ui-compose-basics",
@@ -931,6 +979,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 11,
     requiredForLevelUp: true,
+    studyAnchor: "jetpack-compose-basics",
   },
 
   // ============================
@@ -953,6 +1002,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 1,
     requiredForLevelUp: true,
+    studyAnchor: "sharedpreferences-i-datastore",
   },
   {
     id: "junior-data-files",
@@ -972,6 +1022,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 2,
     requiredForLevelUp: false,
+    studyAnchor: "files-i-storage",
   },
   {
     id: "junior-data-sqlite",
@@ -991,6 +1042,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 3,
     requiredForLevelUp: false,
+    studyAnchor: "sqlite-i-sql",
   },
   {
     id: "junior-data-room",
@@ -1011,6 +1063,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 4,
     requiredForLevelUp: true,
+    studyAnchor: "room-basics",
   },
   {
     id: "junior-data-json",
@@ -1030,6 +1083,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 5,
     requiredForLevelUp: false,
+    studyAnchor: "json-i-serialization",
   },
   {
     id: "junior-data-http",
@@ -1050,6 +1104,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 6,
     requiredForLevelUp: true,
+    studyAnchor: "http-i-rest",
   },
   {
     id: "junior-data-retrofit",
@@ -1073,6 +1128,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 7,
     requiredForLevelUp: true,
+    studyAnchor: "retrofit-basics",
   },
   {
     id: "junior-data-dto",
@@ -1091,6 +1147,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 8,
     requiredForLevelUp: false,
+    studyAnchor: "dto-i-data-mapping",
   },
 
   // ============================
@@ -1113,6 +1170,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 1,
     requiredForLevelUp: false,
+    studyAnchor: "thread-i-concurrency",
   },
   {
     id: "junior-async-handler",
@@ -1131,6 +1189,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 2,
     requiredForLevelUp: false,
+    studyAnchor: "handler",
   },
   {
     id: "junior-async-looper",
@@ -1148,6 +1207,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 3,
     requiredForLevelUp: false,
+    studyAnchor: "looper-i-messagequeue",
   },
   {
     id: "junior-async-coroutines",
@@ -1167,6 +1227,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 4,
     requiredForLevelUp: true,
+    studyAnchor: "coroutines-basics",
   },
   {
     id: "junior-async-dispatchers",
@@ -1185,6 +1246,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 5,
     requiredForLevelUp: true,
+    studyAnchor: "dispatchers",
   },
   {
     id: "junior-async-suspend",
@@ -1204,6 +1266,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 6,
     requiredForLevelUp: true,
+    studyAnchor: "suspend-functions-i-cancellation",
   },
   {
     id: "junior-async-flow",
@@ -1223,6 +1286,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 7,
     requiredForLevelUp: true,
+    studyAnchor: "flow-basics",
   },
 
   // ============================
@@ -1245,6 +1309,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 1,
     requiredForLevelUp: false,
+    studyAnchor: "mvc",
   },
   {
     id: "junior-arch-mvp",
@@ -1263,6 +1328,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 2,
     requiredForLevelUp: false,
+    studyAnchor: "mvp",
   },
   {
     id: "junior-arch-mvvm",
@@ -1283,6 +1349,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 3,
     requiredForLevelUp: true,
+    studyAnchor: "mvvm",
   },
   {
     id: "junior-arch-livedata",
@@ -1301,6 +1368,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 4,
     requiredForLevelUp: false,
+    studyAnchor: "livedata-basics",
   },
   {
     id: "junior-arch-viewmodel",
@@ -1321,6 +1389,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 5,
     requiredForLevelUp: true,
+    studyAnchor: "viewmodel",
   },
   {
     id: "junior-arch-repository",
@@ -1339,6 +1408,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 6,
     requiredForLevelUp: true,
+    studyAnchor: "repository",
   },
   {
     id: "junior-arch-uistate",
@@ -1357,6 +1427,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 7,
     requiredForLevelUp: true,
+    studyAnchor: "ui-state",
   },
   {
     id: "junior-arch-udf",
@@ -1375,6 +1446,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 8,
     requiredForLevelUp: false,
+    studyAnchor: "odnostoronniy-potok-dannyh",
   },
   {
     id: "junior-arch-di",
@@ -1394,6 +1466,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 9,
     requiredForLevelUp: false,
+    studyAnchor: "dependency-injection-basics",
   },
 
   // ============================
@@ -1417,6 +1490,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 1,
     requiredForLevelUp: true,
+    studyAnchor: "fragment",
   },
   {
     id: "junior-nav-navigation",
@@ -1437,6 +1511,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 2,
     requiredForLevelUp: false,
+    studyAnchor: "navigation-component",
   },
   {
     id: "junior-nav-service",
@@ -1457,6 +1532,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 3,
     requiredForLevelUp: false,
+    studyAnchor: "service",
   },
   {
     id: "junior-nav-broadcast",
@@ -1476,6 +1552,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 4,
     requiredForLevelUp: false,
+    studyAnchor: "broadcastreceiver",
   },
   {
     id: "junior-nav-content-provider",
@@ -1493,6 +1570,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 5,
     requiredForLevelUp: false,
+    studyAnchor: "contentprovider-basics",
   },
 
   // ============================
@@ -1519,6 +1597,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 1,
     requiredForLevelUp: true,
+    studyAnchor: "junit-i-unit-testing",
   },
   {
     id: "junior-test-espresso",
@@ -1538,6 +1617,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 2,
     requiredForLevelUp: false,
+    studyAnchor: "espresso-basics",
   },
   {
     id: "junior-test-mockk",
@@ -1557,6 +1637,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 3,
     requiredForLevelUp: false,
+    studyAnchor: "test-doubles-i-mockk",
   },
 
   // ============================
@@ -1582,6 +1663,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 1,
     requiredForLevelUp: true,
+    studyAnchor: "git",
   },
   {
     id: "junior-tools-logcat",
@@ -1603,6 +1685,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 2,
     requiredForLevelUp: true,
+    studyAnchor: "logcat-i-debugging",
   },
   {
     id: "junior-tools-build",
@@ -1622,6 +1705,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "medium",
     sortOrder: 3,
     requiredForLevelUp: false,
+    studyAnchor: "build-variants-i-apk-aab",
   },
   {
     id: "junior-tools-adb",
@@ -1641,6 +1725,7 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 4,
     requiredForLevelUp: false,
+    studyAnchor: "adb-basics",
   },
   {
     id: "junior-tools-dependencies",
@@ -1660,5 +1745,6 @@ export const juniorSkills: Skill[] = [
     difficulty: "easy",
     sortOrder: 5,
     requiredForLevelUp: false,
+    studyAnchor: "dependencies-i-version-catalogs",
   },
 ];

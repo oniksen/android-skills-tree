@@ -174,4 +174,16 @@ describe("StudyMarkdownRenderer", () => {
     expect(html).toContain('class="study-markdown"');
     expect(html).toContain("Просто текст без заголовка.");
   });
+
+  it("даёт разделу с якорем id для глубокой ссылки", () => {
+    const html = renderToStaticMarkup(
+      <StudyMarkdownRenderer
+        content={"# Тема\n\n## 1. Android Studio {#android-studio}\n\nТекст."}
+      />,
+    );
+
+    expect(html).toContain('id="android-studio"');
+    expect(html).toContain('aria-labelledby="android-studio-title"');
+    expect(html).not.toContain("{#android-studio}");
+  });
 });

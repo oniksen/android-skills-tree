@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryHref, skillDetailHref } from "./viewport";
+import { categoryHref, skillDetailHref, skillStudyHref } from "./viewport";
 
 describe("categoryHref", () => {
   it("builds the category page path", () => {
@@ -18,5 +18,24 @@ describe("skillDetailHref", () => {
 
   it("falls back to the tree for an unknown skill", () => {
     expect(skillDetailHref("junior", "no-such-skill")).toBe("/tree/junior");
+  });
+});
+
+describe("skillStudyHref", () => {
+  it("points to the study-material section that covers the skill", () => {
+    expect(skillStudyHref("junior", "junior-android-studio")).toBe(
+      "/tree/junior/skill/junior-android-studio/study#android-studio",
+    );
+  });
+
+  it("uses the first section of a grouped material", () => {
+    expect(skillStudyHref("junior", "junior-kotlin-scope")).toBe(
+      "/tree/junior/skill/junior-kotlin-scope/study#let",
+    );
+  });
+
+  it("returns undefined when the skill has no study anchor", () => {
+    expect(skillStudyHref("middle", "middle-kotlin-generics")).toBeUndefined();
+    expect(skillStudyHref("junior", "no-such-skill")).toBeUndefined();
   });
 });

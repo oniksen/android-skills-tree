@@ -40,4 +40,13 @@ describe("SkillDetailContent", () => {
 
     expect(html).toContain("Информация о вопросах квиза");
   });
+
+  it("renders a link icon for the matching study section", () => {
+    const href = "/tree/junior/skill/junior-kotlin-sintaks/study#struktura-kotlin-fayla";
+    const html = render(<SkillDetailContent {...props} studyHref={href} />);
+
+    expect(html).toContain(`href="${href}"`);
+    expect(html).toContain('aria-label="Перейти к разделу учебного материала"');
+    expect(html).not.toContain("lucide-book-open");
+  });
 });

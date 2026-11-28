@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { Check, BookOpen } from "lucide-react";
+import { Check, Link2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/shared/lib/toast-context";
 import DifficultyBadge from "@/shared/ui/DifficultyBadge";
@@ -61,10 +61,11 @@ export default function SkillDetailContent({
           {studyHref && (
             <Link
               href={studyHref}
-              aria-label="Учебный материал"
+              aria-label="Перейти к разделу учебного материала"
+              title="Перейти к разделу учебного материала"
               className="inline-flex items-center justify-center rounded-md p-1 text-blue-600 transition-colors hover:text-blue-500"
             >
-              <BookOpen className="h-5 w-5" />
+              <Link2 className="h-5 w-5" />
             </Link>
           )}
         </div>

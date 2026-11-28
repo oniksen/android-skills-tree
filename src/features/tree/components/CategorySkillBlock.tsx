@@ -1,6 +1,7 @@
 "use client";
 
 import type { Skill } from "@/data";
+import { skillStudyHref } from "@/lib/viewport";
 import { useSkillDetail } from "@/hooks/useSkillDetail";
 import CelebrationModal from "@/shared/ui/CelebrationModal";
 import SkillDetailContent from "./SkillDetailContent";
@@ -31,9 +32,7 @@ export default function CategorySkillBlock({
     clearLevelUp,
   } = useSkillDetail(skill.id);
 
-  const studyHref = skill.studyMaterial
-    ? `/tree/${slug}/skill/${skill.id}/study`
-    : undefined;
+  const studyHref = skillStudyHref(slug, skill.id);
 
   return (
     <>

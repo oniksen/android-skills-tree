@@ -1,5 +1,10 @@
 import { notFound } from "next/navigation";
-import { getCategoriesByLevelId, getLevelBySlug, getSkillById } from "@/data";
+import {
+  getCategoriesByLevelId,
+  getCategoryById,
+  getLevelBySlug,
+  getSkillById,
+} from "@/data";
 import StudyMaterialPage from "@/features/study/components/StudyMaterialPage";
 import StudyMaterialContent from "@/features/study/components/StudyMaterialContent";
 import { fetchStudyMaterial } from "@/features/study/study-material";
@@ -19,7 +24,8 @@ export default async function StudyMaterialRoute({
   );
   if (!belongsToLevel) return notFound();
 
-  const materialId = skill.studyMaterial;
+  const materialId =
+    skill.studyMaterial ?? getCategoryById(skill.categoryId)?.studyMaterial;
   if (!materialId) return notFound();
 
   // Render the registry lookup on the server: keeps ~1 MB of study text out of
