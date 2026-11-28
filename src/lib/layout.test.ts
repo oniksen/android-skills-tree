@@ -32,8 +32,8 @@ describe("pageWidthFor", () => {
     }
   });
 
-  it("keeps the profile compact after achievements moved to the dashboard", () => {
-    expect(pageWidthFor("/profile")).toBe("default");
+  it("keeps the profile full width like the other collection pages", () => {
+    expect(pageWidthFor("/profile")).toBe("wide");
   });
 
   it("gives quiz and login their own widths", () => {

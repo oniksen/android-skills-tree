@@ -10,8 +10,6 @@ interface PageHeroProps {
   leading?: ReactNode;
   /** Summary card shown on the right on wide screens. */
   aside?: ReactNode;
-  /** Row alignment on wide screens; `stretch` matches card heights. */
-  align?: "start" | "stretch";
 }
 
 /**
@@ -25,14 +23,9 @@ export default function PageHero({
   meta,
   leading,
   aside,
-  align = "start",
 }: PageHeroProps) {
   return (
-    <section
-      className={`grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] ${
-        align === "stretch" ? "xl:items-stretch" : "xl:items-start"
-      }`}
-    >
+    <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] xl:items-start">
       <div className="flex min-w-0 items-center gap-4">
         {leading}
         <div className="min-w-0">
@@ -45,7 +38,7 @@ export default function PageHero({
           {meta && <div className="mt-3">{meta}</div>}
         </div>
       </div>
-      {aside ? <div className="h-full min-w-0">{aside}</div> : null}
+      {aside ? <div className="min-w-0">{aside}</div> : null}
     </section>
   );
 }

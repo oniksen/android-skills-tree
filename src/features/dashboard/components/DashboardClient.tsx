@@ -160,47 +160,8 @@ export default function DashboardClient() {
         transition={{ duration: 0.4, ease: EASE }}
       >
         <PageHero
-          align="stretch"
           title="Дашборд"
           description={`Ваш прогресс и следующий шаг${nextLevel ? ` на пути к ${nextLevel.name}` : " в финальном грейде"}.`}
-          meta={
-            <div className="max-w-2xl">
-              <ContinueLearningCard
-                target={continueTarget}
-                href={
-                  continueTarget
-                    ? skillDetailHref(currentLevel.slug, continueTarget.skillId)
-                    : undefined
-                }
-                studyHref={
-                  continueTarget
-                    ? skillStudyHref(currentLevel.slug, continueTarget.skillId)
-                    : undefined
-                }
-              />
-            </div>
-          }
-          aside={
-            <LevelProgressCard
-              levelName={currentLevel.name}
-              levelNumber={currentLevelIndex + 1}
-              totalLevels={levels.length}
-              score={levelScore}
-              requiredScore={requiredScore}
-              maxScore={levelMaxScore}
-              categoriesDone={categoriesDone}
-              categoriesTotal={levelCategories.length}
-              requiredSkillsDone={requiredSkillsDone}
-              requiredSkillsTotal={requiredSkills.length}
-              subtopicPercent={calcLevelCompletionPercent(
-                currentLevel.id,
-                assessmentMap,
-              )}
-              totalScore={progress?.totalScore ?? 0}
-              levelColor={levelColors[currentLevel.slug] || "text-blue-400"}
-              isMaxLevel={isMaxLevel}
-            />
-          }
         />
       </motion.div>
 
@@ -208,6 +169,63 @@ export default function DashboardClient() {
         initial="hidden"
         animate="visible"
         variants={{ visible: { transition: { staggerChildren: 0.08 } } }}
+        className="grid gap-4 md:grid-cols-2 xl:grid-cols-12"
+      >
+        <motion.div variants={cardVariants} className="h-full xl:col-span-4">
+          <LevelProgressCard
+            levelName={currentLevel.name}
+            levelNumber={currentLevelIndex + 1}
+            totalLevels={levels.length}
+            score={levelScore}
+            requiredScore={requiredScore}
+            maxScore={levelMaxScore}
+            categoriesDone={categoriesDone}
+            categoriesTotal={levelCategories.length}
+            requiredSkillsDone={requiredSkillsDone}
+            requiredSkillsTotal={requiredSkills.length}
+            subtopicPercent={calcLevelCompletionPercent(
+              currentLevel.id,
+              assessmentMap,
+            )}
+            totalScore={progress?.totalScore ?? 0}
+            levelColor={levelColors[currentLevel.slug] || "text-blue-400"}
+            isMaxLevel={isMaxLevel}
+          />
+        </motion.div>
+
+        <motion.div variants={cardVariants} className="h-full xl:col-span-4">
+          <ContinueLearningCard
+            target={continueTarget}
+            href={
+              continueTarget
+                ? skillDetailHref(currentLevel.slug, continueTarget.skillId)
+                : undefined
+            }
+            studyHref={
+              continueTarget
+                ? skillStudyHref(currentLevel.slug, continueTarget.skillId)
+                : undefined
+            }
+          />
+        </motion.div>
+
+        <motion.div variants={cardVariants} className="h-full xl:col-span-4">
+          <AchievementsShowcase
+            compact
+            catalog={catalog}
+            earnedIds={earnedIds}
+            achievements={achievements}
+            assessmentMap={assessmentMap}
+            longestStreak={longestStreak}
+            projectMap={projectMap}
+          />
+        </motion.div>
+      </motion.div>
+
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        variants={{ visible: { transition: { staggerChildren: 0.08, delayChildren: 0.08 } } }}
         className="grid gap-4 md:grid-cols-2 xl:grid-cols-12"
       >
         <motion.div variants={cardVariants} className="h-full xl:col-span-4">
@@ -248,22 +266,6 @@ export default function DashboardClient() {
             groqConfigured={groqConfigured}
           />
         </motion.div>
-
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE, delay: 0.12 }}
-      >
-        <AchievementsShowcase
-          catalog={catalog}
-          earnedIds={earnedIds}
-          achievements={achievements}
-          assessmentMap={assessmentMap}
-          longestStreak={longestStreak}
-          projectMap={projectMap}
-        />
       </motion.div>
     </div>
   );

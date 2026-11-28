@@ -6,6 +6,7 @@ const WIDE_PAGES = new Set([
   "/projects",
   "/shop",
   "/achievements",
+  "/profile",
 ]);
 
 /**
