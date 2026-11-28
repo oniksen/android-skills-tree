@@ -26,7 +26,7 @@ export default function LevelRequirementsCard({
   }
 
   return (
-    <div className="group relative card-surface overflow-hidden rounded-lg p-6 transition-colors duration-200 hover:border-emerald-500/40">
+    <div className="group relative card-surface h-full overflow-hidden rounded-lg p-6 transition-colors duration-200 hover:border-emerald-500/40">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">
         Что нужно для {nextLevelName}

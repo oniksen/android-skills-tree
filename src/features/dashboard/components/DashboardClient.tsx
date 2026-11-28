@@ -160,6 +160,7 @@ export default function DashboardClient() {
         transition={{ duration: 0.4, ease: EASE }}
       >
         <PageHero
+          align="stretch"
           title="Дашборд"
           description={`Ваш прогресс и следующий шаг${nextLevel ? ` на пути к ${nextLevel.name}` : " в финальном грейде"}.`}
           meta={
@@ -207,9 +208,9 @@ export default function DashboardClient() {
         initial="hidden"
         animate="visible"
         variants={{ visible: { transition: { staggerChildren: 0.08 } } }}
-        className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-12"
+        className="grid gap-4 md:grid-cols-2 xl:grid-cols-12"
       >
-        <motion.div variants={cardVariants} className="xl:col-span-4">
+        <motion.div variants={cardVariants} className="h-full xl:col-span-4">
           {nextLevel ? (
             <LevelRequirementsCard
               requirements={requirements}
@@ -230,7 +231,7 @@ export default function DashboardClient() {
           )}
         </motion.div>
 
-        <motion.div variants={cardVariants} className="xl:col-span-4">
+        <motion.div variants={cardVariants} className="h-full xl:col-span-4">
           <GradeSummaryCard
             grades={gradeSummaries}
             assessedSkills={Object.keys(assessmentMap).length}
@@ -240,7 +241,7 @@ export default function DashboardClient() {
           />
         </motion.div>
 
-        <motion.div variants={cardVariants} className="xl:col-span-4">
+        <motion.div variants={cardVariants} className="h-full xl:col-span-4">
           <DailyQuizCard
             todayCount={todayCount}
             maxDailyQuestions={maxDailyQuestions}

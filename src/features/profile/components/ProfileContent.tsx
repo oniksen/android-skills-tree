@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Loader2, LogOut } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebase";
@@ -54,7 +55,7 @@ export default function ProfileContent({
   };
 
   if (authLoading || progressLoading || settingsLoading) {
-    return <ProfileSkeleton variant={variant} />;
+    return <ProfileSkeleton />;
   }
 
   const currentLevel =
@@ -70,8 +71,27 @@ export default function ProfileContent({
     />
   );
 
-  const settingsCard = (
-    <ProfileSettingsCard loggingOut={loggingOut} onLogout={handleLogout} />
+  const settingsCard = <ProfileSettingsCard />;
+
+  const logoutCard = (
+    <div className="card-surface flex w-full items-center justify-between gap-4 rounded-lg p-4">
+      <span className="font-mono text-xs text-slate-500">
+        Завершить текущую сессию
+      </span>
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={loggingOut}
+        className="flex items-center justify-center gap-2 rounded-md border border-red-500/40 bg-red-500/10 px-4 py-2 font-mono text-xs text-red-500 transition-colors hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {loggingOut ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <LogOut className="h-4 w-4" />
+        )}
+        выйти из аккаунта
+      </button>
+    </div>
   );
 
   if (variant !== "page") {
@@ -79,6 +99,7 @@ export default function ProfileContent({
       <div className="space-y-4">
         {hero}
         {settingsCard}
+        {logoutCard}
       </div>
     );
   }
@@ -88,10 +109,11 @@ export default function ProfileContent({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: EASE }}
-      className="mx-auto max-w-3xl space-y-4"
+      className="w-full space-y-4"
     >
       {hero}
       {settingsCard}
+      {logoutCard}
     </motion.div>
   );
 }

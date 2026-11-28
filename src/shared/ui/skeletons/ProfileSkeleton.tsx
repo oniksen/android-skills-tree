@@ -30,18 +30,15 @@ function SettingsSkeleton() {
   );
 }
 
-export default function ProfileSkeleton({
-  variant = "page",
-}: {
-  variant?: "page" | "modal";
-}) {
+export default function ProfileSkeleton() {
   return (
-    <div
-      className={`space-y-4 ${variant === "page" ? "mx-auto max-w-3xl" : ""}`}
-      aria-busy
-    >
+    <div className="w-full space-y-4" aria-busy>
       <HeroSkeleton />
       <SettingsSkeleton />
+      <div className="card-surface flex items-center justify-between gap-4 rounded-lg p-4">
+        <Skeleton className="h-3 w-44" />
+        <Skeleton className="h-9 w-32 rounded-md" />
+      </div>
     </div>
   );
 }

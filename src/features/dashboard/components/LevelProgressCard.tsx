@@ -36,7 +36,7 @@ export default function LevelProgressCard({
   isMaxLevel,
 }: LevelProgressCardProps) {
   return (
-    <div className="group relative card-surface overflow-hidden rounded-lg p-5 transition-colors duration-200 hover:border-blue-500/40">
+    <div className="group relative card-surface h-full overflow-hidden rounded-lg p-5 transition-colors duration-200 hover:border-blue-500/40">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/40 to-transparent" />
 
       <div className="flex items-baseline justify-between gap-3">
