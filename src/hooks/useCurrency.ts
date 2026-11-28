@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useUserState } from "./useUserState";
-import { buyItem } from "@/adapters/firestore-client/currency-commands";
+import { useServices } from "@/composition/services-context";
 import {
   getFreezeCount,
   EMPTY_CURRENCY,
@@ -14,6 +14,7 @@ import { useToast } from "@/shared/lib/toast-context";
 
 export function useCurrency() {
   const [buying, setBuying] = useState(false);
+  const { commands } = useServices();
   const { uid, loading: authLoading } = useFirebaseAuth();
   const { state, loading: stateLoading } = useUserState();
   const toast = useToast();
@@ -26,7 +27,7 @@ export function useCurrency() {
   const buyFreeze = useCallback(async (): Promise<BuyResult> => {
     setBuying(true);
     try {
-      const result = await buyItem(STREAK_FREEZE_ITEM_ID);
+      const result = await commands.buyItem(STREAK_FREEZE_ITEM_ID);
       if (result && (result as { reason?: string }).reason === "permission-denied") {
         showToast("Для отслеживания прогресса обратитесь к администратору.");
       }
@@ -34,7 +35,7 @@ export function useCurrency() {
     } finally {
       setBuying(false);
     }
-  }, [showToast]);
+  }, [commands, showToast]);
 
   return {
     balance: currency.balance,

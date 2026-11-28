@@ -1,17 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { doc, setDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { useServices } from "@/composition/services-context";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useUserState } from "./useUserState";
-import {
-  backfillTotalScore,
-  checkAchievementsOnce,
-  readAssessmentMap,
-} from "@/lib/firestore-actions";
-import { userStatePath } from "@/adapters/firestore-client/paths";
-import { ensureUserState } from "@/adapters/firestore-client/state";
 import { patchCachedUserState } from "@/shared/lib/user-state-store";
 import { useToast } from "@/shared/lib/toast-context";
 import { isPermissionDenied } from "@/shared/lib/permission-denied";
@@ -20,6 +12,7 @@ import { oncePerSession } from "@/shared/lib/once-per-session";
 import type { UserProgress } from "@/types";
 
 export function useUserProgress() {
+  const { commands } = useServices();
   const { uid, loading: authLoading } = useFirebaseAuth();
   const { state, loading: stateLoading } = useUserState();
   const toast = useToast();
@@ -43,25 +36,23 @@ export function useUserProgress() {
     };
 
     if (!oncePerSession(`backfill-total-score:${uid}`)) {
-      void checkAchievementsOnce(uid).catch(reportError("Error checking achievements:"));
+      void commands.checkAchievementsOnce(uid).catch(reportError("Error checking achievements:"));
       return;
     }
 
-    const assessments = readAssessmentMap(uid);
-    void backfillTotalScore(uid, assessments).catch(
+    const assessments = commands.readAssessmentMap(uid);
+    void commands.backfillTotalScore(uid, assessments).catch(
       reportError("Error recalculating total score:"),
     );
-    void checkAchievementsOnce(uid, assessments).catch(
+    void commands.checkAchievementsOnce(uid, assessments).catch(
       reportError("Error checking achievements:"),
     );
-  }, [uid, showToast]);
+  }, [commands, uid, showToast]);
 
   const updateProgress = async (data: Partial<UserProgress>) => {
     if (!uid) return;
-    await ensureUserState(uid);
-    const stateRef = doc(db, ...userStatePath(uid));
     try {
-      await setDoc(stateRef, { progress: data }, { merge: true });
+      await commands.patchProgress(uid, data);
       patchCachedUserState(uid, {
         progress: { ...(state?.progress ?? {}), ...data } as UserProgress,
       });

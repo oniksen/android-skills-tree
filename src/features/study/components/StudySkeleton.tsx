@@ -1,5 +1,5 @@
 import { blockClass } from "@/features/study/model/study-blocks";
-import { Skeleton } from "./Skeleton";
+import { Skeleton } from "@/shared/ui/skeletons/Skeleton";
 
 export default function StudySkeleton() {
   return (

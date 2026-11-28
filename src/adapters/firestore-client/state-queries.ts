@@ -1,5 +1,5 @@
 import { doc, setDoc, runTransaction, serverTimestamp } from "firebase/firestore";
-import { db } from "./firebase";
+import { db } from "@/lib/firebase";
 import {
   achievementKey,
   type AchievementAward,
@@ -8,8 +8,6 @@ import { userStatePath } from "@/adapters/firestore-client/paths";
 import { readUserState, ensureUserState, normalizeUserState } from "@/adapters/firestore-client/state";
 import type { Achievement, UserProgress, UserState } from "@/types";
 import { recordWrite } from "@/shared/lib/firestore-metrics";
-
-// ============ User Progress ============
 
 const DEFAULT_USER_PROGRESS: UserProgress = {
   currentLevelId: "junior",
@@ -27,11 +25,8 @@ export async function updateUserProgress(
   data: Partial<UserProgress>,
 ) {
   await ensureUserState(uid);
-  const stateRef = doc(db, ...userStatePath(uid));
-  await setDoc(stateRef, { progress: data }, { merge: true });
+  await setDoc(doc(db, ...userStatePath(uid)), { progress: data }, { merge: true });
 }
-
-// ============ Project Progress ============
 
 export async function getProjectProgressMap(
   uid: string,
@@ -45,8 +40,6 @@ export async function getProjectProgressMap(
   }
   return map;
 }
-
-// ============ Achievements ============
 
 export interface ReconcileAchievementsResult {
   added: number;
@@ -73,7 +66,6 @@ export async function reconcileAchievements(
       desired.set(achievementKey(award.type, award.metadata), award);
     }
 
-    // preserve existing streak achievements that are still earned
     const longestStreak = userState?.streak?.longestStreak ?? 0;
     const existingAchievements = userState?.achievements ?? {};
     for (const ach of Object.values(existingAchievements)) {
@@ -87,7 +79,6 @@ export async function reconcileAchievements(
     }
 
     const result: ReconcileAchievementsResult = { added: 0, removed: 0, updated: 0 };
-
     const kept = new Map<string, { key: string; ach: Achievement }>();
 
     for (const [entryKey, ach] of Object.entries(existingAchievements)) {
@@ -95,13 +86,11 @@ export async function reconcileAchievements(
         result.removed += 1;
         continue;
       }
-
       const key = achievementKey(ach.type, ach.metadata);
       if (!desired.has(key) || kept.has(key)) {
         result.removed += 1;
         continue;
       }
-
       kept.set(key, { key: entryKey, ach });
     }
 
@@ -109,57 +98,45 @@ export async function reconcileAchievements(
 
     for (const [key, award] of desired) {
       const existing = kept.get(key);
-
       if (!existing) {
         result.added += 1;
-        const ach: Achievement = {
+        nextMap[key] = {
           id: key,
           type: award.type,
           metadata: award.metadata,
-          achievedAt: serverTimestamp() as unknown as Date, // Firestore resolves this server-side; normalizeUserState converts it back to Date on read.
+          achievedAt: serverTimestamp() as unknown as Date,
         };
-        nextMap[key] = ach;
         continue;
       }
-
       const existingAch = existing.ach;
       const existingMetadata = existingAch.metadata ?? {};
       const metadataChanged = Object.entries(award.metadata).some(
         ([field, value]) => existingMetadata[field] !== value,
       );
       const needsMove = existingAch.id !== key;
-
       const achievedAt = (existingAch.achievedAt ?? new Date()) as Date;
 
       if (!metadataChanged && !needsMove) {
-        const ach: Achievement = {
+        nextMap[key] = {
           id: key,
           type: award.type,
           metadata: existingMetadata,
           achievedAt,
         };
-        nextMap[key] = ach;
         continue;
       }
 
-      const mergedMetadata = { ...existingMetadata, ...award.metadata };
       result.updated += 1;
-
-      if (needsMove) {
-        result.removed += 1;
-      }
-
-      const ach: Achievement = {
+      if (needsMove) result.removed += 1;
+      nextMap[key] = {
         id: key,
         type: award.type,
-        metadata: mergedMetadata,
+        metadata: { ...existingMetadata, ...award.metadata },
         achievedAt,
       };
-      nextMap[key] = ach;
     }
 
     tx.update(stateRef, { achievements: nextMap });
-
     return result;
   });
 

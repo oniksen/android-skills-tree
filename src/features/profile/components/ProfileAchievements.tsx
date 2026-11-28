@@ -3,9 +3,9 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import type { AchievementDef } from "@/data/achievements";
-import TierIcon from "@/features/achievements/components/TierIcon";
+import { TierIcon } from "@/features/achievements";
 import type { Achievement } from "@/types";
-import AchievementCard from "@/features/achievements/components/AchievementCard";
+import { AchievementCard } from "@/features/achievements";
 import { getAchievementProgress } from "@/core/domain/achievement-conditions";
 
 interface ProfileAchievementsProps {

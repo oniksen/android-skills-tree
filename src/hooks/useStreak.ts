@@ -6,10 +6,7 @@ import { isPermissionDenied } from "@/shared/lib/permission-denied";
 import { isQuotaExceeded } from "@/shared/lib/quota";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useUserState } from "./useUserState";
-import {
-  applyAutoFreezesOnce,
-  syncStreak as syncStreakFirestore,
-} from "@/adapters/firestore-client/streak-commands";
+import { useServices } from "@/composition/services-context";
 import {
   computeStreaks,
   getLocalDayString,
@@ -28,6 +25,7 @@ export interface StreakDay {
 const EMPTY_DAYS: string[] = [];
 
 export function useStreak() {
+  const { commands } = useServices();
   const { uid, loading: authLoading } = useFirebaseAuth();
   const { state, loading: stateLoading } = useUserState();
   const toast = useToast();
@@ -65,7 +63,7 @@ export function useStreak() {
   const syncStreak = useCallback(async () => {
     if (!uid) return null;
     try {
-      const result = await syncStreakFirestore();
+      const result = await commands.syncStreak();
       return result;
     } catch (error) {
       console.error("Error syncing streak:", error);
@@ -77,7 +75,7 @@ export function useStreak() {
       }
       return null;
     }
-  }, [uid, showToast]);
+  }, [commands, uid, showToast]);
 
   useEffect(() => {
     if (!uid) return;
@@ -86,7 +84,7 @@ export function useStreak() {
     sessionStorage.setItem(key, "1");
 
     let cancelled = false;
-    void applyAutoFreezesOnce()
+    void commands.applyAutoFreezesOnce()
       .then((report) => {
         if (!cancelled && report) setAutoFreeze(report);
       })
@@ -103,7 +101,7 @@ export function useStreak() {
     return () => {
       cancelled = true;
     };
-  }, [uid, showToast]);
+  }, [commands, uid, showToast]);
 
   const today = getLocalDayString();
 

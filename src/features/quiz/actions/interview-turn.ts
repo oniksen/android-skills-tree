@@ -1,6 +1,6 @@
 "use server";
 
-import { serverEnv } from "@/adapters/env/server";
+import { serverEnv } from "@/composition/server-services";
 
 interface InterviewInput {
   question: string;

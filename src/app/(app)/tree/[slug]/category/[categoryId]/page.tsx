@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getCategoriesByLevelId, getCategoryById, getLevelBySlug } from "@/data";
-import CategoryPageClient from "./CategoryPageClient";
+import { CategoryPageClient } from "@/features/tree";
 
 export default async function CategoryPage({
   params,

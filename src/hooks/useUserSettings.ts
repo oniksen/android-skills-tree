@@ -1,15 +1,13 @@
 "use client";
 
 import { useCallback } from "react";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { serverTimestamp } from "firebase/firestore";
+import { useServices } from "@/composition/services-context";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useUserState } from "./useUserState";
 import { useToast } from "@/shared/lib/toast-context";
 import { isPermissionDenied } from "@/shared/lib/permission-denied";
 import { isQuotaExceeded } from "@/shared/lib/quota";
-import { userStatePath } from "@/adapters/firestore-client/paths";
-import { ensureUserState } from "@/adapters/firestore-client/state";
 import { patchCachedUserState } from "@/shared/lib/user-state-store";
 import type { UserSettings } from "@/types";
 
@@ -19,6 +17,7 @@ const DEFAULT_SETTINGS: UserSettings = {
 };
 
 export function useUserSettings() {
+  const { commands } = useServices();
   const { uid, loading: authLoading } = useFirebaseAuth();
   const { state, loading: stateLoading } = useUserState();
   const toast = useToast();
@@ -36,8 +35,6 @@ export function useUserSettings() {
 
   const incrementDailyCount = useCallback(async () => {
     if (!uid) return;
-    await ensureUserState(uid);
-    const stateRef = doc(db, ...userStatePath(uid));
     const current = settings?.dailyCounts?.[todayKey] ?? 0;
     const nextCounts = { ...(settings?.dailyCounts ?? {}), [todayKey]: current + 1 };
     const next: UserSettings = {
@@ -46,7 +43,7 @@ export function useUserSettings() {
       updatedAt: serverTimestamp() as unknown as Date, // Firestore resolves this server-side; normalizeUserState converts it back to Date on read.
     };
     try {
-      await setDoc(stateRef, { settings: next }, { merge: true });
+      await commands.patchSettings(uid, next);
       patchCachedUserState(uid, { settings: { ...next, updatedAt: new Date() } });
     } catch (error) {
       console.error("Error incrementing daily count:", error);
@@ -58,13 +55,11 @@ export function useUserSettings() {
       }
       throw error;
     }
-  }, [uid, settings, todayKey, showToast]);
+  }, [commands, uid, settings, todayKey, showToast]);
 
   const saveSettings = useCallback(
     async (patch: Partial<UserSettings>) => {
       if (!uid) return;
-      await ensureUserState(uid);
-      const stateRef = doc(db, ...userStatePath(uid));
       const next: UserSettings = {
         ...(settings ?? DEFAULT_SETTINGS),
         ...patch,
@@ -76,7 +71,7 @@ export function useUserSettings() {
           : undefined;
       }
       try {
-        await setDoc(stateRef, { settings: next }, { merge: true });
+        await commands.patchSettings(uid, next);
         patchCachedUserState(uid, { settings: { ...next, updatedAt: new Date() } });
       } catch (error) {
         console.error("Error saving settings:", error);
@@ -89,7 +84,7 @@ export function useUserSettings() {
         throw error;
       }
     },
-    [uid, settings, showToast],
+    [commands, uid, settings, showToast],
   );
 
   return { settings, loading, saveSettings, uid, getTodayCount, incrementDailyCount, todayKey };

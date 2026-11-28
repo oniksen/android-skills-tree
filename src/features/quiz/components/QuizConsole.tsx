@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { interviewTurn } from "@/features/quiz/actions/interview-turn";
-import { allQuizQuestions, getGradeLevelOrder } from "@/data/quiz-questions";
+import type { QuizQuestion } from "@/data/quiz-questions/types";
+import {
+  gradeLevelOrder,
+  useQuizQuestions,
+} from "@/features/quiz/model/use-quiz-questions";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { levels } from "@/data/levels";
 import { useUserSettings } from "@/hooks/useUserSettings";
@@ -47,14 +51,15 @@ export default function QuizConsole() {
     return Boolean(assessment?.subtopics && Object.values(assessment.subtopics).some(Boolean));
   };
 
-  const allowedQuestions = allQuizQuestions.filter(
+  const questions = useQuizQuestions(userLevelOrder);
+  const allowedQuestions = questions.filter(
     (q) =>
-      getGradeLevelOrder(q.grade) <= userLevelOrder &&
+      gradeLevelOrder[q.grade] <= userLevelOrder &&
       hasCompletedSubtopicForSkill(q.skillId),
   );
-  const questionPool = allowedQuestions.length > 0 ? allowedQuestions : allQuizQuestions;
+  const questionPool = allowedQuestions.length > 0 ? allowedQuestions : questions;
 
-  function pickWeightedQuestion(pool: typeof allQuizQuestions) {
+  function pickWeightedQuestion(pool: QuizQuestion[]) {
     const weights = pool.map((q) => Math.max(1, 6 - (q.priority ?? 3)));
     const total = weights.reduce((a, b) => a + b, 0);
     let r = Math.random() * total;
@@ -65,17 +70,31 @@ export default function QuizConsole() {
     return pool[pool.length - 1];
   }
 
-  const [question, setQuestion] = useState(
-    () => pickWeightedQuestion(questionPool),
-  );
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [
-    { id: 1, role: "system", text: question.question, grade: question.grade, priority: question.priority },
-  ]);
+  const [question, setQuestion] = useState<QuizQuestion | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [limits, setLimits] = useState("");
+
+  // Questions arrive from a dynamic import after mount, so the initial
+  // question must be derived once the asynchronous data is available.
+  useEffect(() => {
+    if (question || questionPool.length === 0) return;
+    const next = pickWeightedQuestion(questionPool);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setQuestion(next);
+    setMessages([
+      {
+        id: Date.now(),
+        role: "system",
+        text: next.question,
+        grade: next.grade,
+        priority: next.priority,
+      },
+    ]);
+  }, [questionPool, question]);
 
   const savedKey = settings?.groqApiKey;
   const savedLast4 = settings?.groqKeyLast4;
@@ -104,7 +123,7 @@ export default function QuizConsole() {
   }, [input]);
 
   async function handleSend() {
-    if (status !== "idle" || !input.trim() || limitReached) return;
+    if (status !== "idle" || !input.trim() || limitReached || !question) return;
     const userText = input.trim();
     const history = messages
       .filter((m) => m.role === "user" || m.role === "assistant")
@@ -141,6 +160,7 @@ export default function QuizConsole() {
   }
 
   function handleNewQuestion() {
+    if (questionPool.length === 0) return;
     const next = pickWeightedQuestion(questionPool);
     setQuestion(next);
     setMessages([{ id: Date.now(), role: "system", text: next.question, grade: next.grade, priority: next.priority }]);
@@ -162,13 +182,23 @@ export default function QuizConsole() {
     .reverse()
     .find((message) => message.role === "assistant");
 
+  if (!question) {
+    return (
+      <QuizShell panel={<QuizPanelSkeleton />}>
+        <div className="term-panel m-4 rounded-lg p-8 text-center font-mono text-sm text-slate-400">
+          loading...
+        </div>
+      </QuizShell>
+    );
+  }
+
   const sessionPanel = (
     <QuizSessionPanel
       grade={question.grade}
       topic={question.topic}
       used={used}
       limit={limit}
-      gradeTotal={allQuizQuestions.filter((q) => q.grade === question.grade).length}
+      gradeTotal={questions.filter((q) => q.grade === question.grade).length}
       score={lastAssistant?.score}
       reason={lastAssistant?.reason}
       rubric={question.rubric}

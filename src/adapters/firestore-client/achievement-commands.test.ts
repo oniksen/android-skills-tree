@@ -7,7 +7,7 @@ import {
   backfillTotalScore,
   checkAchievements,
   readAssessmentMap,
-} from "@/lib/firestore-actions";
+} from "./achievement-commands";
 
 const mocks = vi.hoisted(() => {
   const batchMock = {
@@ -245,7 +245,7 @@ describe("toggleProjectCompletion", () => {
   });
 
   it("пишет документ проекта", async () => {
-    const { toggleProjectCompletion } = await import("./firestore-actions");
+    const { toggleProjectCompletion } = await import("./achievement-commands");
     await toggleProjectCompletion("proj-1", true);
 
     expect(mocks.setDoc).toHaveBeenCalled();

@@ -8,6 +8,7 @@ import {
 } from "react";
 import type { Services } from "@/ports/services";
 import { createClientServices } from "@/adapters/firestore-client/client-services";
+import "./session-reset";
 
 const ServicesContext = createContext<Services | null>(null);
 

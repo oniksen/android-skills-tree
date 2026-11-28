@@ -11,7 +11,6 @@ import StreakBadge from "@/shared/ui/StreakBadge";
 import CurrencyBadge from "@/shared/ui/CurrencyBadge";
 import BrandMark from "@/shared/ui/BrandMark";
 import AppCloseButton from "@/shared/ui/AppCloseButton";
-import AchievementUnlockWatcher from "@/features/achievements/components/AchievementUnlockWatcher";
 import {
   LayoutDashboard,
   GitBranch,
@@ -37,6 +36,7 @@ const MOBILE_NAV_ITEMS = NAV_ITEMS.filter((item) => item.href !== "/quiz");
 
 interface HeaderProps {
   children?: React.ReactNode;
+  watcher?: React.ReactNode;
   mainClassName?: string;
   branch?: string | null;
   version?: string | null;
@@ -198,6 +198,7 @@ function MobileNavItem({
 
 export default function Header({
   children,
+  watcher,
   mainClassName = "px-3 pt-8 pb-32 nav-md:pb-8",
   branch,
   version,
@@ -348,7 +349,7 @@ export default function Header({
         </motion.nav>
       )}
 
-      {showNav && <AchievementUnlockWatcher />}
+      {showNav && watcher}
     </div>
 
   );

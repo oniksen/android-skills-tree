@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
+import { useServices } from "@/composition/services-context";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useUserState } from "./useUserState";
 import { useToast } from "@/shared/lib/toast-context";
 import { isPermissionDenied } from "@/shared/lib/permission-denied";
 import { isQuotaExceeded } from "@/shared/lib/quota";
-import { checkAchievementsOnce } from "@/lib/firestore-actions";
 import type { Achievement } from "@/types";
 
 const EMPTY_ACHIEVEMENTS: Achievement[] = [];
 
 export function useAchievements() {
+  const { commands } = useServices();
   const { uid, loading: authLoading } = useFirebaseAuth();
   const { state, loading: stateLoading } = useUserState();
   const toast = useToast();
@@ -19,7 +20,7 @@ export function useAchievements() {
 
   useEffect(() => {
     if (!uid) return;
-    void checkAchievementsOnce(uid).catch((error) => {
+    void commands.checkAchievementsOnce(uid).catch((error) => {
       console.error("Error syncing achievements:", error);
       if (isPermissionDenied(error)) {
         showToast("Для отслеживания прогресса обратитесь к администратору.");
@@ -28,7 +29,7 @@ export function useAchievements() {
         showToast("Квота Firestore исчерпана. Повторите позже.");
       }
     });
-  }, [uid, showToast]);
+  }, [commands, uid, showToast]);
 
   const signedOut = !authLoading && !uid;
 

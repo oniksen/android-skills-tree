@@ -2,13 +2,14 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Check } from "lucide-react";
-import { toggleProjectCompletion } from "@/lib/firestore-actions";
+import { useServices } from "@/composition/services-context";
 import { useToast } from "@/shared/lib/toast-context";
 import { isPermissionDenied } from "@/shared/lib/permission-denied";
 
 export default function ProjectCard({ projectId, name, description, requiredTechnologies, levelName, completed }: {
   projectId: string; name: string; description: string; requiredTechnologies: string[]; levelName: string; completed: boolean;
 }) {
+  const { commands } = useServices();
   const [done, setDone] = useState(completed);
   const [saving, setSaving] = useState(false);
   const toast = useToast();
@@ -19,7 +20,7 @@ export default function ProjectCard({ projectId, name, description, requiredTech
     const newVal = !done;
     setDone(newVal);
     try {
-      await toggleProjectCompletion(projectId, newVal);
+      await commands.toggleProjectCompletion(projectId, newVal);
     } catch (error) {
       setDone(!newVal);
       if (isPermissionDenied(error)) {

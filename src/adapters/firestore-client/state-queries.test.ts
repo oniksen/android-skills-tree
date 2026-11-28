@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { skills } from "@/data/skills";
 import { categories } from "@/data/categories";
 import { evaluateAchievements, achievementKey, type AssessmentMap } from "@/core/domain/achievement-conditions";
-import { reconcileAchievements } from "@/lib/firestore";
+import { reconcileAchievements } from "./state-queries";
 
 const mocks = vi.hoisted(() => ({
   doc: vi.fn(),
@@ -322,7 +322,7 @@ describe("getUserProgress", () => {
     (stateMod.readUserState as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
       progress: { currentLevelId: "junior", unlockedLevelIds: ["junior"], totalScore: 0 },
     });
-    const { getUserProgress } = await import("./firestore");
+    const { getUserProgress } = await import("./state-queries");
     const res = await getUserProgress(UID);
     expect(res.currentLevelId).toBe("junior");
   });
@@ -332,7 +332,7 @@ describe("getUserProgress", () => {
     (stateMod.readUserState as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
       progress: { currentLevelId: "middle", unlockedLevelIds: ["junior", "middle"], totalScore: 10 },
     });
-    const { getUserProgress } = await import("./firestore");
+    const { getUserProgress } = await import("./state-queries");
     const res = await getUserProgress(UID);
     expect(res.currentLevelId).toBe("middle");
     expect(res.totalScore).toBe(10);
@@ -347,7 +347,7 @@ describe("updateUserProgress", () => {
   });
 
   it("setDoc с merge только payload, без дефолтов", async () => {
-    const { updateUserProgress } = await import("./firestore");
+    const { updateUserProgress } = await import("./state-queries");
     await updateUserProgress(UID, { totalScore: 5 });
     expect(mocks.setDoc).toHaveBeenCalledWith(
       { name: "progress-ref" },
@@ -357,7 +357,7 @@ describe("updateUserProgress", () => {
   });
 
   it("не передаёт currentLevelId/unlockedLevelIds при частичном обновлении", async () => {
-    const { updateUserProgress } = await import("./firestore");
+    const { updateUserProgress } = await import("./state-queries");
     await updateUserProgress(UID, { totalScore: 5 });
     const payload = mocks.setDoc.mock.calls[0][1];
     expect(payload).toEqual({ progress: { totalScore: 5 } });
@@ -379,7 +379,7 @@ describe("getProjectProgressMap", () => {
         p2: { projectId: "p2", completed: false, completedAt: null },
       },
     });
-    const { getProjectProgressMap } = await import("./firestore");
+    const { getProjectProgressMap } = await import("./state-queries");
     const res = await getProjectProgressMap(UID);
     expect(res).toEqual({ p1: true, p2: false });
   });

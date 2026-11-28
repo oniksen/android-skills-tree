@@ -1,14 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { db } from "@/lib/firebase";
-import { doc, runTransaction, serverTimestamp } from "firebase/firestore";
-import { syncStreak } from "@/adapters/firestore-client/streak-commands";
+import { useServices } from "@/composition/services-context";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useUserState } from "./useUserState";
-import { calcSkillScore, calcTotalScore } from "@/core/domain/scoring";
-import { computeAssessmentToggle } from "@/core/use-cases/compute-assessment-toggle";
-import { checkAchievements } from "@/lib/firestore-actions";
+import { calcTotalScore } from "@/core/domain/scoring";
 import {
   ASSESSMENT_AWARD_TYPES,
   achievementKey,
@@ -17,11 +13,8 @@ import {
 
 import { useToast } from "@/shared/lib/toast-context";
 import { isPermissionDenied } from "@/shared/lib/permission-denied";
-import { userStatePath } from "@/adapters/firestore-client/paths";
-import { ensureUserState, normalizeUserState } from "@/adapters/firestore-client/state";
 import { patchCachedUserState } from "@/shared/lib/user-state-store";
-import { recordWrite } from "@/shared/lib/firestore-metrics";
-import type { AssessmentData, CurrencyData, UserProgress } from "@/types";
+import type { AssessmentData, UserProgress } from "@/types";
 
 export interface CrystalAward {
   skillId: string;
@@ -32,6 +25,7 @@ export interface CrystalAward {
 const EMPTY_ASSESSMENT_MAP: Record<string, AssessmentData> = {};
 
 export function useAssessments() {
+  const { commands } = useServices();
   const { uid, loading: authLoading } = useFirebaseAuth();
   const { state, loading: stateLoading } = useUserState();
   const toast = useToast();
@@ -52,70 +46,16 @@ export function useAssessments() {
     async (skillId: string, subtopicName: string) => {
       if (!uid) return null;
 
-      await ensureUserState(uid);
-
-      const stateRef = doc(db, ...userStatePath(uid));
-
       try {
-        const result = await runTransaction(db, async (tx) => {
-          const stateSnap = await tx.get(stateRef);
-          const state = normalizeUserState(stateSnap.data());
-
-          const assessment = (state.assessments?.[skillId] ?? {}) as {
-            subtopics?: Record<string, boolean>;
-          };
-          const storedSubtopics =
-            (assessment.subtopics as Record<string, boolean> | undefined) ?? {};
-          const currency = state.currency ?? ({} as Partial<CurrencyData>);
-          const balance = typeof currency.balance === "number" ? currency.balance : 0;
-          const claimedSkills =
-            currency.claimedSkills && typeof currency.claimedSkills === "object"
-              ? (currency.claimedSkills as Record<string, string>)
-              : {};
-          const items =
-            currency.items && typeof currency.items === "object" && !Array.isArray(currency.items)
-              ? (currency.items as Record<string, number>)
-              : {};
-
-          const { nextSubtopics, nextValue, complete, justCompleted, completionChanged, awarded } =
-            computeAssessmentToggle({
-              skillId,
-              subtopicName,
-              storedSubtopics,
-              claimedSkills,
-            });
-          const newScore = calcSkillScore(skillId, nextSubtopics);
-
-          let nextCurrency: CurrencyData | undefined;
-          if (awarded > 0) {
-            nextCurrency = {
-              balance: balance + awarded,
-              items,
-              claimedSkills: { ...claimedSkills, [skillId]: new Date().toISOString() },
-              updatedAt: serverTimestamp() as unknown as Date, // Firestore resolves this server-side; normalizeUserState converts it back to Date on read.
-            };
-          }
-
-          const totalScore = calcTotalScore({
-            ...(state.assessments ?? {}),
-            [skillId]: { score: newScore, subtopics: nextSubtopics },
-          } as Record<string, { subtopics?: Record<string, boolean> }>);
-
-          const statePayload: Record<string, unknown> = {
-            assessments: { [skillId]: { score: newScore, subtopics: nextSubtopics, updatedAt: serverTimestamp() as unknown as Date } }, // Firestore resolves this server-side; normalizeUserState converts it back to Date on read.
-            progress: { totalScore },
-          };
-          if (awarded > 0 && nextCurrency) {
-            statePayload.currency = nextCurrency;
-          }
-          tx.set(stateRef, statePayload, { merge: true });
-
-          return { nextValue, nextSubtopics, newScore, complete, awarded, justCompleted, completionChanged, nextCurrency };
-        });
-
-        recordWrite("toggleSubtopic", 1);
-
-        const { nextValue, nextSubtopics, newScore, awarded, justCompleted, completionChanged, nextCurrency } = result;
+        const {
+          nextValue,
+          nextSubtopics,
+          newScore,
+          awarded,
+          justCompleted,
+          completionChanged,
+          nextCurrency,
+        } = await commands.toggleSubtopic(uid, skillId, subtopicName);
 
         const nextMap = {
           ...mapRef.current,
@@ -138,7 +78,7 @@ export function useAssessments() {
         }
 
         if (shouldCheckAchievements) {
-          void checkAchievements(uid, nextMap).catch((error) => {
+          void commands.checkAchievements(uid, nextMap).catch((error) => {
             console.error("Error syncing achievements:", error);
             if (isPermissionDenied(error)) {
               showToast("Для отслеживания прогресса обратитесь к администратору.");
@@ -157,7 +97,7 @@ export function useAssessments() {
         });
 
         if (nextValue) {
-          void syncStreak().then((res) => {
+          void commands.syncStreak().then((res) => {
             if (res === null) return;
           }).catch((error) => {
             console.error("Error syncing streak:", error);
@@ -176,7 +116,7 @@ export function useAssessments() {
         return null;
       }
     },
-    [uid, showToast, state],
+    [commands, uid, showToast, state],
   );
 
   return {

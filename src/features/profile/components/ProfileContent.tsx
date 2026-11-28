@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
-import { logout } from "@/features/auth/actions/logout";
+import { logout } from "@/features/auth";
 import {
   useAchievements,
   useAssessments,

@@ -27,6 +27,23 @@ server-rendered Next.js with client components talking to Firestore via hooks.
 - `src/types/` — shared TypeScript types.
 - Root: `next.config.ts`, `vitest.config.mts`, `eslint.config.mjs`, `tsconfig.json`.
 
+## Architecture
+
+The app follows a **feature-modular, hexagonal (Ports & Adapters) + Clean architecture**
+layout:
+
+- `src/core/` — domain entities and use-cases (framework-agnostic).
+- `src/ports/` — repository/service interfaces implemented by adapters.
+- `src/adapters/` — concrete implementations (env, auth, Firestore client/repositories).
+- `src/composition/` — DI wiring (`services-context.tsx`).
+- `src/features/` — feature modules (`tree`, `roadmap`, `projects`, `shop`, …) with
+  `components/`, `model/`, `actions/`.
+- `src/shared/` — shared UI and helpers; `src/hooks/` — client Firestore hooks;
+  `src/data/` — static content; `src/lib/` — cross-cutting utils + tests.
+
+UI is Next.js 16 App Router (server components + client components via hooks);
+state lives in a single Firestore document `users/{uid}/state/current`.
+
 ## Stack & conventions
 
 - Next.js 16 (App Router) + React 19, TypeScript. Firebase 12 (Firestore), Tailwind CSS v4,

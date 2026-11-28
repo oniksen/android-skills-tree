@@ -10,7 +10,7 @@ import { getCategoryMaxScore } from "@/core/domain/weights";
 import { categoryHref } from "@/lib/viewport";
 import ProgressBar from "@/shared/ui/ProgressBar";
 import { CategorySkeleton } from "@/shared/ui/skeletons";
-import CategorySkillBlock from "@/features/tree/components/CategorySkillBlock";
+import CategorySkillBlock from "./CategorySkillBlock";
 
 interface CategoryPageClientProps {
   slug: string;

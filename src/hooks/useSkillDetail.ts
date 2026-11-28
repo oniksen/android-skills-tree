@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { getSkillById } from "@/data";
-import { checkLevelUp as checkLevelUpAction } from "@/lib/firestore-actions";
+import { useServices } from "@/composition/services-context";
 import { calcSkillCompletionPercent } from "@/core/domain/scoring";
 import { useAssessments } from "./useAssessments";
 import { useToast } from "@/shared/lib/toast-context";
@@ -15,6 +15,7 @@ export interface LevelUpResult {
 }
 
 export function useSkillDetail(skillId: string) {
+  const { commands } = useServices();
   const { assessmentMap, toggleSubtopic, lastAwarded } = useAssessments();
   const toast = useToast();
   const [levelUp, setLevelUp] = useState<LevelUpResult | null>(null);
@@ -32,7 +33,7 @@ export function useSkillDetail(skillId: string) {
       if (!result?.justCompleted) return;
 
       try {
-        const levelResult = await checkLevelUpAction();
+        const levelResult = await commands.checkLevelUp();
         if (levelResult) setLevelUp(levelResult);
       } catch (error) {
         if (isPermissionDenied(error)) {
@@ -40,7 +41,7 @@ export function useSkillDetail(skillId: string) {
         }
       }
     },
-    [skillId, toggleSubtopic, toast],
+    [commands, skillId, toggleSubtopic, toast],
   );
 
   const clearLevelUp = useCallback(() => setLevelUp(null), []);
