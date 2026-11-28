@@ -6,23 +6,10 @@ import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
 import { logout } from "@/features/auth";
-import {
-  useAchievements,
-  useAssessments,
-  useCurrency,
-  useProjectProgress,
-  useStreak,
-  useUserProgress,
-} from "@/hooks";
+import { useUserProgress, useUserSettings } from "@/hooks";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { useUserSettings } from "@/hooks/useUserSettings";
 import { levels } from "@/data/levels";
-import { skills } from "@/data/skills";
-import { projects } from "@/data/projects";
-import { getAchievementCatalog } from "@/data/achievements";
-import { summarizeProfile } from "@/core/domain/profile";
 import { ProfileSkeleton } from "@/shared/ui/skeletons";
-import ProfileAchievements from "@/features/profile/components/ProfileAchievements";
 import ProfileHeroCard from "@/features/profile/components/ProfileHeroCard";
 import ProfileSettingsCard from "@/features/profile/components/ProfileSettingsCard";
 
@@ -50,22 +37,8 @@ export default function ProfileContent({
   const router = useRouter();
   const { email, loading: authLoading } = useFirebaseAuth();
   const { progress, loading: progressLoading } = useUserProgress();
-  const { assessmentMap, loading: assessmentsLoading } = useAssessments();
-  const { projectMap, loading: projectsLoading } = useProjectProgress();
-  const { balance, loading: currencyLoading } = useCurrency();
-  const { currentStreak, longestStreak, loading: streakLoading } = useStreak();
-  const { achievements, loading: achievementsLoading } = useAchievements();
-  const { settings: userSettings, getTodayCount } = useUserSettings();
+  const { loading: settingsLoading } = useUserSettings();
   const [loggingOut, setLoggingOut] = useState(false);
-
-  const loading =
-    authLoading ||
-    progressLoading ||
-    assessmentsLoading ||
-    projectsLoading ||
-    currencyLoading ||
-    streakLoading ||
-    achievementsLoading;
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -80,65 +53,31 @@ export default function ProfileContent({
     }
   };
 
-  if (loading) return <ProfileSkeleton variant={variant} />;
+  if (authLoading || progressLoading || settingsLoading) {
+    return <ProfileSkeleton variant={variant} />;
+  }
 
   const currentLevel =
     levels.find((level) => level.id === (progress?.currentLevelId ?? levels[0].id)) ??
     levels[0];
 
-  const catalog = getAchievementCatalog();
-  const summary = summarizeProfile(
-    {
-      xp: progress?.totalScore ?? 0,
-      levelName: currentLevel.name,
-      crystals: balance,
-      currentStreak,
-      longestStreak,
-      assessedSkills: Object.keys(assessmentMap).length,
-      totalSkills: skills.length,
-      completedProjects: Object.values(projectMap).filter(Boolean).length,
-      totalProjects: projects.length,
-    },
-    catalog,
-    achievements,
-  );
-
-  const isPage = variant === "page";
-
   const hero = (
     <ProfileHeroCard
       email={email}
-      levelName={summary.levelName}
+      levelName={currentLevel.name}
       levelColor={LEVEL_COLORS[currentLevel.slug] ?? "text-blue-400"}
       headingId={headingId}
     />
   );
 
-  const achievementsCard = (
-    <ProfileAchievements
-      catalog={catalog}
-      earnedIds={summary.earnedAchievementIds}
-      achievements={achievements}
-      assessmentMap={assessmentMap}
-      longestStreak={longestStreak}
-      projectMap={projectMap}
-    />
-  );
-
   const settingsCard = (
-    <ProfileSettingsCard
-      todayCount={getTodayCount()}
-      maxDailyQuestions={userSettings?.maxDailyQuestions ?? 5}
-      loggingOut={loggingOut}
-      onLogout={handleLogout}
-    />
+    <ProfileSettingsCard loggingOut={loggingOut} onLogout={handleLogout} />
   );
 
-  if (!isPage) {
+  if (variant !== "page") {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         {hero}
-        {achievementsCard}
         {settingsCard}
       </div>
     );
@@ -149,11 +88,10 @@ export default function ProfileContent({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: EASE }}
-      className="grid gap-4 md:grid-cols-2 xl:grid-cols-12"
+      className="mx-auto max-w-3xl space-y-4"
     >
-      <div className="md:col-span-2 xl:col-span-12">{hero}</div>
-      <div className="md:col-span-2 xl:col-span-8">{achievementsCard}</div>
-      <div className="md:col-span-2 xl:col-span-4">{settingsCard}</div>
+      {hero}
+      {settingsCard}
     </motion.div>
   );
 }

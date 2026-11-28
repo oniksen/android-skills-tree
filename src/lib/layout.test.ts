@@ -27,10 +27,13 @@ describe("pageWidthFor", () => {
       "/projects",
       "/shop",
       "/achievements",
-      "/profile",
     ]) {
       expect(pageWidthFor(path)).toBe("wide");
     }
+  });
+
+  it("keeps the profile compact after achievements moved to the dashboard", () => {
+    expect(pageWidthFor("/profile")).toBe("default");
   });
 
   it("gives quiz and login their own widths", () => {

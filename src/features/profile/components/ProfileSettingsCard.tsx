@@ -7,15 +7,11 @@ import DailyQuestionLimitSetting from "@/features/profile/components/DailyQuesti
 import ThemeSetting from "@/features/profile/components/ThemeSetting";
 
 interface ProfileSettingsCardProps {
-  todayCount: number;
-  maxDailyQuestions: number;
   loggingOut: boolean;
   onLogout: () => void;
 }
 
 export default function ProfileSettingsCard({
-  todayCount,
-  maxDailyQuestions,
   loggingOut,
   onLogout,
 }: ProfileSettingsCardProps) {
@@ -32,9 +28,6 @@ export default function ProfileSettingsCard({
         <div className="mt-2">
           <GroqKeySetting />
         </div>
-        <p className="mt-3 font-mono text-xs text-slate-500">
-          сегодня: {todayCount}/{maxDailyQuestions}
-        </p>
         <div className="mt-3">
           <p className="mb-2 font-mono text-xs text-slate-400">
             макс. вопросов в день

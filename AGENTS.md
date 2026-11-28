@@ -71,6 +71,28 @@ state lives in a single Firestore document `users/{uid}/state/current`.
    mark breaking changes explicitly. Do not create tags or release/version commits locally.
    Versioning details: "Release workflow (GitHub)".
 
+## Design research tooling (skills and MCP)
+
+Design-research tools are already connected via the project `opencode.json` (and the global
+`~/.config/opencode/opencode.jsonc`); do not add duplicate server entries.
+
+- **web-stylebook** — design references, style direction, tokens, principles, UI states and
+  page audits. Call `start_ui_design` before writing any new page UI; after building, run
+  `audit_page_structure` and `audit_copy`, then `get_design_audit_plan` +
+  `validate_design_audit_result`. For an existing UI, start with `get_design_improvement_plan`.
+- **uibeats** — animated React components (`search_components` → `get_component` →
+  `get_install_command`).
+- **motion** — animation docs and examples (`search-motion-docs`) plus the `motion` skill.
+- **shadcn** / **godui** — UI primitives and background components.
+- **browser** (harness skill + tools), **chrome-devtools**, **playwright**, **mobile-mcp** —
+  inspect live pages, responsive behavior and mobile apps.
+- **context7** — up-to-date library documentation.
+
+Before calling an unfamiliar tool, look it up in the Code Mode catalog (`search`) instead of
+guessing its name. Never put secrets in config files: use `{env:VAR}` or `/mcps` OAuth. The
+process for adding or replacing skills and MCP servers is documented in
+`docs/superpowers/specs/2026-11-29-skills-and-mcp-onboarding-design.md`.
+
 ## Release workflow (GitHub)
 
 - **Semantic-release is the single source of truth for versions.** On push to `main`/`rc/*`

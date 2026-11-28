@@ -15,25 +15,6 @@ function HeroSkeleton() {
   );
 }
 
-function AchievementsSkeleton() {
-  return (
-    <div className="card-surface rounded-lg p-5">
-      <Skeleton className="h-5 w-40" />
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="flex items-center gap-3 rounded-lg p-3">
-            <Skeleton className="h-12 w-12 shrink-0 rounded-2xl" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-4 w-2/3" />
-              <Skeleton className="h-3 w-full" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function SettingsSkeleton() {
   return (
     <div className="card-surface rounded-lg p-5">
@@ -54,30 +35,13 @@ export default function ProfileSkeleton({
 }: {
   variant?: "page" | "modal";
 }) {
-  if (variant === "modal") {
-    return (
-      <div className="space-y-6" aria-busy>
-        <HeroSkeleton />
-        <AchievementsSkeleton />
-        <SettingsSkeleton />
-      </div>
-    );
-  }
-
   return (
     <div
-      className="grid gap-4 md:grid-cols-2 xl:grid-cols-12"
+      className={`space-y-4 ${variant === "page" ? "mx-auto max-w-3xl" : ""}`}
       aria-busy
     >
-      <div className="md:col-span-2 xl:col-span-12">
-        <HeroSkeleton />
-      </div>
-      <div className="md:col-span-2 xl:col-span-8">
-        <AchievementsSkeleton />
-      </div>
-      <div className="md:col-span-2 xl:col-span-4">
-        <SettingsSkeleton />
-      </div>
+      <HeroSkeleton />
+      <SettingsSkeleton />
     </div>
   );
 }
