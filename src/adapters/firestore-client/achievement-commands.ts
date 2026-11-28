@@ -149,5 +149,16 @@ export async function toggleProjectCompletion(
     },
   });
 
-  if (completed) void syncStreak();
+  if (completed) {
+    void syncStreak();
+    // A project can be the last missing level-up requirement. Without this
+    // check the level (and its level_up achievement) stays locked until the
+    // user toggles some other subtopic. The project is already saved, so a
+    // failed level-up check must not roll it back in the UI.
+    try {
+      await checkLevelUp();
+    } catch (error) {
+      console.error("Error checking level up after project completion:", error);
+    }
+  }
 }

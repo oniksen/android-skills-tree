@@ -12,6 +12,8 @@ export interface CelebrationItem {
   id: string;
   title: string;
   tier: string | null;
+  /** Emoji/icon for achievements without tiers (level_up, streak, grade_complete). */
+  icon?: string;
   count: number;
 }
 
@@ -72,7 +74,15 @@ export default function AchievementCelebration({
           transition={{ type: "spring", stiffness: 300, damping: 22 }}
           className="drop-shadow-[0_0_24px_rgba(59,130,246,0.45)]"
         >
-          <TierIcon tier={item.tier} className="h-20 w-20 sm:h-28 sm:w-28" />
+          {item.tier ? (
+            <TierIcon tier={item.tier} className="h-20 w-20 sm:h-28 sm:w-28" />
+          ) : item.icon ? (
+            <span aria-hidden className="text-6xl sm:text-8xl">
+              {item.icon}
+            </span>
+          ) : (
+            <TierIcon tier={null} className="h-20 w-20 sm:h-28 sm:w-28" />
+          )}
         </motion.div>
         <motion.p
           initial={{ opacity: 0, y: 8 }}
