@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useToast } from "@/shared/lib/toast-context";
+import { patchCachedUserState } from "@/shared/lib/user-state-store";
+import { STREAK_FREEZE_ITEM_ID } from "@/data/shop";
 import { isPermissionDenied } from "@/shared/lib/permission-denied";
 import { isQuotaExceeded } from "@/shared/lib/quota";
 import { useFirebaseAuth } from "./useFirebaseAuth";
@@ -79,29 +81,80 @@ export function useStreak() {
 
   useEffect(() => {
     if (!uid) return;
-    const key = `autoFreezeDone:${uid}`;
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, "1");
+
+    const runKey = (freezeBalance: number) =>
+      `${getLocalDayString()}::${freezeBalance}`;
+
+    const currentFreezeBalance = () => {
+      const currency = state?.currency;
+      // reuse domain helper via services? compute locally:
+      return currency?.items?.[STREAK_FREEZE_ITEM_ID] ?? 0;
+    };
 
     let cancelled = false;
-    void commands.applyAutoFreezesOnce()
-      .then((report) => {
-        if (!cancelled && report) setAutoFreeze(report);
-      })
-      .catch((error) => {
-        console.error("Error applying auto freezes:", error);
-        if (isPermissionDenied(error)) {
-          showToast("Для отслеживания прогресса обратитесь к администратору.");
-        }
-        if (isQuotaExceeded(error)) {
-          showToast("Квота Firestore исчерпана. Повторите позже.");
-        }
-      });
+
+    const tryRun = () => {
+      if (cancelled) return;
+      const balance = currentFreezeBalance();
+      const key = `autoFreezeRunKey:${uid}`;
+      const last = sessionStorage.getItem(key);
+      const next = runKey(balance);
+      if (last === next) return;
+      sessionStorage.setItem(key, next);
+
+      void commands
+        .applyAutoFreezesOnce(true)
+        .then((report) => {
+          if (cancelled || !report) return;
+          setAutoFreeze(report);
+          patchCachedUserState(uid, {
+            streak: {
+              activeDays: state?.streak?.activeDays ?? [],
+              frozenDays: [...(state?.streak?.frozenDays ?? []), ...report.frozen],
+              lastActiveDate: state?.streak?.lastActiveDate ?? getLocalDayString(),
+              currentStreak: report.currentStreak,
+              longestStreak: report.longestStreak,
+              updatedAt: new Date(),
+            },
+            currency: state?.currency
+              ? {
+                  ...state.currency,
+                  items: {
+                    ...(state.currency.items ?? {}),
+                    [STREAK_FREEZE_ITEM_ID]: (state.currency.items?.[STREAK_FREEZE_ITEM_ID] ?? 0) - report.frozen.length,
+                  },
+                  updatedAt: new Date(),
+                }
+              : state?.currency,
+          });
+        })
+        .catch((error) => {
+          console.error("Error applying auto freezes:", error);
+          if (isPermissionDenied(error)) {
+            showToast("Для отслеживания прогресса обратитесь к администратору.");
+          }
+          if (isQuotaExceeded(error)) {
+            showToast("Квота Firestore исчерпана. Повторите позже.");
+          }
+        });
+    };
+
+    tryRun();
+
+    const interval = window.setInterval(tryRun, 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") tryRun();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", tryRun);
 
     return () => {
       cancelled = true;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", tryRun);
     };
-  }, [commands, uid, showToast]);
+  }, [commands, uid, showToast, state]);
 
   const today = getLocalDayString();
 

@@ -41,7 +41,8 @@ export async function applyAutoFreezes(): Promise<AutoFreezeReport | null> {
 
         const missed = collectMissedDays(activeDays, frozenDays, today);
         if (missed.length === 0) {
-          return { frozen: [] as string[], unfundedMisses: 0, longestStreak: null };
+          const { currentStreak, longestStreak } = computeStreaks(activeDays, frozenDays, today);
+          return { frozen: [] as string[], unfundedMisses: 0, currentStreak, longestStreak };
         }
 
         const currency = state.currency ?? {};
@@ -49,7 +50,8 @@ export async function applyAutoFreezes(): Promise<AutoFreezeReport | null> {
 
         const toFreeze = missed.slice(0, freezes);
         if (toFreeze.length === 0) {
-          return { frozen: [] as string[], unfundedMisses: missed.length, longestStreak: null };
+          const { currentStreak, longestStreak } = computeStreaks(activeDays, frozenDays, today);
+          return { frozen: [] as string[], unfundedMisses: missed.length, currentStreak, longestStreak };
         }
 
         const nextFrozenDays = [...frozenDays, ...toFreeze];
@@ -90,15 +92,19 @@ export async function applyAutoFreezes(): Promise<AutoFreezeReport | null> {
         return {
           frozen: toFreeze,
           unfundedMisses: missed.length - toFreeze.length,
-          longestStreak,
+           currentStreak,
+           longestStreak,
         };
       });
 
-      if (result.longestStreak !== null) {
-        await checkStreakAchievements(user.uid, result.longestStreak);
-      }
+      await checkStreakAchievements(user.uid, result.longestStreak);
 
-      return { frozen: result.frozen, unfundedMisses: result.unfundedMisses };
+      return {
+        frozen: result.frozen,
+        unfundedMisses: result.unfundedMisses,
+        currentStreak: result.currentStreak,
+        longestStreak: result.longestStreak,
+      };
     } catch (error) {
       console.error("Error applying automatic freezes:", error);
       if (error && typeof error === "object" && (error as { code?: string }).code === "permission-denied") {
@@ -113,7 +119,10 @@ export async function applyAutoFreezes(): Promise<AutoFreezeReport | null> {
 let autoFreezeInFlight: Promise<AutoFreezeReport | null> | null = null;
 let autoFreezePermissionDenied = false;
 
-export function applyAutoFreezesOnce(): Promise<AutoFreezeReport | null> {
+export function applyAutoFreezesOnce(force = false): Promise<AutoFreezeReport | null> {
+  if (force) {
+    autoFreezeInFlight = null;
+  }
   if (!autoFreezeInFlight) {
     autoFreezeInFlight = applyAutoFreezes().finally(() => {
       autoFreezeInFlight = null;

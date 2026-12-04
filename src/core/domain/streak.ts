@@ -81,4 +81,6 @@ export function collectMissedDays(
 export interface AutoFreezeReport {
   frozen: string[];
   unfundedMisses: number;
+  currentStreak: number;
+  longestStreak: number;
 }

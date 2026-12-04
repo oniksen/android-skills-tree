@@ -25,7 +25,7 @@ export interface StateCommands {
     subtopicName: string,
   ): Promise<ToggleSubtopicResult>;
   syncStreak(): Promise<StreakData | null>;
-  applyAutoFreezesOnce(): Promise<AutoFreezeReport | null>;
+  applyAutoFreezesOnce(force?: boolean): Promise<AutoFreezeReport | null>;
   buyItem(itemId: string): Promise<BuyResult>;
   toggleProjectCompletion(projectId: string, completed: boolean): Promise<void>;
   checkLevelUp(): Promise<{
