@@ -58,7 +58,7 @@ describe("state", () => {
     it("handles empty/malformed input", () => {
       for (const input of [undefined, null, 42, "x", [], {}]) {
         const s = normalizeUserState(input);
-        expect(s.schemaVersion).toBe(1);
+        expect(s.schemaVersion).toBe(2);
         expect(s.progress.currentLevelId).toBe("junior");
         expect(s.assessments).toEqual({});
         expect(s.projects).toEqual({});
@@ -330,7 +330,7 @@ describe("state", () => {
       mocks.getDocs.mockResolvedValue({ forEach: () => {} });
       mocks.runTransaction.mockRejectedValue(new Error("write-fail"));
       const s = await readUserState("u-ro");
-      expect(s.schemaVersion).toBe(1);
+      expect(s.schemaVersion).toBe(2);
     });
 
     it("is idempotent when doc appears during transaction", async () => {
@@ -437,5 +437,54 @@ describe("state", () => {
       u2();
       expect(unsubFirestore).toHaveBeenCalled();
     });
+  });
+});
+
+describe("schema v2 migration", () => {
+  it("мержит strong-middle в middle и дедуплицирует разблокированные грейды", () => {
+    const state = normalizeUserState({
+      schemaVersion: 1,
+      progress: {
+        currentLevelId: "strong-middle",
+        unlockedLevelIds: ["junior", "middle", "strong-middle"],
+        totalScore: 10,
+      },
+    });
+
+    expect(state.schemaVersion).toBe(2);
+    expect(state.progress.currentLevelId).toBe("middle");
+    expect(state.progress.unlockedLevelIds).toEqual(["junior", "middle"]);
+  });
+
+  it("переименовывает метаданные ачивок strong-middle", () => {
+    const state = normalizeUserState({
+      achievements: {
+        "grade_complete::strong-middle": {
+          type: "grade_complete",
+          metadata: {
+            level_id: "strong-middle",
+            level_name: "Strong Middle",
+            level_slug: "strong-middle",
+          },
+        },
+      },
+    });
+
+    expect(state.achievements["grade_complete::middle"]).toBeDefined();
+    expect(state.achievements["grade_complete::strong-middle"]).toBeUndefined();
+    expect(state.achievements["grade_complete::middle"].metadata).toMatchObject({
+      level_id: "middle",
+      level_name: "Middle",
+      level_slug: "middle",
+    });
+  });
+
+  it("не перезапускает миграцию повторно", () => {
+    const once = normalizeUserState({
+      progress: { currentLevelId: "strong-middle", unlockedLevelIds: ["strong-middle"] },
+    });
+    const twice = normalizeUserState(once);
+    expect(twice.progress.currentLevelId).toBe("middle");
+    expect(twice.progress.unlockedLevelIds).toEqual(["middle"]);
   });
 });

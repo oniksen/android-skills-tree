@@ -1,0 +1,58 @@
+import type { Skill } from "./types";
+
+export const form_factorsSkills: Skill[] = [
+  {
+    id: "special-form_factors-junior",
+    categoryId: "form_factors-junior-core",
+    name: "Форм-факторы: основы Wear OS, TV и Car",
+    description: "Назначение платформ и базовые отличия UX/input моделей. Платформенные API, качество релиза и сложные ограничения — Middle/Senior.",
+    subtopics: [
+      "Чем отличаются сценарии использования Android-приложения на телефоне, планшет…",
+      "Почему Android TV UI должен учитывать D-pad navigation, focus и управление с…",
+      "Какие ограничения экрана, энергопотребления и времени взаимодействия характер…",
+      "Чем Android Auto отличается от Android Automotive OS",
+      "Почему для автомобильных приложений действуют отдельные требования безопаснос…",
+    ],
+    difficulty: "easy",
+    sortOrder: 1,
+    requiredForLevelUp: true,
+  },
+  {
+    id: "special-form_factors-middle",
+    categoryId: "form_factors-middle-core",
+    name: "Реализация приложений для Wear OS, TV и автомобилей",
+    description: "Практическое проектирование UI/input, интеграций, синхронизации, тестирования и соблюдения platform quality guidelines на выбранных форм-факторах.",
+    subtopics: [
+      "Как проектировать адаптивную навигацию и layout для разных размеров и форм эк…",
+      "Как реализовать корректную focus navigation и обработку D-pad input в Android…",
+      "Какие поверхности Wear OS (app, tile, complication, notification) подходят дл…",
+      "Как учитывать автономность часов, ограниченную память и синхронизацию с compa…",
+      "Когда использовать Media3/MediaSession и TV-specific UI components для мульти…",
+      "Когда для автомобильного сценария подходит Car App Library, а когда нужен And…",
+      "Как организовать тестовую матрицу для эмуляторов и физических устройств разны…",
+      "Как проверять platform quality requirements и driver-distraction ограничения…",
+    ],
+    difficulty: "medium",
+    sortOrder: 1,
+    requiredForLevelUp: true,
+  },
+  {
+    id: "special-form_factors-senior",
+    categoryId: "form_factors-senior-core",
+    name: "Архитектура продуктов для нескольких форм-факторов",
+    description: "Стратегия общей платформы, различий UX, device capability boundaries, reliability, rollout и compliance для нескольких категорий устройств.",
+    subtopics: [
+      "Как определить границы общего кода и платформенных UI/interaction layers для…",
+      "Как спроектировать единое domain/data ядро при принципиально разных input, se…",
+      "Как управлять capability detection и graceful degradation на устройствах с ра…",
+      "Как проектировать синхронизацию между телефоном и часами с учётом периодическ…",
+      "Как обеспечить энергопотребление и latency в Wear OS при ограниченных ресурса…",
+      "Как спроектировать media architecture для Android TV с учётом DRM, playback l…",
+      "Как выстроить архитектуру автомобильного приложения, чтобы UX соответствовал…",
+      "Как включать driver-distraction, parked-only flows и OEM differences в requir…",
+    ],
+    difficulty: "hard",
+    sortOrder: 1,
+    requiredForLevelUp: true,
+  },
+];

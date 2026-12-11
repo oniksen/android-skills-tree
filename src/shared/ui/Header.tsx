@@ -24,7 +24,7 @@ import {
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "dashboard", icon: LayoutDashboard },
-  { href: "/tree/junior", label: "tree", shortLabel: "tree", icon: GitBranch },
+  { href: "/tree/android/junior", label: "tree", shortLabel: "tree", icon: GitBranch },
   { href: "/projects", label: "projects", icon: FolderGit2 },
   { href: "/roadmap", label: "roadmap", icon: Map },
   { href: "/achievements", label: "achievements", icon: Trophy },
@@ -56,7 +56,7 @@ function Brand() {
 }
 
 function Prompt({ path }: { path: string }) {
-  const clean = path && path !== "/" ? path : "/tree/junior";
+  const clean = path && path !== "/" ? path : "/tree/android/junior";
   return (
     <span className="min-w-0 flex items-center gap-1 font-mono text-xs">
       <span className="hidden shrink-0 text-blue-600 nav-md:inline">user@skill-tree</span>
@@ -207,7 +207,7 @@ export default function Header({
   const { uid, loading } = useFirebaseAuth();
 
   const segment = (pathname ?? "").split("/")[1] || "";
-  const activeHref = segment === "tree" ? "/tree/junior" : `/${segment}`;
+  const activeHref = segment === "tree" ? "/tree/android/junior" : `/${segment}`;
   const isQuiz = (pathname ?? "").startsWith("/quiz");
   const width = pageWidthFor(pathname ?? "");
   const close = closeTargetFor(pathname ?? "");
@@ -225,7 +225,7 @@ export default function Header({
           <div className="glass-panel flex h-full w-full flex-col overflow-hidden">
 
             <div className="flex h-14 shrink-0 items-center border-b border-white/[0.06] px-4">
-              <Link href="/tree/junior" className="transition-opacity hover:opacity-80">
+              <Link href="/tree/android/junior" className="transition-opacity hover:opacity-80">
                 <Brand />
               </Link>
             </div>
@@ -271,7 +271,7 @@ export default function Header({
 
               <div className="flex min-w-0 items-center gap-3">
                 <Link
-                  href="/tree/junior"
+                  href="/tree/android/junior"
                   className="nav-lg:hidden shrink-0 transition-opacity hover:opacity-80"
                 >
                   <BrandMark className="h-7 w-7" />

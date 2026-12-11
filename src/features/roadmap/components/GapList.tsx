@@ -10,6 +10,8 @@ interface Gap {
   skillName: string;
   categoryName: string;
   levelName: string;
+  directionId: string;
+  grade: string;
   completionPercent: number;
   currentScore: number;
   maxScore: number;
@@ -20,17 +22,14 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export default function GapList({
   gaps,
   emptyMessage = "Нет навыков для текущего грейда",
-  levelSlug,
 }: {
   gaps: Gap[];
   emptyMessage?: string;
-  levelSlug?: string;
 }) {
   const router = useRouter();
 
-  const openSkill = (skillId: string) => {
-    if (!levelSlug) return;
-    router.push(skillDetailHref(levelSlug, skillId));
+  const openSkill = (gap: Gap) => {
+    router.push(skillDetailHref(gap.directionId, gap.grade, gap.skillId));
   };
 
   if (gaps.length === 0) {
@@ -56,26 +55,22 @@ export default function GapList({
         return (
           <motion.div
             key={`${gap.skillName}-${i}`}
-            role={levelSlug ? "link" : undefined}
-            tabIndex={levelSlug ? 0 : undefined}
-            onClick={levelSlug ? () => openSkill(gap.skillId) : undefined}
-            onKeyDown={
-              levelSlug
-                ? (e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openSkill(gap.skillId);
-                    }
-                  }
-                : undefined
-            }
+            role="link"
+            tabIndex={0}
+            onClick={() => openSkill(gap)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openSkill(gap);
+              }
+            }}
             variants={{
               hidden: { opacity: 0, y: 14 },
               visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
             }}
             whileHover={{ x: 4 }}
             transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className={`group relative flex flex-col gap-3 overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.03] p-4 transition-colors nav-md:flex-row nav-md:items-center nav-md:justify-between ${levelSlug ? "cursor-pointer " : ""}${
+            className={`group relative flex cursor-pointer flex-col gap-3 overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.03] p-4 transition-colors nav-md:flex-row nav-md:items-center nav-md:justify-between ${
               done
                 ? "hover:border-emerald-400/40"
                 : critical

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { skills } from "@/data/skills";
 import { categories } from "@/data/categories";
-import { levels } from "@/data/levels";
+import { levels, levelDirectionId } from "@/data/levels";
 import {
   DIFFICULTY_WEIGHT,
   LEVEL_MULTIPLIER,
@@ -37,7 +37,8 @@ describe("difficulty data", () => {
     for (const skill of skills) {
       const levelId = levelIdOfCategory(skill.categoryId);
       expect(levelId, `скилл ${skill.id} -> категория ${skill.categoryId}`).toBeDefined();
-      expect(LEVEL_MULTIPLIER[levelId as string]).toBeDefined();
+      const level = levels.find((item) => item.id === levelId);
+      expect(LEVEL_MULTIPLIER[level?.slug ?? ""]).toBeDefined();
     }
   });
 
@@ -52,7 +53,9 @@ describe("вес скилла", () => {
   it("равен произведению веса тира на множитель уровня", () => {
     for (const skill of skills) {
       const levelId = levelIdOfCategory(skill.categoryId) as string;
-      const expected = DIFFICULTY_WEIGHT[skill.difficulty] * LEVEL_MULTIPLIER[levelId];
+      const level = levels.find((item) => item.id === levelId);
+      const expected =
+        DIFFICULTY_WEIGHT[skill.difficulty] * LEVEL_MULTIPLIER[level?.slug ?? ""];
       expect(getSkillWeight(skill.id), `скилл ${skill.id}`).toBe(expected);
     }
   });
@@ -116,13 +119,17 @@ describe("обязательный XP грейда", () => {
   });
 
   it("не превышает полный XP своего грейда", () => {
-    const sorted = [...levels].sort((a, b) => a.levelOrder - b.levelOrder);
+    for (const directionId of [...new Set(levels.map(levelDirectionId))]) {
+      const sorted = levels
+        .filter((level) => levelDirectionId(level) === directionId)
+        .sort((a, b) => a.levelOrder - b.levelOrder);
 
-    sorted.forEach((level, index) => {
-      const previousMax = index === 0 ? 0 : getLevelMaxScore(sorted[index - 1].id);
-      const ownMax = getLevelMaxScore(level.id) - previousMax;
-      expect(getRequiredSkillsScore(level.id), `грейд ${level.id}`).toBeLessThanOrEqual(ownMax);
-    });
+      sorted.forEach((level, index) => {
+        const previousMax = index === 0 ? 0 : getLevelMaxScore(sorted[index - 1].id);
+        const ownMax = getLevelMaxScore(level.id) - previousMax;
+        expect(getRequiredSkillsScore(level.id), `грейд ${level.id}`).toBeLessThanOrEqual(ownMax);
+      });
+    }
   });
 
   it("у каждого грейда есть обязательный XP", () => {
@@ -139,47 +146,59 @@ describe("обязательный XP грейда", () => {
 
 describe("пороги уровней", () => {
   it("maxScore накопительный и строго возрастает", () => {
-    const sorted = [...levels].sort((a, b) => a.levelOrder - b.levelOrder);
-    let previous = 0;
+    for (const directionId of [...new Set(levels.map(levelDirectionId))]) {
+      const sorted = levels
+        .filter((level) => levelDirectionId(level) === directionId)
+        .sort((a, b) => a.levelOrder - b.levelOrder);
+      let previous = 0;
 
-    sorted.forEach((level, index) => {
-      const max = getLevelMaxScore(level.id);
-      if (index === 0) {
-        expect(max, `${level.id} — первый уровень должен совпадать со своей суммой`).toBe(
-          categories.filter((c) => c.levelId === level.id).reduce((sum, c) => sum + getCategoryMaxScore(c.id), 0),
-        );
-      } else {
-        expect(max).toBeGreaterThan(previous);
-      }
-      previous = max;
-    });
+      sorted.forEach((level, index) => {
+        const max = getLevelMaxScore(level.id);
+        if (index === 0) {
+          expect(max, `${level.id} — первый уровень должен совпадать со своей суммой`).toBe(
+            categories.filter((c) => c.levelId === level.id).reduce((sum, c) => sum + getCategoryMaxScore(c.id), 0),
+          );
+        } else {
+          expect(max).toBeGreaterThan(previous);
+        }
+        previous = max;
+      });
+    }
   });
 
   it("minScore = maxScore предыдущего уровня + 80% своего", () => {
-    const sorted = [...levels].sort((a, b) => a.levelOrder - b.levelOrder);
+    for (const directionId of [...new Set(levels.map(levelDirectionId))]) {
+      const sorted = levels
+        .filter((level) => levelDirectionId(level) === directionId)
+        .sort((a, b) => a.levelOrder - b.levelOrder);
 
-    sorted.forEach((level, index) => {
-      if (index === 0) {
-        expect(getLevelMinScore(level.id)).toBe(0);
-        return;
-      }
+      sorted.forEach((level, index) => {
+        if (index === 0) {
+          expect(getLevelMinScore(level.id)).toBe(0);
+          return;
+        }
 
-      const previousMax = getLevelMaxScore(sorted[index - 1].id);
-      const ownMax = getLevelMaxScore(level.id) - previousMax;
-      expect(getLevelMinScore(level.id)).toBe(previousMax + Math.round(ownMax * LEVEL_UP_THRESHOLD));
-    });
+        const previousMax = getLevelMaxScore(sorted[index - 1].id);
+        const ownMax = getLevelMaxScore(level.id) - previousMax;
+        expect(getLevelMinScore(level.id)).toBe(previousMax + Math.round(ownMax * LEVEL_UP_THRESHOLD));
+      });
+    }
   });
 
   it("порог завершения уровня = предыдущий потолок + 80% своего", () => {
-    const sorted = [...levels].sort((a, b) => a.levelOrder - b.levelOrder);
+    for (const directionId of [...new Set(levels.map(levelDirectionId))]) {
+      const sorted = levels
+        .filter((level) => levelDirectionId(level) === directionId)
+        .sort((a, b) => a.levelOrder - b.levelOrder);
 
-    sorted.forEach((level, index) => {
-      const previousMax = index === 0 ? 0 : getLevelMaxScore(sorted[index - 1].id);
-      const ownMax = getLevelMaxScore(level.id) - previousMax;
-      expect(getLevelCompletionMinScore(level.id)).toBe(
-        previousMax + Math.round(ownMax * LEVEL_UP_THRESHOLD),
-      );
-    });
+      sorted.forEach((level, index) => {
+        const previousMax = index === 0 ? 0 : getLevelMaxScore(sorted[index - 1].id);
+        const ownMax = getLevelMaxScore(level.id) - previousMax;
+        expect(getLevelCompletionMinScore(level.id)).toBe(
+          previousMax + Math.round(ownMax * LEVEL_UP_THRESHOLD),
+        );
+      });
+    }
   });
 
   it("порог завершения junior — 80% своего уровня, а не ноль", () => {
@@ -197,7 +216,13 @@ describe("пороги уровней", () => {
   });
 
   it("итоговый потолок равен сумме весов всех скиллов", () => {
-    const sumOfWeights = skills.reduce((sum, s) => sum + getSkillWeight(s.id), 0);
+    const sumOfWeights = skills
+      .filter((skill) => {
+        const levelId = levelIdOfCategory(skill.categoryId);
+        const level = levels.find((item) => item.id === levelId);
+        return levelDirectionId(level ?? levels[0]) === "android";
+      })
+      .reduce((sum, s) => sum + getSkillWeight(s.id), 0);
     expect(getTotalMaxScore()).toBe(sumOfWeights);
   });
 });

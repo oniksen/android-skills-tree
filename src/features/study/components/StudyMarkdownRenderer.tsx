@@ -16,15 +16,13 @@ const CONTENT = blockClass("content");
 export default function StudyMarkdownRenderer({
   content,
   grade,
-  materialId,
 }: {
   content: string;
   grade?: string;
-  materialId?: string;
 }) {
   const studyDocument = useMemo(
-    () => parseStudyDocument(content, { grade, materialId }),
-    [content, grade, materialId],
+    () => parseStudyDocument(content, { grade }),
+    [content, grade],
   );
 
   // An incoming /study#anchor link lands before the client-rendered section

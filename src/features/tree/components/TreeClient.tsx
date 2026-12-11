@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useUserProgress, useAssessments } from "@/hooks";
-import { levels } from "@/data/levels";
+import { getLevelsByDirection, getLevelByDirectionAndSlug, levelDirectionId } from "@/data/levels";
 import { getCategoriesByLevelId } from "@/data/categories";
 import { getSkillsByCategoryId } from "@/data/skills";
 import LevelHero from "@/features/tree/components/LevelHero";
@@ -22,19 +22,20 @@ import { categoryHref } from "@/lib/viewport";
 const LEVEL_ACCENT: Record<string, string> = {
   junior: "text-green-400",
   middle: "text-blue-400",
-  "strong-middle": "text-purple-400",
   senior: "text-amber-400",
 };
 
 interface TreeClientProps {
+  directionId: string;
   slug: string;
 }
 
-export default function TreeClient({ slug }: TreeClientProps) {
+export default function TreeClient({ directionId, slug }: TreeClientProps) {
   const { progress, loading: progressLoading } = useUserProgress();
   const { assessmentMap, loading: assessmentsLoading } = useAssessments();
 
-  const currentLevel = levels.find((l) => l.slug === slug);
+  const directionLevels = getLevelsByDirection(directionId);
+  const currentLevel = getLevelByDirectionAndSlug(directionId, slug);
   if (!currentLevel) return null;
 
   const levelCategories = getCategoriesByLevelId(currentLevel.id).map(
@@ -45,7 +46,7 @@ export default function TreeClient({ slug }: TreeClientProps) {
   );
 
   const accent = LEVEL_ACCENT[currentLevel.slug] || "text-blue-400";
-  const levelIndex = levels.findIndex((l) => l.id === currentLevel.id);
+  const levelIndex = directionLevels.findIndex((l) => l.id === currentLevel.id);
   const levelMaxScore = levelCategories.reduce(
     (sum, category) => sum + getCategoryMaxScore(category.id),
     0,
@@ -63,6 +64,8 @@ export default function TreeClient({ slug }: TreeClientProps) {
       maxScore,
       score,
       skillsDone,
+      requiredSkills: category.skills.filter((skill) => skill.requiredForLevelUp).length,
+      optionalSkills: category.skills.filter((skill) => !skill.requiredForLevelUp).length,
       isComplete: maxScore > 0 && score >= maxScore,
     };
   });
@@ -76,13 +79,14 @@ export default function TreeClient({ slug }: TreeClientProps) {
       level={currentLevel}
       accent={accent}
       levelNumber={levelIndex + 1}
-      totalLevels={levels.length}
+      totalLevels={directionLevels.length}
       score={calcLevelScore(currentLevel.id, assessmentMap)}
       maxScore={levelMaxScore}
       requiredScore={getRequiredSkillsScore(currentLevel.id)}
       categoriesDone={categoriesDone}
       categoriesTotal={levelCategories.length}
       subtopicPercent={calcLevelCompletionPercent(currentLevel.id, assessmentMap)}
+      directionName={directionId}
     />
   );
 
@@ -91,23 +95,43 @@ export default function TreeClient({ slug }: TreeClientProps) {
       {categoryCards.map((category) => (
         <CategorySummaryCard
           key={category.id}
-          href={categoryHref(slug, category.id)}
+          href={categoryHref(directionId, slug, category.id)}
           name={category.name}
           score={category.score}
           maxScore={category.maxScore}
           skillsDone={category.skillsDone}
           skillsTotal={category.skills.length}
-          studyHref={
-            category.studyMaterial
-              ? `${categoryHref(slug, category.id)}/study`
-              : undefined
-          }
+          requiredSkills={category.requiredSkills}
+          optionalSkills={category.optionalSkills}
           isComplete={category.isComplete}
           muted={muted}
         />
       ))}
     </div>
   );
+
+  const isAndroid = levelDirectionId(currentLevel) === "android";
+
+  const androidCurrentIndex = (() => {
+    const currentId = progress?.currentLevelId ?? directionLevels[0]?.id;
+    return directionLevels.findIndex((level) => level.id === currentId);
+  })();
+
+  const derivedUnlockedIndex = (() => {
+    let maxUnlocked = 0;
+    for (let index = 1; index < directionLevels.length; index += 1) {
+      const previous = directionLevels[index - 1];
+      const previousSkills = levelCategoriesFor(previous.id);
+      const previousDone = previousSkills
+        .filter((skill) => skill.requiredForLevelUp)
+        .every((skill) =>
+          isSkillComplete(skill.id, assessmentMap[skill.id]?.subtopics),
+        );
+      if (!previousDone) break;
+      maxUnlocked = index;
+    }
+    return maxUnlocked;
+  })();
 
   if (progressLoading || assessmentsLoading) {
     return <TreeSkeleton />;
@@ -117,10 +141,14 @@ export default function TreeClient({ slug }: TreeClientProps) {
     return (
       <div className="space-y-6">
         {hero}
-        <TreeToolbar levels={levels} />
+        <TreeToolbar
+          levels={directionLevels}
+          directionId={directionId}
+          isAuthenticated
+        />
         <AnimatePresence mode="wait">
           <motion.div
-            key={slug}
+            key={`${directionId}/${slug}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -133,20 +161,24 @@ export default function TreeClient({ slug }: TreeClientProps) {
     );
   }
 
-  const currentLevelId = progress.currentLevelId || levels[0].id;
-  const currentLevelIndex = levels.findIndex((l) => l.id === currentLevelId);
-  const isCurrentOrPast = levelIndex <= currentLevelIndex;
-  const isCompleted = levelIndex < currentLevelIndex;
+  const unlockedIndex = isAndroid ? androidCurrentIndex : derivedUnlockedIndex;
+  const isCurrentOrPast = levelIndex <= unlockedIndex;
+  const isCompleted =
+    isAndroid ? levelIndex < androidCurrentIndex : levelIndex < unlockedIndex;
 
   return (
     <div className="space-y-6">
       {hero}
 
-      <TreeToolbar levels={levels} isAuthenticated />
+      <TreeToolbar
+        levels={directionLevels}
+        directionId={directionId}
+        isAuthenticated
+      />
 
       <AnimatePresence mode="wait">
         <motion.div
-          key={slug}
+          key={`${directionId}/${slug}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -171,5 +203,11 @@ export default function TreeClient({ slug }: TreeClientProps) {
         </motion.div>
       </AnimatePresence>
     </div>
+  );
+}
+
+function levelCategoriesFor(levelId: string) {
+  return getCategoriesByLevelId(levelId).flatMap((category) =>
+    getSkillsByCategoryId(category.id),
   );
 }

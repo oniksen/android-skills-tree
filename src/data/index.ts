@@ -1,10 +1,26 @@
-export { levels, getLevelBySlug, getLevelById } from "./levels";
+export {
+  levels,
+  getLevelBySlug,
+  getLevelById,
+  getLevelByDirectionAndSlug,
+  getLevelsByDirection,
+  levelDirectionId,
+} from "./levels";
 export type { Level } from "./levels";
+
+export { directions, getDirectionById, DEFAULT_DIRECTION_ID } from "./directions";
+export type { Direction } from "./directions";
 
 export { categories, getCategoriesByLevelId, getCategoryById } from "./categories";
 export type { Category } from "./categories";
 
-export { skills, getSkillsByCategoryId, getSkillById, getSkillsByLevelId } from "./skills";
+export {
+  skills,
+  getSkillsByCategoryId,
+  getSkillById,
+  getSkillsByLevelId,
+  getSkillsByDirectionId,
+} from "./skills";
 export type { Skill, Difficulty } from "./skills";
 
 export { projects, getProjectsByLevelId, getProjectById } from "./projects";
@@ -17,13 +33,17 @@ export {
 } from "./quiz-questions";
 export type { QuizQuestion } from "./quiz-questions";
 
-import { levels } from "./levels";
 import { categories } from "./categories";
-import { skills } from "./skills";
+import {
+  getLevelByDirectionAndSlug,
+  getLevelsByDirection,
+  levels,
+} from "./levels";
 import { projects } from "./projects";
+import { getSkillsByDirectionId, skills } from "./skills";
 
-export function getLevelWithDetails(slug: string) {
-  const level = levels.find((l) => l.slug === slug);
+export function getLevelWithDetails(slug: string, directionId = "android") {
+  const level = getLevelByDirectionAndSlug(directionId, slug);
   if (!level) return null;
 
   const levelCategories = categories
@@ -45,4 +65,16 @@ export function getLevelWithDetails(slug: string) {
     categories: levelCategories,
     projects: levelProjects,
   };
+}
+
+export function getDirectionLevels(directionId: string) {
+  return getLevelsByDirection(directionId);
+}
+
+export function getDirectionSkills(directionId: string) {
+  return getSkillsByDirectionId(directionId);
+}
+
+export function getDefaultLevelForDirection(directionId: string) {
+  return getLevelsByDirection(directionId)[0] ?? levels[0];
 }

@@ -229,7 +229,9 @@ describe("evaluateAchievements", () => {
       unlockedLevelIds: levels.map((level) => level.id),
     }).filter((a) => a.type === "level_up");
 
-    expect(awards).toHaveLength(levels.length - 1);
+    expect(awards).toHaveLength(
+      levels.filter((level) => (level.directionId ?? "android") === "android").length - 1,
+    );
   });
 
   it("не даёт level_up без разблокированных уровней", () => {
@@ -396,7 +398,7 @@ describe("getAchievementProgress level_up", () => {
     );
     const { progress } = getAchievementProgress(def, {
       assessmentMap: map,
-      projectMap: { a: true, b: true },
+      projectMap: { a: true, b: true, c: true },
     });
     expect(progress).toBe(100);
   });
@@ -410,7 +412,7 @@ describe("getAchievementProgress level_up", () => {
         assessmentMap: map,
         projectMap: { a: true },
       }).progress,
-    ).toBe(50);
+    ).toBeCloseTo(100 / 3, 5);
   });
 
   it("is zero without required skills", () => {

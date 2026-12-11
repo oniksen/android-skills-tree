@@ -1,5 +1,6 @@
 import { skills } from "@/data/skills";
 import { categories } from "@/data/categories";
+import { levels } from "@/data/levels";
 import { getSkillWeight } from "@/core/domain/weights";
 
 export function calcSkillScore(
@@ -120,4 +121,39 @@ export function calcTotalCompletionPercent(
   }, 0);
 
   return Math.round((completed / total) * 100);
+}
+
+/** Completion of an arbitrary skill set, weighted by subtopic count. */
+export function calcSkillsCompletionPercent(
+  skillIds: readonly string[],
+  assessmentMap: Record<string, { subtopics?: Record<string, boolean> }>,
+): number {
+  let total = 0;
+  let completed = 0;
+
+  for (const skillId of skillIds) {
+    const skill = skills.find((item) => item.id === skillId);
+    if (!skill) continue;
+    total += skill.subtopics.length;
+    const subtopics = assessmentMap[skill.id]?.subtopics;
+    completed += skill.subtopics.filter((st) => subtopics?.[st] === true).length;
+  }
+
+  return total === 0 ? 0 : Math.round((completed / total) * 100);
+}
+
+export function calcDirectionCompletionPercent(
+  directionId: string,
+  assessmentMap: Record<string, { subtopics?: Record<string, boolean> }>,
+): number {
+  const directionSkillIds = skills
+    .filter((skill) => {
+      const category = categories.find((item) => item.id === skill.categoryId);
+      if (!category) return false;
+      const level = levels.find((item) => item.id === category.levelId);
+      return (level?.directionId ?? "android") === directionId;
+    })
+    .map((skill) => skill.id);
+
+  return calcSkillsCompletionPercent(directionSkillIds, assessmentMap);
 }

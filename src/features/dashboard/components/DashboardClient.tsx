@@ -9,10 +9,10 @@ import {
   useStreak,
   useUserSettings,
 } from "@/hooks";
-import { levels } from "@/data/levels";
+import { getLevelsByDirection } from "@/data/levels";
 import { projects } from "@/data/projects";
 import { categories, getCategoriesByLevelId } from "@/data/categories";
-import { getSkillsByLevelId, skills } from "@/data/skills";
+import { getSkillsByLevelId } from "@/data/skills";
 import { getAchievementCatalog } from "@/data/achievements";
 import LevelProgressCard from "@/features/dashboard/components/LevelProgressCard";
 import ContinueLearningCard from "@/features/dashboard/components/ContinueLearningCard";
@@ -40,12 +40,11 @@ import {
   getLevelUpRequirements,
   getNextLevel,
 } from "@/core/domain/level-requirements";
-import { skillDetailHref, skillStudyHref } from "@/lib/viewport";
+import { skillDetailHref } from "@/lib/viewport";
 
 const levelColors: Record<string, string> = {
   junior: "text-green-400",
   middle: "text-blue-400",
-  "strong-middle": "text-purple-400",
   senior: "text-amber-400",
 };
 
@@ -74,9 +73,11 @@ export default function DashboardClient() {
     return <DashboardSkeleton />;
   }
 
-  const currentLevelId = progress?.currentLevelId || levels[0].id;
-  const currentLevel = levels.find((l) => l.id === currentLevelId) || levels[0];
-  const currentLevelIndex = levels.findIndex((l) => l.id === currentLevel.id);
+  const coreLevels = getLevelsByDirection("android");
+  const currentLevelId = progress?.currentLevelId || coreLevels[0].id;
+  const currentLevel =
+    coreLevels.find((level) => level.id === currentLevelId) || coreLevels[0];
+  const currentLevelIndex = coreLevels.findIndex((level) => level.id === currentLevel.id);
   const nextLevel = getNextLevel(currentLevel.id);
   const isMaxLevel = !nextLevel;
 
@@ -104,7 +105,7 @@ export default function DashboardClient() {
     assessmentMap,
   });
 
-  const gradeSummaries: GradeSummary[] = levels.map((level, index) => {
+  const gradeSummaries: GradeSummary[] = coreLevels.map((level, index) => {
     const levelSkills = getSkillsByLevelId(level.id);
     return {
       id: level.slug,
@@ -135,11 +136,12 @@ export default function DashboardClient() {
   const maxDailyQuestions = settings?.maxDailyQuestions ?? 5;
   const groqConfigured = Boolean(settings?.groqApiKey);
 
+  const coreSkills = coreLevels.flatMap((level) => getSkillsByLevelId(level.id));
   const finalGradePercent = Math.round(
-    (skills.filter((skill) =>
+    (coreSkills.filter((skill) =>
       isSkillComplete(skill.id, assessmentMap[skill.id]?.subtopics),
     ).length /
-      Math.max(skills.length, 1)) *
+      Math.max(coreSkills.length, 1)) *
       100,
   );
 
@@ -175,7 +177,7 @@ export default function DashboardClient() {
           <LevelProgressCard
             levelName={currentLevel.name}
             levelNumber={currentLevelIndex + 1}
-            totalLevels={levels.length}
+            totalLevels={coreLevels.length}
             score={levelScore}
             requiredScore={requiredScore}
             maxScore={levelMaxScore}
@@ -198,12 +200,7 @@ export default function DashboardClient() {
             target={continueTarget}
             href={
               continueTarget
-                ? skillDetailHref(currentLevel.slug, continueTarget.skillId)
-                : undefined
-            }
-            studyHref={
-              continueTarget
-                ? skillStudyHref(currentLevel.slug, continueTarget.skillId)
+                ? skillDetailHref("android", currentLevel.slug, continueTarget.skillId)
                 : undefined
             }
           />
@@ -253,7 +250,7 @@ export default function DashboardClient() {
           <GradeSummaryCard
             grades={gradeSummaries}
             assessedSkills={Object.keys(assessmentMap).length}
-            totalSkills={skills.length}
+            totalSkills={coreSkills.length}
             completedProjects={completedProjects}
             totalProjects={projects.length}
           />

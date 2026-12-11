@@ -20,7 +20,7 @@ server-rendered Next.js with client components talking to Firestore via hooks.
 - `src/adapters/` — env, auth, firestore client commands/repositories.
 - `src/composition/` — DI (`services-context.tsx`).
 - `src/hooks/` — client Firestore hooks.
-- `src/data/` — static content (skills, categories, levels, projects, shop, achievements).
+- `src/data/` — static content (skills, categories, levels, directions, themes, curriculum map, projects, shop, achievements).
 - `content/` — study material Markdown sources (`content/study-materials/<grade>/<id>.md`).
 - `scripts/` — build/release/materials/upload helper scripts.
 - `src/lib/` — cross-cutting utils (`firebase`, `firestore`, `firestore-actions`, `version`, `viewport`, `theme`) + tests.
@@ -175,21 +175,23 @@ Never edit the generated file by hand.
 
 ### Interview questions (Q&A)
 
-- Questions and answers for interview prep are stored separately in `src/data/study-interview-questions/<grade>.ts`
-  as `StudyInterviewTopic[]`: `{ grade, materialId, skillId, topic, questions: { question, answer }[] }`.
-- In Markdown keep only the `### Вопросы на собеседовании` heading; the `:::qa` block is removed.
-- `parseStudyDocument` calls `attachStudyInterviewQuestions(document, { grade, materialId })` to
-  inject the `qa` block back into the matching section, so the study page renders unchanged.
-- Quiz uses only `question` from these files; answers stay for the study page.
-- Hover counter in `QuizInfoIcon` depends on `allQuizQuestions`, which includes `studyInterviewQuizQuestions`.
-- After changing Q&A data, regenerate golden fixtures: `npm run study:golden`.
+- Questions live in `src/data/study-interview-questions/<grade>.ts` as
+  `StudyInterviewTopic[]`: `{ grade, skillId, topic, questions: { question, answer }[] }`.
+  There is no `materialId`: Q&A is bound to a skill only.
+- The v1.3.0 curriculum ships questions without answers. `answer` stays empty and the UI
+  shows «Ответ готовится»; do not invent answers.
+- Q&A renders on the skill page (`SkillInterviewQuestions`), not inside the Markdown
+  material. `parseStudyDocument` does not inject a `qa` block any more.
+- Quiz uses only `question` from the same data; IDs stay stable from the curriculum JSON.
 
-### Binding and routes
+### Study material binding and routes
 
-- Category: `studyMaterial: "<id>"` in `src/data/categories.ts`.
-- Skill: `studyMaterial: "<id>"` in `src/data/skills/<grade>.ts`.
-- Routes: `/tree/[slug]/category/[categoryId]/study` and `/tree/[slug]/skill/[skillId]/study`.
-- Cards show a `BookOpen` icon when `studyMaterial` is set.
+- Study content is **decoupled** from categories and skills: there is no `studyMaterial`
+  or `studyAnchor` field, and no `BookOpen` binding on tree cards.
+- `content/study-materials/**`, the registry generator and golden fixtures are unchanged.
+- `/tree/[direction]/[grade]/category/[categoryId]/study` and
+  `/tree/[direction]/[grade]/skill/[skillId]/study` exist but render the
+  «материал обновляется» stub. Do not re-bind materials without an explicit request.
 
 ### Commands and gotchas
 
@@ -202,48 +204,60 @@ Never edit the generated file by hand.
   `study-material.ts` / `study-materials.generated.ts` from a client component.
 - Do not commit generated changes unless they came from `npm run generate:materials`.
 
+## Directions and grades
+
+- `src/data/directions.ts` is the catalog: `android`, `kmp`, `form_factors`, `graphics`,
+  `hardware`, `enterprise`. `auto` is part of `form_factors`; there is no separate `auto`.
+- `Level` has an optional `directionId` (default `android`) and `levelOrder` 1..3 **inside
+  its direction**. Android ids stay `junior`/`middle`/`senior`; track ids are
+  `<direction>-<grade>`. `getLevelByDirectionAndSlug`, `getLevelsByDirection` and
+  `levelDirectionId` are the direction-aware lookups.
+- Strong Middle was merged into Middle. Middle keeps the old required skills of both
+  grades and `requiredProjectCount = 3`; `strong-middle` survives only as a redirect and a
+  migration input (`STATE_SCHEMA_VERSION = 2`).
+- `curriculumThemes` (`src/data/themes.ts`) and `curriculum-map.ts` bind v1.3.0 themes to
+  platform skills. Every theme maps to at least one skill; every skill has one primary
+  theme. The first skill of a theme is its **anchor** used for roadmap edges.
+- Routes are `/tree/[direction]/[grade]`, with category and skill below. `/tree/<grade>`
+  redirects to `/tree/android/<grade>`; `/tree/strong-middle` redirects to
+  `/tree/android/middle`.
+- `weights.ts` and level thresholds are cumulative **inside one direction**. Track XP does
+  not unlock or inflate the Android core gate. `getNextLevel` also stays inside a direction.
+
 ## Roadmap dependency graph and diagram
 
-The `/roadmap` page is designed to show **all** skills of the current grade as a graph on
-`xl+` while keeping the existing flat `GapList` below `xl`. Implementation plan:
-`docs/superpowers/plans/2026-11-23-roadmap-dependency-diagram.md`.
+The `/roadmap` page filters by direction, grade and «только строгие связи» on `xl+`; the
+flat `GapList` stays below `xl`.
 
 - **Edges (source of truth):** `src/data/roadmap-links.ts` exports `ROADMAP_LINKS`
-  (`{ from, to, kind: "requires" | "recommends" }`) keyed by existing skill IDs.
-  `requires` draws a solid arrow, `recommends` a dashed one. Edges are same-grade only;
-  the data test rejects cross-grade edges. Add links only in this file; do not add
-  prerequisite fields to `src/data/skills/*`.
-- **Domain:** `src/core/domain/roadmap-graph.ts` → `buildRoadmapGraph({ levelId,
-  assessmentMap, links })`. It includes every skill of the grade, groups them into
-  category columns ordered by `sortOrder` (`column`, `row`), and assigns `done` (100%),
-  `in-progress` (partial) or `remaining` (0%) plus the `requiredForLevelUp` flag.
-  Edges with unknown or cross-grade endpoints are dropped at runtime; the data test must
-  reject them. There is no ancestor filtering and no topological layer pass.
-- **Renderer:** `src/features/roadmap/components/RoadmapDiagram.tsx` renders category
-  columns as hand-rolled SVG (no graph library, no pan/zoom; horizontal scroll). Nodes
-  are `<g role="link">` and use `treeSkillHref` / `skillDetailHref`; status colors are
-  emerald / blue / slate. A non-required skill (`requiredForLevelUp === false`) gets a
-  dashed stroke; required skills are solid. Names wrap to up to three lines and the node
-  grows with them; arrows use 40px control offsets. Empty graphs render a message, not an
-  empty `<svg>`. The native horizontal scrollbar is hidden and replaced by
-  `RoadmapScrollbar` — a `glass-panel`, fixed-bottom, `xl+` bar with drag and arrow-key
-  support, synced through `scrollRef`.
-- **Responsive:** `RoadmapClient` renders the diagram in `hidden xl:block` and the
-  `GapList` in `xl:hidden`; the sort toolbar is `xl:hidden` because it only sorts the
-  list. The diagram scroll container is full-bleed: `RoadmapClient` measures the wrapper
-  and sets `--roadmap-bleed-left/right`, so the container starts at the normal content
-  edge but scrolls under the sidebar and past the right edge. The root reserves `pb-16`
-  for the fixed scrollbar. The skeleton is unchanged.
-- **Invariants/tests:** every `from`/`to` must exist in `skills`, edges must be unique,
-  same-grade and acyclic (`src/data/roadmap-links.test.ts`); graph behavior is covered by
-  `src/core/domain/roadmap-graph.test.ts`; the diagram by `RoadmapDiagram.test.tsx`.
+  (`{ from, to, kind }`) with four kinds from the curriculum:
+  `prerequisite`, `progression`, `recommended_before`, `related_to`. Edges come from
+  `learning_graph.edges` through the anchor skills of `curriculum-map.ts`. Always edit this
+  file through the map; do not add prerequisite fields to `src/data/skills/*`.
+- **Domain:** `src/core/domain/roadmap-graph.ts` → `buildRoadmapGraph({ directionId,
+  levelId?, assessmentMap, links })`. It includes every skill of the direction (or one
+  grade), computes topological `layer` over `prerequisite` + `progression`, assigns `row`
+  inside a layer, and keeps `directionId`/`grade` on every node. Soft and cross-direction
+  edges are kept only when both endpoints are in the graph.
+- **Layout:** `src/core/domain/roadmap-layout.ts` is the pure geometry: node boxes, empty
+  layer channels, orthogonal polyline routes and a reserved lower belt for long edges.
+  `segmentCrossesBox` and `roadmap-layout.test.ts` enforce that no edge crosses a node.
+- **Renderer:** `RoadmapDiagram.tsx` is hand-rolled SVG (no graph library, no pan/zoom;
+  horizontal scroll). Nodes are `<g role="link">`; status colors are emerald / blue / slate.
+  A non-required skill gets a dashed stroke. `related_to` is shown only on hover; strict
+  edges are always drawn. Empty graphs render a message, not an empty `<svg>`.
+  `RoadmapScrollbar` remains the fixed-bottom scrollbar, synced through `scrollRef`.
+- **Invariants/tests:** endpoints exist, edges are unique and never self-referencing, strict
+  edges are acyclic (`src/data/roadmap-links.test.ts`); layers/layout are covered by
+  `roadmap-graph.test.ts`, `roadmap-layout.test.ts` and `RoadmapDiagram.test.tsx`.
   Never add a graph library for this feature.
 - **Verify:** `npm run lint`, `npm run typecheck`, `npm test`.
 
 ## Grade completion and achievements
 
 - **Base grade / level-up gate:** `checkLevelUp` requires **100% of the current grade's
-  `requiredForLevelUp` skills** plus `nextLevel.requiredProjectCount` projects. The 80%
+  `requiredForLevelUp` skills** plus `nextLevel.requiredProjectCount` projects (Junior 0,
+  Middle 3, Senior 5). The 80%
   category/XP thresholds are not part of the gate; `getLevelUpRequirements` mirrors the two
   conditions for the dashboard checklist.
 - **Required-skill coverage:** every grade marks at least 30% of its skills as
@@ -254,13 +268,15 @@ The `/roadmap` page is designed to show **all** skills of the current grade as a
   grade, not a gate. It drives the solid roadmap nodes, the "обязательный" badge and the
   "обязательно N XP" marker in `GradeXpBar`; closing Senior still means 100% of its skills
   (`grade_complete`).
-- **Full grade:** 100% of every skill in the grade. `grade_complete` is the hard full-grade
-  achievement; `level_master` remains the tiered progress achievement (unlocks at 7% and
+- **Full grade:** 100% of every skill in the grade. Senior marks every skill as required.
+  `grade_complete` is the hard full-grade achievement; `grade_base_complete` covers the
+  required set; `theme_master` covers a curriculum theme; `track_complete` covers a whole
+  direction. `level_master` remains the tiered progress achievement (unlocks at 7% and
   shows tiers). `level_up` progress = required skills + projects (min), so it reaches 100%
   only when the base grade is ready.
 - **XP ring:** `getLevelCompletionMinScore` is used for the Dashboard's overall XP progress
   ring, not for the level-up gate.
-- **Sources:** `src/lib/firestore-actions.ts` (`checkLevelUp`),
+- **Sources:** `src/adapters/firestore-client/achievement-commands.ts` (`checkLevelUp`),
   `src/core/domain/level-requirements.ts`, `src/core/domain/achievement-conditions.ts`,
   `src/data/achievements.ts`.
 
@@ -276,6 +292,10 @@ The `/roadmap` page is designed to show **all** skills of the current grade as a
 - Lazy migration on first read: `readLegacyUserState` (in
   `src/adapters/firestore-client/state.ts`) is the only legacy reader; it runs
   once when `state/current` is missing and stamps `migratedAt`.
+- `STATE_SCHEMA_VERSION = 2`: `normalizeUserState` idempotently maps
+  `currentLevelId`/`unlockedLevelIds` `strong-middle → middle`, deduplicates unlocks and
+  rewrites achievement metadata/key (`level_id`, `level_slug`, `level_name`, from/to
+  levels). Skill IDs and assessments are untouched.
 - Pages paint from the cached snapshot (`useLiveStore` + `useSyncExternalStore`);
   a full-screen skeleton is only acceptable while the first snapshot is in flight.
 - Prefer `getDoc` + React Query with `staleTime`/`gcTime` for data where

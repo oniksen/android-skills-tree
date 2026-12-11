@@ -1,4 +1,8 @@
-export type RoadmapLinkKind = "requires" | "recommends";
+export type RoadmapLinkKind =
+  | "prerequisite"
+  | "progression"
+  | "recommended_before"
+  | "related_to";
 
 export interface RoadmapLink {
   from: string;
@@ -6,55 +10,189 @@ export interface RoadmapLink {
   kind: RoadmapLinkKind;
 }
 
+/** Curated from learning_graph.edges of the v1.3.0 curriculum. */
 export const ROADMAP_LINKS: RoadmapLink[] = [
-  // Основы программирования
-  { from: "junior-osnovy-perem", to: "junior-osnovy-tipy", kind: "requires" },
-  { from: "junior-osnovy-tipy", to: "junior-osnovy-uslov", kind: "requires" },
-  { from: "junior-osnovy-uslov", to: "junior-osnovy-cikly", kind: "requires" },
-  { from: "junior-osnovy-cikly", to: "junior-osnovy-funkc", kind: "requires" },
-  { from: "junior-osnovy-funkc", to: "junior-osnovy-oop", kind: "requires" },
-  { from: "junior-osnovy-oop", to: "junior-osnovy-coll", kind: "requires" },
-  // Kotlin
-  { from: "junior-kotlin-sintaks", to: "junior-kotlin-null", kind: "requires" },
-  { from: "junior-kotlin-null", to: "junior-kotlin-data", kind: "requires" },
-  { from: "junior-kotlin-data", to: "junior-kotlin-properties", kind: "requires" },
-  { from: "junior-kotlin-properties", to: "junior-kotlin-object", kind: "requires" },
-  { from: "junior-kotlin-object", to: "junior-kotlin-ext", kind: "requires" },
-  { from: "junior-kotlin-ext", to: "junior-kotlin-lambda", kind: "requires" },
-  { from: "junior-kotlin-lambda", to: "junior-kotlin-hof", kind: "requires" },
-  { from: "junior-kotlin-hof", to: "junior-kotlin-scope", kind: "requires" },
-  // Android
-  { from: "junior-android-studio", to: "junior-android-project", kind: "requires" },
-  { from: "junior-android-project", to: "junior-android-gradle", kind: "requires" },
-  { from: "junior-android-gradle", to: "junior-android-manifest", kind: "requires" },
-  { from: "junior-android-manifest", to: "junior-android-resources", kind: "requires" },
-  { from: "junior-android-resources", to: "junior-android-layouts", kind: "requires" },
-  { from: "junior-android-layouts", to: "junior-android-view", kind: "requires" },
-  { from: "junior-android-view", to: "junior-android-lifecycle", kind: "requires" },
-  { from: "junior-android-lifecycle", to: "junior-android-intent", kind: "requires" },
-  { from: "junior-android-intent", to: "junior-android-task", kind: "requires" },
-  { from: "junior-android-intent", to: "junior-android-notifications", kind: "requires" },
-  // UI
-  { from: "junior-ui-textview", to: "junior-ui-button", kind: "requires" },
-  { from: "junior-ui-button", to: "junior-ui-imageview", kind: "requires" },
-  { from: "junior-ui-textview", to: "junior-ui-compose-basics", kind: "requires" },
-  // Async & Навигация (Junior)
-  { from: "junior-async-suspend", to: "junior-async-flow", kind: "requires" },
-  { from: "junior-nav-broadcast", to: "junior-nav-content-provider", kind: "recommends" },
-  // Кросс-категорийные рекомендации (тот же грейд)
-  { from: "junior-kotlin-sintaks", to: "junior-android-studio", kind: "recommends" },
-  { from: "junior-android-layouts", to: "junior-ui-textview", kind: "recommends" },
-  { from: "junior-async-flow", to: "junior-arch-viewmodel", kind: "recommends" },
-  // Middle
-  { from: "middle-di-hilt", to: "middle-di-koin", kind: "recommends" },
-  { from: "middle-networking-retrofit", to: "middle-networking-graphql", kind: "recommends" },
-  { from: "middle-tools-kts", to: "middle-tools-lint", kind: "recommends" },
-  { from: "middle-tools-crashlytics", to: "middle-tools-google-play-services", kind: "recommends" },
-  { from: "middle-kotlin-collections", to: "middle-kotlin-java-interop", kind: "recommends" },
-  { from: "middle-kotlin-java-interop", to: "middle-legacy-android-code", kind: "recommends" },
-  // Strong Middle
-  { from: "strong-arch-multi", to: "strong-arch-convention-plugins", kind: "requires" },
-  { from: "strong-arch-multi", to: "strong-arch-java-migration", kind: "recommends" },
-  // Senior
-  { from: "senior-platform-art", to: "senior-platform-ai", kind: "recommends" },
+  { from: "junior-kotlin-sintaks", to: "junior-async-thread", kind: "prerequisite" }, // junior.kotlin_core -> junior.jvm_basics
+  { from: "junior-kotlin-sintaks", to: "junior-async-handler", kind: "prerequisite" }, // junior.kotlin_core -> junior.concurrency
+  { from: "junior-async-thread", to: "junior-async-handler", kind: "prerequisite" }, // junior.jvm_basics -> junior.concurrency
+  { from: "junior-kotlin-sintaks", to: "junior-android-manifest", kind: "prerequisite" }, // junior.kotlin_core -> junior.android_components
+  { from: "junior-osnovy-perem", to: "junior-android-manifest", kind: "prerequisite" }, // junior.cs_oop -> junior.android_components
+  { from: "junior-android-manifest", to: "junior-android-layouts", kind: "prerequisite" }, // junior.android_components -> junior.view_system
+  { from: "junior-android-manifest", to: "junior-ui-compose-basics", kind: "prerequisite" }, // junior.android_components -> junior.compose
+  { from: "junior-kotlin-sintaks", to: "junior-ui-compose-basics", kind: "prerequisite" }, // junior.kotlin_core -> junior.compose
+  { from: "junior-osnovy-perem", to: "junior-arch-mvc", kind: "prerequisite" }, // junior.cs_oop -> junior.architecture
+  { from: "junior-kotlin-sintaks", to: "junior-arch-mvc", kind: "prerequisite" }, // junior.kotlin_core -> junior.architecture
+  { from: "junior-android-manifest", to: "junior-nav-fragment", kind: "prerequisite" }, // junior.android_components -> junior.navigation_state
+  { from: "junior-arch-mvc", to: "junior-nav-fragment", kind: "prerequisite" }, // junior.architecture -> junior.navigation_state
+  { from: "junior-kotlin-sintaks", to: "junior-data-json", kind: "prerequisite" }, // junior.kotlin_core -> junior.networking
+  { from: "junior-kotlin-sintaks", to: "junior-data-shared", kind: "prerequisite" }, // junior.kotlin_core -> junior.persistence
+  { from: "junior-data-json", to: "junior-data-paging", kind: "prerequisite" }, // junior.networking -> junior.pagination
+  { from: "junior-data-shared", to: "junior-data-paging", kind: "prerequisite" }, // junior.persistence -> junior.pagination
+  { from: "junior-kotlin-sintaks", to: "junior-test-junit", kind: "prerequisite" }, // junior.kotlin_core -> junior.testing
+  { from: "junior-arch-mvc", to: "junior-test-junit", kind: "prerequisite" }, // junior.architecture -> junior.testing
+  { from: "junior-android-manifest", to: "junior-tools-logcat", kind: "prerequisite" }, // junior.android_components -> junior.debugging
+  { from: "junior-async-thread", to: "junior-tools-logcat", kind: "prerequisite" }, // junior.jvm_basics -> junior.debugging
+  { from: "junior-android-manifest", to: "junior-android-security", kind: "prerequisite" }, // junior.android_components -> junior.security
+  { from: "junior-data-json", to: "junior-android-security", kind: "prerequisite" }, // junior.networking -> junior.security
+  { from: "junior-android-layouts", to: "junior-ui-style", kind: "prerequisite" }, // junior.view_system -> junior.adaptive_accessibility
+  { from: "junior-ui-compose-basics", to: "junior-ui-style", kind: "prerequisite" }, // junior.compose -> junior.adaptive_accessibility
+  { from: "junior-arch-mvc", to: "junior-tools-communication", kind: "prerequisite" }, // junior.architecture -> junior.project_experience
+  { from: "junior-test-junit", to: "junior-tools-communication", kind: "prerequisite" }, // junior.testing -> junior.project_experience
+  { from: "junior-kotlin-sintaks", to: "middle-kotlin-generics", kind: "prerequisite" }, // junior.kotlin_core -> middle.kotlin_advanced
+  { from: "junior-async-thread", to: "middle-kotlin-jvm", kind: "prerequisite" }, // junior.jvm_basics -> middle.jvm_runtime
+  { from: "middle-kotlin-generics", to: "middle-kotlin-jvm", kind: "prerequisite" }, // middle.kotlin_advanced -> middle.jvm_runtime
+  { from: "junior-osnovy-coll", to: "middle-arch-algorithms", kind: "prerequisite" }, // junior.cs_structures -> middle.cs_algorithms
+  { from: "junior-osnovy-perem", to: "middle-arch-algorithms", kind: "prerequisite" }, // junior.cs_oop -> middle.cs_algorithms
+  { from: "junior-async-handler", to: "middle-coroutines-scope", kind: "prerequisite" }, // junior.concurrency -> middle.coroutines_flow
+  { from: "middle-kotlin-generics", to: "middle-coroutines-scope", kind: "prerequisite" }, // middle.kotlin_advanced -> middle.coroutines_flow
+  { from: "junior-android-manifest", to: "middle-components-lifecycle", kind: "prerequisite" }, // junior.android_components -> middle.android_lifecycle_background
+  { from: "junior-async-handler", to: "middle-components-lifecycle", kind: "prerequisite" }, // junior.concurrency -> middle.android_lifecycle_background
+  { from: "junior-android-manifest", to: "middle-components-internals", kind: "prerequisite" }, // junior.android_components -> middle.android_internals
+  { from: "middle-kotlin-jvm", to: "middle-components-internals", kind: "prerequisite" }, // middle.jvm_runtime -> middle.android_internals
+  { from: "junior-android-layouts", to: "middle-ui-measure", kind: "prerequisite" }, // junior.view_system -> middle.view_rendering
+  { from: "junior-ui-compose-basics", to: "middle-ui-compose", kind: "prerequisite" }, // junior.compose -> middle.compose_advanced
+  { from: "middle-coroutines-scope", to: "middle-ui-compose", kind: "prerequisite" }, // middle.coroutines_flow -> middle.compose_advanced
+  { from: "junior-nav-fragment", to: "middle-ui-compose", kind: "prerequisite" }, // junior.navigation_state -> middle.compose_advanced
+  { from: "junior-arch-mvc", to: "middle-arch-mvvm", kind: "prerequisite" }, // junior.architecture -> middle.architecture_modularization
+  { from: "middle-kotlin-generics", to: "middle-arch-mvvm", kind: "prerequisite" }, // middle.kotlin_advanced -> middle.architecture_modularization
+  { from: "junior-data-json", to: "middle-networking-okhttp", kind: "prerequisite" }, // junior.networking -> middle.network_resilience
+  { from: "middle-coroutines-scope", to: "middle-networking-okhttp", kind: "prerequisite" }, // middle.coroutines_flow -> middle.network_resilience
+  { from: "junior-data-shared", to: "middle-data-room", kind: "prerequisite" }, // junior.persistence -> middle.database_offline
+  { from: "middle-coroutines-scope", to: "middle-data-room", kind: "prerequisite" }, // middle.coroutines_flow -> middle.database_offline
+  { from: "middle-networking-okhttp", to: "middle-data-room", kind: "prerequisite" }, // middle.network_resilience -> middle.database_offline
+  { from: "junior-data-paging", to: "middle-data-paging", kind: "prerequisite" }, // junior.pagination -> middle.pagination
+  { from: "middle-networking-okhttp", to: "middle-data-paging", kind: "prerequisite" }, // middle.network_resilience -> middle.pagination
+  { from: "middle-data-room", to: "middle-data-paging", kind: "prerequisite" }, // middle.database_offline -> middle.pagination
+  { from: "junior-test-junit", to: "middle-test-unit", kind: "prerequisite" }, // junior.testing -> middle.testing_strategy
+  { from: "middle-coroutines-scope", to: "middle-test-unit", kind: "prerequisite" }, // middle.coroutines_flow -> middle.testing_strategy
+  { from: "junior-tools-logcat", to: "middle-tools-profiler", kind: "prerequisite" }, // junior.debugging -> middle.performance
+  { from: "middle-kotlin-jvm", to: "middle-tools-profiler", kind: "prerequisite" }, // middle.jvm_runtime -> middle.performance
+  { from: "middle-ui-measure", to: "middle-tools-profiler", kind: "prerequisite" }, // middle.view_rendering -> middle.performance
+  { from: "junior-android-security", to: "strong-security-keystore", kind: "prerequisite" }, // junior.security -> middle.security
+  { from: "middle-networking-okhttp", to: "strong-security-keystore", kind: "prerequisite" }, // middle.network_resilience -> middle.security
+  { from: "junior-android-studio", to: "middle-tools-gitflow", kind: "prerequisite" }, // junior.build_git -> middle.gradle_ci
+  { from: "middle-kotlin-generics", to: "middle-tools-gitflow", kind: "prerequisite" }, // middle.kotlin_advanced -> middle.gradle_ci
+  { from: "junior-ui-style", to: "middle-ui-accessibility", kind: "prerequisite" }, // junior.adaptive_accessibility -> middle.adaptive_accessibility
+  { from: "middle-ui-measure", to: "middle-ui-accessibility", kind: "prerequisite" }, // middle.view_rendering -> middle.adaptive_accessibility
+  { from: "middle-ui-compose", to: "middle-ui-accessibility", kind: "prerequisite" }, // middle.compose_advanced -> middle.adaptive_accessibility
+  { from: "middle-arch-mvvm", to: "middle-arch-system-design", kind: "prerequisite" }, // middle.architecture_modularization -> middle.system_design
+  { from: "middle-networking-okhttp", to: "middle-arch-system-design", kind: "prerequisite" }, // middle.network_resilience -> middle.system_design
+  { from: "middle-data-room", to: "middle-arch-system-design", kind: "prerequisite" }, // middle.database_offline -> middle.system_design
+  { from: "middle-tools-profiler", to: "middle-tools-ownership", kind: "prerequisite" }, // middle.performance -> middle.debugging_ownership
+  { from: "middle-test-unit", to: "middle-tools-ownership", kind: "prerequisite" }, // middle.testing_strategy -> middle.debugging_ownership
+  { from: "junior-tools-communication", to: "middle-tools-ownership", kind: "prerequisite" }, // junior.project_experience -> middle.debugging_ownership
+  { from: "junior-android-manifest", to: "middle-legacy-android-code", kind: "prerequisite" }, // junior.android_components -> middle.legacy
+  { from: "middle-components-lifecycle", to: "middle-legacy-android-code", kind: "prerequisite" }, // middle.android_lifecycle_background -> middle.legacy
+  { from: "middle-tools-gitflow", to: "middle-legacy-android-code", kind: "prerequisite" }, // middle.gradle_ci -> middle.legacy
+  { from: "middle-kotlin-generics", to: "senior-kotlin-compiler", kind: "prerequisite" }, // middle.kotlin_advanced -> senior.kotlin_api_abi
+  { from: "middle-kotlin-jvm", to: "senior-kotlin-memory", kind: "prerequisite" }, // middle.jvm_runtime -> senior.jvm_performance
+  { from: "middle-tools-profiler", to: "senior-kotlin-memory", kind: "prerequisite" }, // middle.performance -> senior.jvm_performance
+  { from: "middle-arch-algorithms", to: "senior-concurrency-internals", kind: "prerequisite" }, // middle.cs_algorithms -> senior.cs_concurrency
+  { from: "middle-coroutines-scope", to: "senior-concurrency-internals", kind: "prerequisite" }, // middle.coroutines_flow -> senior.cs_concurrency
+  { from: "middle-components-internals", to: "senior-platform-art", kind: "prerequisite" }, // middle.android_internals -> senior.android_platform
+  { from: "middle-components-lifecycle", to: "senior-platform-art", kind: "prerequisite" }, // middle.android_lifecycle_background -> senior.android_platform
+  { from: "middle-components-lifecycle", to: "senior-platform-background", kind: "prerequisite" }, // middle.android_lifecycle_background -> senior.background_execution
+  { from: "middle-components-internals", to: "senior-platform-background", kind: "prerequisite" }, // middle.android_internals -> senior.background_execution
+  { from: "middle-ui-compose", to: "senior-compose-compiler", kind: "prerequisite" }, // middle.compose_advanced -> senior.compose_runtime
+  { from: "middle-ui-measure", to: "senior-compose-compiler", kind: "prerequisite" }, // middle.view_rendering -> senior.compose_runtime
+  { from: "middle-tools-profiler", to: "senior-compose-compiler", kind: "prerequisite" }, // middle.performance -> senior.compose_runtime
+  { from: "middle-arch-mvvm", to: "senior-arch-ddd", kind: "prerequisite" }, // middle.architecture_modularization -> senior.architecture_system_design
+  { from: "middle-arch-system-design", to: "senior-arch-ddd", kind: "prerequisite" }, // middle.system_design -> senior.architecture_system_design
+  { from: "middle-networking-okhttp", to: "senior-arch-ddd", kind: "prerequisite" }, // middle.network_resilience -> senior.architecture_system_design
+  { from: "middle-data-room", to: "senior-arch-ddd", kind: "prerequisite" }, // middle.database_offline -> senior.architecture_system_design
+  { from: "middle-networking-okhttp", to: "senior-data-room", kind: "prerequisite" }, // middle.network_resilience -> senior.data_resilience
+  { from: "middle-data-room", to: "senior-data-room", kind: "prerequisite" }, // middle.database_offline -> senior.data_resilience
+  { from: "middle-data-paging", to: "senior-data-pagination", kind: "prerequisite" }, // middle.pagination -> senior.pagination
+  { from: "senior-data-room", to: "senior-data-pagination", kind: "prerequisite" }, // senior.data_resilience -> senior.pagination
+  { from: "middle-tools-profiler", to: "senior-perf-anr", kind: "prerequisite" }, // middle.performance -> senior.performance
+  { from: "senior-kotlin-memory", to: "senior-perf-anr", kind: "prerequisite" }, // senior.jvm_performance -> senior.performance
+  { from: "senior-compose-compiler", to: "senior-perf-anr", kind: "prerequisite" }, // senior.compose_runtime -> senior.performance
+  { from: "middle-test-unit", to: "senior-test-contract", kind: "prerequisite" }, // middle.testing_strategy -> senior.testing_quality
+  { from: "middle-tools-gitflow", to: "senior-test-contract", kind: "prerequisite" }, // middle.gradle_ci -> senior.testing_quality
+  { from: "strong-security-keystore", to: "senior-security-owasp", kind: "prerequisite" }, // middle.security -> senior.security
+  { from: "middle-arch-system-design", to: "senior-security-owasp", kind: "prerequisite" }, // middle.system_design -> senior.security
+  { from: "middle-tools-gitflow", to: "senior-cicd-github", kind: "prerequisite" }, // middle.gradle_ci -> senior.build_release
+  { from: "senior-kotlin-compiler", to: "senior-cicd-github", kind: "prerequisite" }, // senior.kotlin_api_abi -> senior.build_release
+  { from: "middle-tools-ownership", to: "senior-arch-leadership", kind: "prerequisite" }, // middle.debugging_ownership -> senior.leadership
+  { from: "senior-arch-ddd", to: "senior-arch-leadership", kind: "prerequisite" }, // senior.architecture_system_design -> senior.leadership
+  { from: "middle-legacy-android-code", to: "senior-arch-product-evolution", kind: "prerequisite" }, // middle.legacy -> senior.product_evolution
+  { from: "senior-arch-ddd", to: "senior-arch-product-evolution", kind: "prerequisite" }, // senior.architecture_system_design -> senior.product_evolution
+  { from: "senior-cicd-github", to: "senior-arch-product-evolution", kind: "prerequisite" }, // senior.build_release -> senior.product_evolution
+  { from: "senior-security-owasp", to: "senior-arch-product-evolution", kind: "prerequisite" }, // senior.security -> senior.product_evolution
+  { from: "junior-osnovy-coll", to: "junior-kotlin-sintaks", kind: "recommended_before" }, // junior.cs_structures -> junior.kotlin_core
+  { from: "middle-components-internals", to: "middle-components-lifecycle", kind: "recommended_before" }, // middle.android_internals -> middle.android_lifecycle_background
+  { from: "middle-ui-compose", to: "middle-tools-profiler", kind: "recommended_before" }, // middle.compose_advanced -> middle.performance
+  { from: "middle-arch-system-design", to: "strong-security-keystore", kind: "recommended_before" }, // middle.system_design -> middle.security
+  { from: "senior-arch-ddd", to: "senior-data-room", kind: "recommended_before" }, // senior.architecture_system_design -> senior.data_resilience
+  { from: "senior-test-contract", to: "senior-cicd-github", kind: "recommended_before" }, // senior.testing_quality -> senior.build_release
+  { from: "special-kmp-junior", to: "special-graphics-junior", kind: "recommended_before" }, // special.kmp.junior -> special.graphics.junior
+  { from: "special-hardware-junior", to: "special-enterprise-junior", kind: "recommended_before" }, // special.hardware.junior -> special.enterprise.junior
+  { from: "junior-android-layouts", to: "junior-ui-compose-basics", kind: "related_to" }, // junior.view_system -> junior.compose
+  { from: "middle-ui-measure", to: "middle-ui-compose", kind: "related_to" }, // middle.view_rendering -> middle.compose_advanced
+  { from: "middle-arch-mvvm", to: "middle-tools-gitflow", kind: "related_to" }, // middle.architecture_modularization -> middle.gradle_ci
+  { from: "middle-ui-accessibility", to: "middle-ui-compose", kind: "related_to" }, // middle.adaptive_accessibility -> middle.compose_advanced
+  { from: "senior-platform-art", to: "senior-platform-background", kind: "related_to" }, // senior.android_platform -> senior.background_execution
+  { from: "senior-security-owasp", to: "senior-data-room", kind: "related_to" }, // senior.security -> senior.data_resilience
+  { from: "special-kmp-middle", to: "middle-arch-mvvm", kind: "related_to" }, // special.kmp.middle -> middle.architecture_modularization
+  { from: "special-graphics-middle", to: "middle-tools-profiler", kind: "related_to" }, // special.graphics.middle -> middle.performance
+  { from: "special-hardware-middle", to: "middle-components-lifecycle", kind: "related_to" }, // special.hardware.middle -> middle.android_lifecycle_background
+  { from: "special-enterprise-middle", to: "strong-security-keystore", kind: "related_to" }, // special.enterprise.middle -> middle.security
+  { from: "special-form_factors-middle", to: "middle-ui-accessibility", kind: "related_to" }, // special.form_factors.middle -> middle.adaptive_accessibility
+  { from: "junior-kotlin-sintaks", to: "special-kmp-junior", kind: "prerequisite" }, // junior.kotlin_core -> special.kmp.junior
+  { from: "junior-arch-mvc", to: "special-kmp-junior", kind: "prerequisite" }, // junior.architecture -> special.kmp.junior
+  { from: "junior-android-manifest", to: "special-kmp-junior", kind: "prerequisite" }, // junior.android_components -> special.kmp.junior
+  { from: "special-kmp-junior", to: "special-kmp-middle", kind: "progression" }, // special.kmp.junior -> special.kmp.middle
+  { from: "middle-kotlin-generics", to: "special-kmp-middle", kind: "prerequisite" }, // middle.kotlin_advanced -> special.kmp.middle
+  { from: "middle-arch-mvvm", to: "special-kmp-middle", kind: "prerequisite" }, // middle.architecture_modularization -> special.kmp.middle
+  { from: "middle-coroutines-scope", to: "special-kmp-middle", kind: "prerequisite" }, // middle.coroutines_flow -> special.kmp.middle
+  { from: "special-kmp-middle", to: "special-kmp-senior", kind: "progression" }, // special.kmp.middle -> special.kmp.senior
+  { from: "senior-kotlin-compiler", to: "special-kmp-senior", kind: "prerequisite" }, // senior.kotlin_api_abi -> special.kmp.senior
+  { from: "senior-arch-ddd", to: "special-kmp-senior", kind: "prerequisite" }, // senior.architecture_system_design -> special.kmp.senior
+  { from: "senior-cicd-github", to: "special-kmp-senior", kind: "prerequisite" }, // senior.build_release -> special.kmp.senior
+  { from: "junior-android-manifest", to: "special-graphics-junior", kind: "prerequisite" }, // junior.android_components -> special.graphics.junior
+  { from: "junior-android-layouts", to: "special-graphics-junior", kind: "prerequisite" }, // junior.view_system -> special.graphics.junior
+  { from: "special-graphics-junior", to: "special-graphics-middle", kind: "progression" }, // special.graphics.junior -> special.graphics.middle
+  { from: "middle-ui-measure", to: "special-graphics-middle", kind: "prerequisite" }, // middle.view_rendering -> special.graphics.middle
+  { from: "middle-tools-profiler", to: "special-graphics-middle", kind: "prerequisite" }, // middle.performance -> special.graphics.middle
+  { from: "special-graphics-middle", to: "special-graphics-senior", kind: "progression" }, // special.graphics.middle -> special.graphics.senior
+  { from: "senior-compose-compiler", to: "special-graphics-senior", kind: "prerequisite" }, // senior.compose_runtime -> special.graphics.senior
+  { from: "senior-perf-anr", to: "special-graphics-senior", kind: "prerequisite" }, // senior.performance -> special.graphics.senior
+  { from: "junior-android-manifest", to: "special-hardware-junior", kind: "prerequisite" }, // junior.android_components -> special.hardware.junior
+  { from: "junior-android-security", to: "special-hardware-junior", kind: "prerequisite" }, // junior.security -> special.hardware.junior
+  { from: "special-hardware-junior", to: "special-hardware-middle", kind: "progression" }, // special.hardware.junior -> special.hardware.middle
+  { from: "middle-components-lifecycle", to: "special-hardware-middle", kind: "prerequisite" }, // middle.android_lifecycle_background -> special.hardware.middle
+  { from: "strong-security-keystore", to: "special-hardware-middle", kind: "prerequisite" }, // middle.security -> special.hardware.middle
+  { from: "special-hardware-middle", to: "special-hardware-senior", kind: "progression" }, // special.hardware.middle -> special.hardware.senior
+  { from: "senior-platform-art", to: "special-hardware-senior", kind: "prerequisite" }, // senior.android_platform -> special.hardware.senior
+  { from: "senior-security-owasp", to: "special-hardware-senior", kind: "prerequisite" }, // senior.security -> special.hardware.senior
+  { from: "junior-android-manifest", to: "special-enterprise-junior", kind: "prerequisite" }, // junior.android_components -> special.enterprise.junior
+  { from: "junior-android-security", to: "special-enterprise-junior", kind: "prerequisite" }, // junior.security -> special.enterprise.junior
+  { from: "junior-android-studio", to: "special-enterprise-junior", kind: "prerequisite" }, // junior.build_git -> special.enterprise.junior
+  { from: "special-enterprise-junior", to: "special-enterprise-middle", kind: "progression" }, // special.enterprise.junior -> special.enterprise.middle
+  { from: "middle-components-lifecycle", to: "special-enterprise-middle", kind: "prerequisite" }, // middle.android_lifecycle_background -> special.enterprise.middle
+  { from: "strong-security-keystore", to: "special-enterprise-middle", kind: "prerequisite" }, // middle.security -> special.enterprise.middle
+  { from: "middle-tools-gitflow", to: "special-enterprise-middle", kind: "prerequisite" }, // middle.gradle_ci -> special.enterprise.middle
+  { from: "special-enterprise-middle", to: "special-enterprise-senior", kind: "progression" }, // special.enterprise.middle -> special.enterprise.senior
+  { from: "senior-platform-art", to: "special-enterprise-senior", kind: "prerequisite" }, // senior.android_platform -> special.enterprise.senior
+  { from: "senior-security-owasp", to: "special-enterprise-senior", kind: "prerequisite" }, // senior.security -> special.enterprise.senior
+  { from: "senior-cicd-github", to: "special-enterprise-senior", kind: "prerequisite" }, // senior.build_release -> special.enterprise.senior
+  { from: "senior-arch-ddd", to: "special-enterprise-senior", kind: "prerequisite" }, // senior.architecture_system_design -> special.enterprise.senior
+  { from: "junior-android-manifest", to: "special-form_factors-junior", kind: "prerequisite" }, // junior.android_components -> special.form_factors.junior
+  { from: "junior-ui-style", to: "special-form_factors-junior", kind: "prerequisite" }, // junior.adaptive_accessibility -> special.form_factors.junior
+  { from: "special-form_factors-junior", to: "special-form_factors-middle", kind: "progression" }, // special.form_factors.junior -> special.form_factors.middle
+  { from: "middle-ui-accessibility", to: "special-form_factors-middle", kind: "prerequisite" }, // middle.adaptive_accessibility -> special.form_factors.middle
+  { from: "middle-ui-compose", to: "special-form_factors-middle", kind: "prerequisite" }, // middle.compose_advanced -> special.form_factors.middle
+  { from: "middle-components-lifecycle", to: "special-form_factors-middle", kind: "prerequisite" }, // middle.android_lifecycle_background -> special.form_factors.middle
+  { from: "special-form_factors-middle", to: "special-form_factors-senior", kind: "progression" }, // special.form_factors.middle -> special.form_factors.senior
+  { from: "senior-arch-ddd", to: "special-form_factors-senior", kind: "prerequisite" }, // senior.architecture_system_design -> special.form_factors.senior
+  { from: "senior-arch-product-evolution", to: "special-form_factors-senior", kind: "prerequisite" }, // senior.product_evolution -> special.form_factors.senior
+  { from: "junior-async-handler", to: "middle-tools-ondevice-ai", kind: "prerequisite" }, // junior.concurrency -> middle.on_device_ai
+  { from: "junior-android-manifest", to: "middle-tools-ondevice-ai", kind: "prerequisite" }, // junior.android_components -> middle.on_device_ai
+  { from: "middle-coroutines-scope", to: "middle-tools-ondevice-ai", kind: "recommended_before" }, // middle.coroutines_flow -> middle.on_device_ai
+  { from: "middle-tools-ondevice-ai", to: "senior-platform-ai", kind: "progression" }, // middle.on_device_ai -> senior.ai_product_engineering
+  { from: "senior-arch-ddd", to: "senior-platform-ai", kind: "prerequisite" }, // senior.architecture_system_design -> senior.ai_product_engineering
+  { from: "senior-perf-anr", to: "senior-platform-ai", kind: "prerequisite" }, // senior.performance -> senior.ai_product_engineering
+  { from: "senior-security-owasp", to: "senior-platform-ai", kind: "prerequisite" }, // senior.security -> senior.ai_product_engineering
+  { from: "middle-tools-ondevice-ai", to: "middle-tools-profiler", kind: "related_to" }, // middle.on_device_ai -> middle.performance
+  { from: "senior-platform-ai", to: "senior-arch-product-evolution", kind: "related_to" }, // senior.ai_product_engineering -> senior.product_evolution
 ];

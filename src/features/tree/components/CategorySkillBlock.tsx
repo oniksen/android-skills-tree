@@ -1,12 +1,13 @@
 "use client";
 
 import type { Skill } from "@/data";
-import { skillStudyHref } from "@/lib/viewport";
 import { useSkillDetail } from "@/hooks/useSkillDetail";
 import CelebrationModal from "@/shared/ui/CelebrationModal";
 import SkillDetailContent from "./SkillDetailContent";
+import SkillInterviewQuestions from "./SkillInterviewQuestions";
 
 interface CategorySkillBlockProps {
+  directionId: string;
   slug: string;
   skill: Skill;
   readonly: boolean;
@@ -18,7 +19,6 @@ interface CategorySkillBlockProps {
  * progress — is visible immediately; there is no modal or extra click.
  */
 export default function CategorySkillBlock({
-  slug,
   skill,
   readonly,
   disabled,
@@ -31,8 +31,6 @@ export default function CategorySkillBlock({
     levelUp,
     clearLevelUp,
   } = useSkillDetail(skill.id);
-
-  const studyHref = skillStudyHref(slug, skill.id);
 
   return (
     <>
@@ -53,9 +51,11 @@ export default function CategorySkillBlock({
           disabled={disabled}
           award={award}
           onToggleSubtopic={toggle}
-          studyHref={studyHref}
           showCategory={false}
         />
+        <div className="mt-4">
+          <SkillInterviewQuestions skillId={skill.id} />
+        </div>
       </section>
 
       {levelUp && (

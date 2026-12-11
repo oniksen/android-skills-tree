@@ -7,13 +7,11 @@ import ProgressBar from "@/shared/ui/ProgressBar";
 interface ContinueLearningCardProps {
   target: ContinueLearningTarget | null;
   href?: string;
-  studyHref?: string;
 }
 
 export default function ContinueLearningCard({
   target,
   href,
-  studyHref,
 }: ContinueLearningCardProps) {
   return (
     <div className="group relative card-surface h-full overflow-hidden rounded-lg p-5 transition-colors duration-200 hover:border-blue-500/40">
@@ -48,14 +46,6 @@ export default function ContinueLearningCard({
                 className="rounded-md border border-blue-500/40 bg-blue-500/10 px-3 py-1.5 font-mono text-xs text-blue-600 transition-colors hover:bg-blue-500/20"
               >
                 Открыть навык →
-              </Link>
-            )}
-            {studyHref && (
-              <Link
-                href={studyHref}
-                className="font-mono text-xs text-slate-400 transition-colors hover:text-blue-500"
-              >
-                Конспект
               </Link>
             )}
           </div>

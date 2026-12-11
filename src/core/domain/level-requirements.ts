@@ -2,7 +2,7 @@
 // same category threshold, XP target, required-skill and project checks. Both
 // implementations must change together; firestore-actions-levelup.test.ts
 // cross-checks them so the checklist cannot drift from the actual level-up.
-import { levels, type Level } from "@/data/levels";
+import { levelDirectionId, levels, type Level } from "@/data/levels";
 import { getSkillsByLevelId } from "@/data/skills";
 import type { AssessmentData } from "@/types";
 import { isSkillComplete } from "./scoring";
@@ -15,10 +15,20 @@ export interface LevelRequirement {
   target?: number;
 }
 
+/**
+ * Next grade inside the same direction. Specialization tracks progress
+ * independently and never advance the Android core.
+ */
 export function getNextLevel(currentLevelId: string): Level | null {
-  const index = levels.findIndex((level) => level.id === currentLevelId);
-  if (index === -1 || index >= levels.length - 1) return null;
-  return levels[index + 1];
+  const current = levels.find((level) => level.id === currentLevelId);
+  if (!current) return null;
+
+  const directionLevels = levels
+    .filter((level) => levelDirectionId(level) === levelDirectionId(current))
+    .sort((a, b) => a.levelOrder - b.levelOrder);
+  const index = directionLevels.findIndex((level) => level.id === currentLevelId);
+  if (index === -1 || index >= directionLevels.length - 1) return null;
+  return directionLevels[index + 1];
 }
 
 export function getLevelUpRequirements(params: {

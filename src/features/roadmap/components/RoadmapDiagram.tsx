@@ -1,130 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { RefObject } from "react";
 import type { RoadmapGraph, RoadmapGraphNode } from "@/core/domain/roadmap-graph";
+import type { RoadmapLinkKind } from "@/data/roadmap-links";
+import {
+  LINE_H,
+  PADDING,
+  buildRoadmapLayout,
+  routeToPath,
+} from "@/core/domain/roadmap-layout";
 import { skillDetailHref } from "@/lib/viewport";
-
-const NODE_W = 200;
-const NODE_H = 56;
-const LINE_H = 16;
-const MAX_LINES = 3;
-const MAX_LINE_CHARS = 20;
-const COL_W = 300;
-const VERTICAL_GAP = 40;
-const PADDING = 24;
-const HEADER_H = 48;
 
 const STATUS_RECT_CLASS: Record<RoadmapGraphNode["status"], string> = {
   done: "fill-emerald-500/15 stroke-emerald-400/60",
   "in-progress": "fill-blue-500/15 stroke-blue-500/60",
   remaining: "fill-slate-800/40 stroke-slate-600",
 };
-
-interface NodeBox {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  lines: string[];
-}
-
-function wrapName(name: string): string[] {
-  const words = name.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = "";
-
-  const finish = (truncated: boolean): string[] => {
-    if (!truncated) return lines;
-    const lastIndex = lines.length - 1;
-    const last = lines[lastIndex] ?? "";
-    const clipped =
-      last.length >= MAX_LINE_CHARS
-        ? last.slice(0, MAX_LINE_CHARS - 1)
-        : last;
-    return [...lines.slice(0, lastIndex), `${clipped}…`];
-  };
-
-  for (const word of words) {
-    let rest = word;
-    while (rest.length > 0) {
-      const candidate = current ? `${current} ${rest}` : rest;
-      if (candidate.length <= MAX_LINE_CHARS) {
-        current = candidate;
-        rest = "";
-        break;
-      }
-      if (current) {
-        lines.push(current);
-        current = "";
-        if (lines.length >= MAX_LINES) return finish(true);
-        continue;
-      }
-      if (lines.length >= MAX_LINES) return finish(true);
-      lines.push(rest.slice(0, MAX_LINE_CHARS));
-      rest = rest.slice(MAX_LINE_CHARS);
-    }
-  }
-
-  if (current) {
-    if (lines.length >= MAX_LINES) return finish(true);
-    lines.push(current);
-  }
-
-  return lines.length > 0 ? lines : [name];
-}
-
-function buildLayout(graph: RoadmapGraph): {
-  boxes: Map<string, NodeBox>;
-  width: number;
-  height: number;
-} {
-  const nodesById = new Map(graph.nodes.map((node) => [node.skillId, node]));
-  const boxes = new Map<string, NodeBox>();
-  let maxRight = PADDING;
-  let maxBottom = PADDING + HEADER_H;
-
-  graph.columns.forEach((column, columnIndex) => {
-    let y = PADDING + HEADER_H;
-    const x = PADDING + columnIndex * COL_W;
-    column.skillIds.forEach((skillId) => {
-      const node = nodesById.get(skillId);
-      if (!node) return;
-      const lines = wrapName(node.name);
-      const h = NODE_H + (lines.length - 1) * LINE_H;
-      boxes.set(skillId, { x, y, w: NODE_W, h, lines });
-      y += h + VERTICAL_GAP;
-      maxRight = Math.max(maxRight, x + NODE_W);
-    });
-    maxBottom = Math.max(maxBottom, y - VERTICAL_GAP);
-  });
-
-  return {
-    boxes,
-    width: maxRight + PADDING,
-    height: maxBottom + PADDING,
-  };
-}
-
-function edgePath(from: NodeBox, to: NodeBox): string {
-  if (from.x === to.x) {
-    const x1 = from.x + from.w;
-    const y1 = from.y + from.h / 2;
-    const x2 = to.x + to.w;
-    const y2 = to.y + to.h / 2;
-    const bow = x1 + 40;
-    return `M ${x1} ${y1} C ${bow} ${y1}, ${bow} ${y2}, ${x2} ${y2}`;
-  }
-
-  const leftToRight = to.x > from.x;
-  const x1 = leftToRight ? from.x + from.w : from.x;
-  const y1 = from.y + from.h / 2;
-  const x2 = leftToRight ? to.x : to.x + to.w;
-  const y2 = to.y + to.h / 2;
-  const c1 = leftToRight ? x1 + 40 : x1 - 40;
-  const c2 = leftToRight ? x2 - 40 : x2 + 40;
-  return `M ${x1} ${y1} C ${c1} ${y1}, ${c2} ${y2}, ${x2} ${y2}`;
-}
 
 const LEGEND: { label: string; swatch: string }[] = [
   { label: "Пройдено", swatch: "border-emerald-400/60 bg-emerald-500/15" },
@@ -133,16 +26,28 @@ const LEGEND: { label: string; swatch: string }[] = [
   { label: "Дополнительный", swatch: "border-dashed border-slate-600 bg-transparent" },
 ];
 
+const EDGE_CLASS: Record<RoadmapLinkKind, string> = {
+  prerequisite: "stroke-slate-400",
+  progression: "stroke-cyan-500/70",
+  recommended_before: "stroke-slate-500",
+  related_to: "stroke-purple-400/70",
+};
+
+function isStrict(kind: RoadmapLinkKind): boolean {
+  return kind === "prerequisite" || kind === "progression";
+}
+
 export default function RoadmapDiagram({
   graph,
-  levelSlug,
+  strictOnly = false,
   scrollRef,
 }: {
   graph: RoadmapGraph;
-  levelSlug: string;
+  strictOnly?: boolean;
   scrollRef?: RefObject<HTMLDivElement | null>;
 }) {
   const router = useRouter();
+  const [hovered, setHovered] = useState<string | null>(null);
 
   if (graph.nodes.length === 0) {
     return (
@@ -152,11 +57,12 @@ export default function RoadmapDiagram({
     );
   }
 
-  const openSkill = (skillId: string) => {
-    router.push(skillDetailHref(levelSlug, skillId));
+  const openSkill = (node: RoadmapGraphNode) => {
+    router.push(skillDetailHref(node.directionId, node.grade, node.skillId));
   };
 
-  const { boxes, width, height } = buildLayout(graph);
+  const layout = buildRoadmapLayout(graph);
+  const { boxes, width, height } = layout;
 
   return (
     <div className="space-y-3">
@@ -169,7 +75,8 @@ export default function RoadmapDiagram({
         ))}
       </ul>
       <p className="text-xs text-slate-500">
-        Сплошная стрелка — обязательная связь, пунктирная — рекомендация.
+        Сплошная стрелка — строгая зависимость, пунктир — рекомендация. Связи
+        related_to подсвечиваются по наведению.
       </p>
 
       <div
@@ -187,7 +94,7 @@ export default function RoadmapDiagram({
           height={height}
           viewBox={`0 0 ${width} ${height}`}
           role="group"
-          aria-label={`Диаграмма зависимостей навыков: ${graph.levelName || graph.levelId}`}
+          aria-label={`Диаграмма зависимостей навыков: ${graph.directionName}`}
           className="block max-w-none"
         >
           <defs>
@@ -202,38 +109,56 @@ export default function RoadmapDiagram({
             >
               <path d="M 0 0 L 10 5 L 0 10 z" className="fill-slate-500" />
             </marker>
+            <marker
+              id="roadmap-arrow-soft"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" className="fill-purple-400/70" />
+            </marker>
           </defs>
 
-          {graph.columns.map((column, index) => (
-            <text
-              key={column.categoryId}
-              x={PADDING + index * COL_W + NODE_W / 2}
-              y={PADDING + 20}
-              textAnchor="middle"
-              className="fill-slate-400 text-sm font-medium"
-            >
-              {column.categoryName}
-            </text>
-          ))}
+          <text
+            x={PADDING}
+            y={PADDING + 12}
+            className="fill-slate-300 text-sm font-semibold"
+          >
+            {graph.directionName}
+            <tspan className="fill-slate-600"> · {graph.layers} layers</tspan>
+          </text>
 
           {graph.edges.map((edge) => {
-            const from = boxes.get(edge.from);
-            const to = boxes.get(edge.to);
-            if (!from || !to || from === to) return null;
+            const route = layout.routes.find(
+              (item) => item.from === edge.from && item.to === edge.to,
+            );
+            if (!route) return null;
+            const strict = isStrict(edge.kind);
+            if (strictOnly && !strict) return null;
+            if (edge.kind === "related_to" && hovered !== edge.from && hovered !== edge.to) {
+              return null;
+            }
             return (
               <path
                 key={`${edge.from}->${edge.to}`}
-                d={edgePath(from, to)}
+                d={routeToPath(route.points)}
                 fill="none"
-                markerEnd="url(#roadmap-arrow)"
-                strokeDasharray={edge.kind === "recommends" ? "4 4" : undefined}
-                className="stroke-slate-500"
+                markerEnd={
+                  edge.kind === "related_to"
+                    ? "url(#roadmap-arrow-soft)"
+                    : "url(#roadmap-arrow)"
+                }
+                strokeDasharray={strict ? undefined : "4 4"}
+                className={EDGE_CLASS[edge.kind]}
               />
             );
           })}
 
           {graph.nodes.map((node) => {
-            const box = boxes.get(node.skillId);
+            const box = boxes[node.skillId];
             if (!box) return null;
             const { x, y, w, h, lines } = box;
             const label = `${node.name}, ${node.completionPercent}%${
@@ -245,11 +170,13 @@ export default function RoadmapDiagram({
                 role="link"
                 tabIndex={0}
                 aria-label={label}
-                onClick={() => openSkill(node.skillId)}
+                onClick={() => openSkill(node)}
+                onMouseEnter={() => setHovered(node.skillId)}
+                onMouseLeave={() => setHovered(null)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
-                    openSkill(node.skillId);
+                    openSkill(node);
                   }
                 }}
                 className="cursor-pointer [&:focus-visible>rect]:stroke-2"

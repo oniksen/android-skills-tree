@@ -14,8 +14,15 @@ function fullyDone(subtopics: string[]): AssessmentData {
 describe("getNextLevel", () => {
   it("returns the next level in order", () => {
     expect(getNextLevel("junior")?.id).toBe("middle");
-    expect(getNextLevel("middle")?.id).toBe("strong-middle");
-    expect(getNextLevel("strong-middle")?.id).toBe("senior");
+    expect(getNextLevel("middle")?.id).toBe("senior");
+    expect(getNextLevel("senior")).toBeNull();
+  });
+
+  it("does not cross direction boundaries", () => {
+    expect(getNextLevel("kmp-junior")?.id).toBe("kmp-middle");
+    expect(getNextLevel("kmp-middle")?.id).toBe("kmp-senior");
+    expect(getNextLevel("kmp-senior")).toBeNull();
+    expect(getNextLevel("junior")?.id).toBe("middle");
   });
 
   it("returns null at the maximum level", () => {
@@ -57,7 +64,7 @@ describe("getLevelUpRequirements", () => {
     });
     expect(byId.projects).toMatchObject({
       current: 0,
-      target: 2,
+      target: 3,
       done: false,
     });
   });
@@ -111,10 +118,10 @@ describe("getLevelUpRequirements", () => {
       currentLevelId: "junior",
       nextLevel: getNextLevel("junior"),
       assessmentMap: {},
-      projectMap: { a: true, b: true },
+      projectMap: { a: true, b: true, c: true },
     }).find((requirement) => requirement.id === "projects");
 
-    expect(item).toMatchObject({ current: 2, target: 2, done: true });
+    expect(item).toMatchObject({ current: 3, target: 3, done: true });
   });
 
   it("reports partial project progress between zero and the target", () => {

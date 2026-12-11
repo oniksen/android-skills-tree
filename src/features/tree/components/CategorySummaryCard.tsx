@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
 import ProgressBar from "@/shared/ui/ProgressBar";
 
 interface CategorySummaryCardProps {
@@ -9,7 +8,8 @@ interface CategorySummaryCardProps {
   maxScore: number;
   skillsDone: number;
   skillsTotal: number;
-  studyHref?: string;
+  requiredSkills?: number;
+  optionalSkills?: number;
   isComplete?: boolean;
   /** Dims the card for a grade the user has not reached yet. */
   muted?: boolean;
@@ -26,7 +26,8 @@ export default function CategorySummaryCard({
   maxScore,
   skillsDone,
   skillsTotal,
-  studyHref,
+  requiredSkills = 0,
+  optionalSkills = 0,
   isComplete = false,
   muted = false,
 }: CategorySummaryCardProps) {
@@ -52,14 +53,15 @@ export default function CategorySummaryCard({
                 макс
               </span>
             )}
-            {studyHref && (
-              <Link
-                href={studyHref}
-                aria-label="Учебный материал"
-                className="pointer-events-auto inline-flex items-center justify-center rounded-md p-1 text-blue-600 transition-colors hover:text-blue-500"
-              >
-                <BookOpen className="h-4 w-4" />
-              </Link>
+            {optionalSkills > 0 && (
+              <span className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[11px] text-amber-500">
+                +{optionalSkills}
+              </span>
+            )}
+            {optionalSkills === 0 && requiredSkills > 0 && (
+              <span className="rounded border border-blue-500/40 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[11px] text-blue-500">
+                base
+              </span>
             )}
           </div>
         </div>

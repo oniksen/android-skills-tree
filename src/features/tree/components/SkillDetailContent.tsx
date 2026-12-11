@@ -1,8 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { Check, Link2 } from "lucide-react";
-import Link from "next/link";
+import { Check } from "lucide-react";
 import { useToast } from "@/shared/lib/toast-context";
 import DifficultyBadge from "@/shared/ui/DifficultyBadge";
 import QuizInfoIcon from "@/shared/ui/QuizInfoIcon";
@@ -21,7 +20,6 @@ export interface SkillDetailContentProps {
   readonly?: boolean;
   award?: { amount: number } | null;
   onToggleSubtopic?: (subtopicName: string) => void;
-  studyHref?: string;
   /** Hide the category label when the block already sits inside its category page. */
   showCategory?: boolean;
 }
@@ -38,7 +36,6 @@ export default function SkillDetailContent({
   readonly = false,
   award = null,
   onToggleSubtopic,
-  studyHref,
   showCategory = true,
 }: SkillDetailContentProps) {
   const toast = useToast();
@@ -58,16 +55,6 @@ export default function SkillDetailContent({
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
           <h2 className="text-xl font-semibold leading-snug text-white">{name}</h2>
-          {studyHref && (
-            <Link
-              href={studyHref}
-              aria-label="Перейти к разделу учебного материала"
-              title="Перейти к разделу учебного материала"
-              className="inline-flex items-center justify-center rounded-md p-1 text-blue-600 transition-colors hover:text-blue-500"
-            >
-              <Link2 className="h-5 w-5" />
-            </Link>
-          )}
         </div>
         <div className="flex shrink-0 items-center gap-2 pt-0.5">
           <AnimatePresence>

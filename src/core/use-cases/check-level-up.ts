@@ -1,6 +1,6 @@
 import { calcTotalScore, isSkillComplete } from "@/core/domain/scoring";
 import type { AssessmentMap } from "@/core/domain/achievement-conditions";
-import type { Level } from "@/data/levels";
+import { levelDirectionId, type Level } from "@/data/levels";
 import type { Category } from "@/data/categories";
 import type { Skill } from "@/data/skills/types";
 import type { UserState } from "@/types";
@@ -31,10 +31,16 @@ export function checkLevelUpEligibility({
   if (!userProgress) return null;
 
   const currentLevelId = userProgress.currentLevelId || levels[0]?.id;
-  const currentIndex = levels.findIndex((l) => l.id === currentLevelId);
-  if (currentIndex < 0 || currentIndex >= levels.length - 1) return null;
+  const currentLevel = levels.find((level) => level.id === currentLevelId);
+  if (!currentLevel) return null;
 
-  const nextLevel = levels[currentIndex + 1];
+  const directionLevels = levels
+    .filter((level) => levelDirectionId(level) === levelDirectionId(currentLevel))
+    .sort((a, b) => a.levelOrder - b.levelOrder);
+  const currentIndex = directionLevels.findIndex((level) => level.id === currentLevelId);
+  if (currentIndex < 0 || currentIndex >= directionLevels.length - 1) return null;
+
+  const nextLevel = directionLevels[currentIndex + 1];
   const assessmentMap = (state?.assessments ?? {}) as AssessmentMap;
 
   const requiredSkills = skills.filter(

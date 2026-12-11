@@ -1,9 +1,6 @@
 import type { Skill } from "./types";
 
 export const seniorSkills: Skill[] = [
-  // ============================
-  // Senior: Kotlin Expert
-  // ============================
   {
     id: "senior-kotlin-compiler",
     categoryId: "senior-kotlin",
@@ -82,7 +79,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-kotlin-perf",
@@ -109,7 +106,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 4,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-kotlin-reflection",
@@ -135,7 +132,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 5,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-kotlin-annotations",
@@ -162,12 +159,8 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 6,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: Concurrency Expert
-  // ============================
   {
     id: "senior-concurrency-internals",
     categoryId: "senior-concurrency",
@@ -246,7 +239,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-concurrency-atomic",
@@ -273,7 +266,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 4,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-concurrency-sharedflow",
@@ -300,12 +293,8 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 5,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: Android Platform Expert
-  // ============================
   {
     id: "senior-platform-art",
     categoryId: "senior-platform",
@@ -384,7 +373,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-platform-ams",
@@ -410,7 +399,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 4,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-platform-wms",
@@ -436,7 +425,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 5,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-platform-package",
@@ -463,7 +452,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 6,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-platform-looper",
@@ -507,12 +496,8 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 8,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: Compose Advanced
-  // ============================
   {
     id: "senior-compose-compiler",
     categoryId: "senior-compose",
@@ -588,7 +573,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-compose-snapshot",
@@ -615,12 +600,8 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 4,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: Architecture & Design
-  // ============================
   {
     id: "senior-arch-ddd",
     categoryId: "senior-arch",
@@ -701,7 +682,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-arch-scalability",
@@ -732,7 +713,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 4,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-arch-bounded",
@@ -759,12 +740,8 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 5,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: Data Layer
-  // ============================
   {
     id: "senior-data-room",
     categoryId: "senior-data",
@@ -818,7 +795,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 2,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-data-multi",
@@ -844,7 +821,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-data-sync",
@@ -874,10 +851,6 @@ export const seniorSkills: Skill[] = [
     sortOrder: 4,
     requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: Networking
-  // ============================
   {
     id: "senior-networking-http2",
     categoryId: "senior-networking",
@@ -930,7 +903,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 2,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-networking-grpc",
@@ -960,7 +933,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-networking-tls",
@@ -989,7 +962,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 4,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-networking-cert",
@@ -1016,12 +989,8 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 5,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: Dependency Injection
-  // ============================
   {
     id: "senior-di-dagger",
     categoryId: "senior-di",
@@ -1075,7 +1044,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 2,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-di-scopes",
@@ -1102,12 +1071,8 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: Performance
-  // ============================
   {
     id: "senior-perf-anr",
     categoryId: "senior-perf",
@@ -1162,7 +1127,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 2,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-perf-memory",
@@ -1219,12 +1184,8 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 4,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: Testing
-  // ============================
   {
     id: "senior-test-contract",
     categoryId: "senior-test",
@@ -1277,7 +1238,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 2,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-test-mutation",
@@ -1303,7 +1264,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-test-snapshot",
@@ -1330,12 +1291,8 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 4,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: CI/CD
-  // ============================
   {
     id: "senior-cicd-github",
     categoryId: "senior-cicd",
@@ -1391,7 +1348,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "medium",
     sortOrder: 2,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-cicd-firebase",
@@ -1417,7 +1374,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "medium",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-cicd-play",
@@ -1447,12 +1404,8 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "medium",
     sortOrder: 4,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
-
-  // ============================
-  // Senior: Security
-  // ============================
   {
     id: "senior-security-owasp",
     categoryId: "senior-security",
@@ -1538,7 +1491,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 3,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-security-tamper",
@@ -1566,7 +1519,7 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 4,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
   {
     id: "senior-security-leak",
@@ -1597,6 +1550,6 @@ export const seniorSkills: Skill[] = [
     ],
     difficulty: "hard",
     sortOrder: 5,
-    requiredForLevelUp: false,
+    requiredForLevelUp: true,
   },
 ];

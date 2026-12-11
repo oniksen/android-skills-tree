@@ -183,10 +183,10 @@ export const projects: Project[] = [
     sortOrder: 5,
   },
 
-  // Strong Middle
+  // Middle (advanced)
   {
     id: "strong-proj-newsreader",
-    levelId: "strong-middle",
+    levelId: "middle",
     name: "News Reader Pro",
     description:
       "Мультимодульный новостной ридер с независимыми функциональными модулями, офлайн-доступом, обновлением контента и продуманными границами между слоями.",
@@ -204,7 +204,7 @@ export const projects: Project[] = [
   },
   {
     id: "strong-proj-tasks",
-    levelId: "strong-middle",
+    levelId: "middle",
     name: "Tasks Manager",
     description:
       "Архитектурный кейс: менеджер задач с авторизацией, офлайн-режимом и синхронизацией. Нужно спроектировать модули, потоки данных, разрешение конфликтов и восстановление после сбоев.",
@@ -226,7 +226,7 @@ export const projects: Project[] = [
   },
   {
     id: "strong-proj-securechat",
-    levelId: "strong-middle",
+    levelId: "middle",
     name: "Secure Chat",
     description:
       "Защищённый чат с обменом сообщениями в реальном времени, локальной очередью, восстановлением соединения и безопасным хранением чувствительных данных.",
@@ -245,7 +245,7 @@ export const projects: Project[] = [
   },
   {
     id: "strong-proj-media",
-    levelId: "strong-middle",
+    levelId: "middle",
     name: "Media Player",
     description:
       "Медиаплеер с управлением воспроизведением, фоновой работой, аудиофокусом, медиасессией и кэшированием загружаемого контента.",
@@ -262,7 +262,7 @@ export const projects: Project[] = [
   },
   {
     id: "strong-proj-ecommerce",
-    levelId: "strong-middle",
+    levelId: "middle",
     name: "E-Commerce Mini",
     description:
       "Мини-магазин с каталогом, корзиной и оформлением заказа. Особое внимание уделяется согласованности состояния корзины, обработке повторных запросов и сетевых сбоев.",

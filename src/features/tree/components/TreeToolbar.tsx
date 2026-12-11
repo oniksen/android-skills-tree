@@ -8,16 +8,21 @@ import Legend from "./Legend";
 
 interface TreeToolbarProps {
   levels: Level[];
+  directionId: string;
   isAuthenticated?: boolean;
 }
 
-export default function TreeToolbar({ levels, isAuthenticated }: TreeToolbarProps) {
+export default function TreeToolbar({
+  levels,
+  directionId,
+  isAuthenticated,
+}: TreeToolbarProps) {
   const [open, setOpen] = useState(false);
 
   return (
     <div className="border-b border-white/[0.06] pb-4">
       <div className="flex flex-col gap-2 nav-md:flex-row nav-md:items-center nav-md:justify-between">
-        <LevelTabs levels={levels} />
+        <LevelTabs levels={levels} directionId={directionId} />
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}

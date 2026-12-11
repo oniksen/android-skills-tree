@@ -1,0 +1,56 @@
+import type { Skill } from "./types";
+
+export const enterpriseSkills: Skill[] = [
+  {
+    id: "special-enterprise-junior",
+    categoryId: "enterprise-junior-core",
+    name: "Enterprise Android: основы",
+    description: "Managed configuration, корпоративное распространение и базовые ограничения устройства.",
+    subtopics: [
+      "Чем корпоративная установка приложения отличается от публикации через consume…",
+      "Что такое managed device и managed profile",
+      "Для чего нужны managed app configurations",
+      "Какие риски возникают при хранении корпоративных credentials на устройстве",
+      "Что такое kiosk mode на концептуальном уровне",
+    ],
+    difficulty: "easy",
+    sortOrder: 1,
+    requiredForLevelUp: true,
+  },
+  {
+    id: "special-enterprise-middle",
+    categoryId: "enterprise-middle-core",
+    name: "Device management и enterprise deployment",
+    description: "Android Enterprise management modes, policy application, kiosk, rollout и поддержка парка устройств.",
+    subtopics: [
+      "Чем Device Owner отличается от Profile Owner",
+      "Какие задачи решает Android Management API/EMM и какие ограничения остаются у…",
+      "Как получать и применять managed configurations",
+      "Как проектировать kiosk/lock task mode и безопасный выход из него",
+      "Как организовать version rollout на тысячи устройств с разными API levels",
+      "Как диагностировать policy conflict или отсутствие managed configuration",
+      "Как обеспечить update и rollback на устройствах с ограниченной доступностью п…",
+    ],
+    difficulty: "medium",
+    sortOrder: 1,
+    requiredForLevelUp: true,
+  },
+  {
+    id: "special-enterprise-senior",
+    categoryId: "enterprise-senior-core",
+    name: "Enterprise fleet architecture и compliance",
+    description: "Управление большим парком, политиками, rollout, observability и recovery с учетом compliance/security.",
+    subtopics: [
+      "Как спроектировать lifecycle приложения на fully managed и corporate-owned pe…",
+      "Как организовать staged rollout и rollback для парка устройств с ограниченной…",
+      "Как обеспечить удаленную диагностику и observability без чрезмерного сбора да…",
+      "Как спроектировать secure update channel и проверку целостности корпоративног…",
+      "Как минимизировать влияние vendor-specific Android Enterprise implementation",
+      "Как моделировать policy drift и восстанавливать устройство к требуемой конфиг…",
+      "Как согласовать device management, application security и privacy requirements",
+    ],
+    difficulty: "hard",
+    sortOrder: 1,
+    requiredForLevelUp: true,
+  },
+];

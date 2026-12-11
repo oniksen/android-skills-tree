@@ -8,42 +8,44 @@ vi.mock("next/navigation", () => ({
 }));
 
 const graph: RoadmapGraph = {
-  levelId: "junior",
-  levelName: "Junior",
-  columns: [
-    { categoryId: "junior-osnovy", categoryName: "Основы", skillIds: ["a", "b"] },
-  ],
-  edges: [{ from: "a", to: "b", kind: "requires" }],
+  directionId: "android",
+  directionName: "Android",
+  layers: 2,
+  edges: [{ from: "junior-osnovy-perem", to: "junior-osnovy-tipy", kind: "prerequisite" }],
   nodes: [
     {
-      skillId: "a",
+      skillId: "junior-osnovy-perem",
       name: "Переменные",
       categoryId: "junior-osnovy",
       categoryName: "Основы",
+      directionId: "android",
+      grade: "junior",
       status: "done",
       completionPercent: 100,
       requiredForLevelUp: true,
-      column: 0,
+      layer: 0,
       row: 0,
     },
     {
-      skillId: "b",
+      skillId: "junior-osnovy-tipy",
       name: "Типы данных",
       categoryId: "junior-osnovy",
       categoryName: "Основы",
+      directionId: "android",
+      grade: "junior",
       status: "remaining",
       completionPercent: 0,
       requiredForLevelUp: false,
-      column: 0,
-      row: 1,
+      layer: 1,
+      row: 0,
     },
   ],
 };
 
 describe("RoadmapDiagram", () => {
-  it("renders category headers, nodes and an arrow marker", () => {
-    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} levelSlug="junior" />);
-    expect(html).toContain("Основы");
+  it("renders the direction band, nodes and an arrow marker", () => {
+    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} />);
+    expect(html).toContain("Android");
     expect(html).toContain("Переменные");
     expect(html).toContain("Типы данных");
     expect(html).toContain('role="link"');
@@ -51,33 +53,49 @@ describe("RoadmapDiagram", () => {
   });
 
   it("labels a node with its name and completion percent", () => {
-    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} levelSlug="junior" />);
+    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} />);
     expect(html).toContain('aria-label="Переменные, 100%"');
     expect(html).toContain('aria-label="Типы данных, 0%, дополнительный навык"');
   });
 
   it("marks an optional skill with a dashed stroke and keeps required solid", () => {
-    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} levelSlug="junior" />);
+    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} />);
     expect(html).toContain('stroke-dasharray="5 4"');
     expect((html.match(/stroke-dasharray="5 4"/g) ?? []).length).toBe(1);
   });
 
   it("makes the scroll container full-bleed via the measured CSS vars", () => {
-    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} levelSlug="junior" />);
+    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} />);
     expect(html).toContain("--roadmap-bleed-left");
     expect(html).toContain("--roadmap-bleed-right");
   });
 
-  it("explains the arrow styles in the legend", () => {
-    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} levelSlug="junior" />);
-    expect(html).toContain(
-      "Сплошная стрелка — обязательная связь, пунктирная — рекомендация.",
+  it("explains the edge styles in the legend", () => {
+    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} />);
+    expect(html).toContain("Сплошная стрелка — строгая зависимость");
+    expect(html).toContain("related_to");
+  });
+
+  it("hides soft edges in strict-only mode", () => {
+    const html = renderToStaticMarkup(
+      <RoadmapDiagram
+        graph={{
+          ...graph,
+          edges: [
+            { from: "junior-osnovy-perem", to: "junior-osnovy-tipy", kind: "prerequisite" },
+            { from: "junior-osnovy-perem", to: "junior-osnovy-tipy", kind: "recommended_before" },
+          ],
+        }}
+        strictOnly
+      />,
     );
+    expect((html.match(/<path/g) ?? []).length).toBe(3); // arrow markers + 1 edge
+    expect(html).not.toContain('stroke-dasharray="4 4"');
   });
 
   it("shows a message for an empty graph", () => {
     const html = renderToStaticMarkup(
-      <RoadmapDiagram graph={{ ...graph, nodes: [], edges: [], columns: [] }} levelSlug="junior" />,
+      <RoadmapDiagram graph={{ ...graph, nodes: [], edges: [], layers: 0 }} />,
     );
     expect(html).not.toContain("<svg");
     expect(html).toContain("Нет навыков");
@@ -92,7 +110,6 @@ describe("RoadmapDiagram", () => {
           nodes: [{ ...graph.nodes[0], name: longName }],
           edges: [],
         }}
-        levelSlug="junior"
       />,
     );
     expect(html).toContain(`<title>${longName}</title>`);

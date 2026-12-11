@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { skills } from "@/data/skills";
+import { levels } from "@/data/levels";
 import { categories } from "@/data/categories";
 import {
   calcCategoryScore,
@@ -163,15 +164,15 @@ describe("calcTotalScore и calcLevelScore", () => {
   });
 
   it("сумма по уровням сходится с общим итогом", () => {
-    const perLevel = ["junior", "middle", "strong-middle", "senior"].reduce(
-      (sum, levelId) => sum + calcLevelScore(levelId, complete),
+    const perLevel = levels.reduce(
+      (sum, level) => sum + calcLevelScore(level.id, complete),
       0,
     );
     expect(perLevel).toBe(calcTotalScore(complete));
   });
 
   it("уровень полностью закрыт даёт ровно 80% от своего потолка", () => {
-    for (const levelId of ["junior", "middle", "strong-middle", "senior"]) {
+    for (const levelId of levels.map((level) => level.id)) {
       const levelMax = categories
         .filter((c) => c.levelId === levelId)
         .reduce((sum, c) => sum + getCategoryMaxScore(c.id), 0);

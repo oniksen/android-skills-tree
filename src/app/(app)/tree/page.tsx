@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function TreePage() {
-  redirect("/tree/junior");
+  redirect("/tree/android/junior");
 }

@@ -5,6 +5,7 @@ const protectedRoutes = [
   "/dashboard",
   "/projects",
   "/roadmap",
+  "/tree",
   "/shop",
   "/quiz",
   "/achievements",

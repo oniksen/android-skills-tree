@@ -16,6 +16,7 @@ interface LevelHeroProps {
   categoriesDone: number;
   categoriesTotal: number;
   subtopicPercent: number;
+  directionName?: string;
 }
 
 export default function LevelHero({
@@ -29,6 +30,7 @@ export default function LevelHero({
   categoriesDone,
   categoriesTotal,
   subtopicPercent,
+  directionName,
 }: LevelHeroProps) {
   const [expanded, setExpanded] = useState(false);
   const isLong = level.description.length > 120;
@@ -41,6 +43,11 @@ export default function LevelHero({
       className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] xl:items-start"
     >
       <div className="min-w-0">
+        {directionName && (
+          <p className="mb-1 font-mono text-xs uppercase tracking-wide text-slate-600">
+            {directionName}
+          </p>
+        )}
         <h1 className={`text-2xl font-bold tracking-tight mb-1 ${accent}`}>
           <span className="text-slate-600">##</span> {level.name}
         </h1>

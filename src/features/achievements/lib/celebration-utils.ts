@@ -20,6 +20,9 @@ const TIERED_ACHIEVEMENT_TYPES = new Set([
   "category_perfect",
   "level_master",
   "path_complete",
+  "grade_base_complete",
+  "theme_master",
+  "track_complete",
 ]);
 
 export function isTieredAchievementType(type: string): boolean {

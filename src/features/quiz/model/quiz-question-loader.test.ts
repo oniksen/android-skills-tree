@@ -11,41 +11,29 @@ vi.mock("@/data/quiz-questions/junior", () => ({
 vi.mock("@/data/quiz-questions/middle", () => ({
   middleQuizQuestions: [question("middle", "middle-1")],
 }));
-vi.mock("@/data/quiz-questions/strong-middle", () => ({
-  strongMiddleQuizQuestions: [question("strong-middle", "sm-1")],
-}));
 vi.mock("@/data/quiz-questions/senior", () => ({
   seniorQuizQuestions: [question("senior", "senior-1")],
-}));
-vi.mock("@/data/quiz-questions/from-study", () => ({
-  studyInterviewQuizQuestions: [question("junior", "interview-1")],
 }));
 
 import { loadQuizQuestions } from "./quiz-question-loader";
 
 describe("loadQuizQuestions", () => {
-  it("junior: загружает только junior и вопросы из учебных материалов", async () => {
+  it("junior: загружает только junior", async () => {
     const loaded = await loadQuizQuestions(1);
-    expect(loaded.map((q) => q.id).sort()).toEqual(["interview-1", "junior-1"]);
+    expect(loaded.map((q) => q.id).sort()).toEqual(["junior-1"]);
   });
 
-  it("middle: добавляет middle, но не более старные грейды", async () => {
+  it("middle: добавляет middle, но не более старшие грейды", async () => {
     const loaded = await loadQuizQuestions(2);
-    expect(loaded.map((q) => q.id).sort()).toEqual([
-      "interview-1",
-      "junior-1",
-      "middle-1",
-    ]);
+    expect(loaded.map((q) => q.id).sort()).toEqual(["junior-1", "middle-1"]);
   });
 
   it("senior: загружает все грейды", async () => {
-    const loaded = await loadQuizQuestions(4);
+    const loaded = await loadQuizQuestions(3);
     expect(loaded.map((q) => q.id).sort()).toEqual([
-      "interview-1",
       "junior-1",
       "middle-1",
       "senior-1",
-      "sm-1",
     ]);
   });
 });

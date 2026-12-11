@@ -1,4 +1,4 @@
-export type QuizGrade = "junior" | "middle" | "strong-middle" | "senior";
+export type QuizGrade = "junior" | "middle" | "senior";
 
 export interface QuizQuestion {
   id: string;
@@ -8,5 +8,5 @@ export interface QuizQuestion {
   question: string;
   rubric: string;
   priority?: number;
-  source?: "manual" | "study";
+  source?: "manual" | "study" | "curriculum";
 }

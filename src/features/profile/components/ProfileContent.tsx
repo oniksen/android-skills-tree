@@ -19,7 +19,6 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const LEVEL_COLORS: Record<string, string> = {
   junior: "text-green-400",
   middle: "text-blue-400",
-  "strong-middle": "text-purple-400",
   senior: "text-amber-400",
 };
 

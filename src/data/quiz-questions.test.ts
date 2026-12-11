@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { getSkillById } from "@/data/skills";
+import { getCategoryById } from "@/data/categories";
+import { getLevelById } from "@/data/levels";
+import { directions } from "@/data/directions";
 import { levels } from "@/data/levels";
 import {
   allQuizQuestions,
@@ -61,7 +64,6 @@ describe("quiz questions", () => {
     const platformCategoryByGrade: Record<string, string> = {
       junior: "junior-android",
       middle: "middle-components",
-      "strong-middle": "strong-arch",
       senior: "senior-platform",
     };
 
@@ -72,6 +74,20 @@ describe("quiz questions", () => {
         (q) => q.grade === grade && getSkillById(q.skillId)?.categoryId === categoryId,
       );
       expect(covered, `грейд ${grade}: нет вопросов по категории ${categoryId}`).toBe(true);
+    }
+  });
+
+  it("покрывает вопросы по каждому направлению", () => {
+    for (const direction of directions) {
+      const covered = allQuizQuestions.some((q) => {
+        const skill = getSkillById(q.skillId);
+        if (!skill) return false;
+        const category = getCategoryById(skill.categoryId);
+        if (!category) return false;
+        const level = getLevelById(category.levelId);
+        return (level?.directionId ?? "android") === direction.id;
+      });
+      expect(covered, `направление ${direction.id} без вопросов`).toBe(true);
     }
   });
 

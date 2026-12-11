@@ -13,19 +13,19 @@ const target: ContinueLearningTarget = {
 };
 
 describe("ContinueLearningCard", () => {
-  it("links the next skill and its study material", () => {
+  it("links the next skill", () => {
     const html = renderToStaticMarkup(
       <ContinueLearningCard
         target={target}
-        href="/tree/junior/skill/junior-osnovy-perem"
-        studyHref="/tree/junior/skill/junior-osnovy-perem/study"
+        href="/tree/android/junior/category/junior-osnovy#skill-junior-osnovy-perem"
       />,
     );
 
     expect(html).toContain("Переменные");
     expect(html).toContain("2/6");
-    expect(html).toContain('href="/tree/junior/skill/junior-osnovy-perem"');
-    expect(html).toContain("/study");
+    expect(html).toContain(
+      'href="/tree/android/junior/category/junior-osnovy#skill-junior-osnovy-perem"',
+    );
   });
 
   it("shows a completion message when the grade has no remaining skills", () => {

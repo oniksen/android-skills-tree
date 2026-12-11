@@ -1,0 +1,58 @@
+import type { Skill } from "./types";
+
+export const hardwareSkills: Skill[] = [
+  {
+    id: "special-hardware-junior",
+    categoryId: "hardware-junior-core",
+    name: "Hardware APIs: основы",
+    description: "Базовые разрешения, callbacks и понимание асинхронного характера hardware API.",
+    subtopics: [
+      "Как запросить runtime permission для камеры или геолокации",
+      "Почему доступ к hardware capability может отсутствовать на конкретном устройс…",
+      "Что такое sensor event и почему частота событий важна для батареи",
+      "Чем GPS/location provider отличается от fused location provider на концептуал…",
+      "Какие базовые сценарии поддерживают NFC, Bluetooth и camera APIs",
+    ],
+    difficulty: "easy",
+    sortOrder: 1,
+    requiredForLevelUp: true,
+  },
+  {
+    id: "special-hardware-middle",
+    categoryId: "hardware-middle-core",
+    name: "Hardware integration и lifecycle",
+    description: "Подключение/отключение, permission flows, lifecycle cleanup, foreground requirements и vendor variance.",
+    subtopics: [
+      "Как организовать scan/connect/disconnect lifecycle для BLE устройства",
+      "Чем BLE GATT client отличается от GATT server и какие ограничения есть у GATT…",
+      "Как управлять runtime permissions и Bluetooth/location prerequisites на разны…",
+      "Как останавливать camera/sensor listeners при уходе UI в background",
+      "Как обрабатывать временную потерю GPS, Bluetooth connection или USB device",
+      "Как сериализовать доступ к hardware resource, чтобы избежать конфликтующих оп…",
+      "Как тестировать hardware integration без физического устройства",
+      "Как обрабатывать разные capability sets и нестабильное поведение OEM firmware",
+    ],
+    difficulty: "medium",
+    sortOrder: 1,
+    requiredForLevelUp: true,
+  },
+  {
+    id: "special-hardware-senior",
+    categoryId: "hardware-senior-core",
+    name: "Hardware platform architecture и reliability",
+    description: "Надежные hardware workflows, protocol boundaries, recovery и безопасность данных.",
+    subtopics: [
+      "Как спроектировать абстракцию устройства для разных моделей и версий firmware",
+      "Как определить retry/recovery policy при частичных BLE/GATT failures",
+      "Как обеспечить корректность операций при reconnect и дублирующих hardware eve…",
+      "Как управлять permissions, foreground service и пользовательской прозрачность…",
+      "Как проектировать device protocol/version negotiation и backward compatibility",
+      "Как диагностировать проблемы, зависящие от производителя, chipset или firmware",
+      "Как построить telemetry без сбора лишних персональных или device-identifying…",
+      "Как оценить безопасность pairing, key storage и обмена данными с внешним устр…",
+    ],
+    difficulty: "hard",
+    sortOrder: 1,
+    requiredForLevelUp: true,
+  },
+];

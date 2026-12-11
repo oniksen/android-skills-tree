@@ -1,7 +1,16 @@
-import { levels } from "@/data/levels";
+import { levels, levelDirectionId } from "@/data/levels";
 import { categories } from "@/data/categories";
+import { directions } from "@/data/directions";
 import { getSkillsByLevelId, skills } from "@/data/skills";
-import { isSkillComplete, calcCategoryCompletionPercent, calcLevelCompletionPercent, calcTotalCompletionPercent } from "@/core/domain/scoring";
+import { curriculumThemes } from "@/data/themes";
+import {
+  calcCategoryCompletionPercent,
+  calcDirectionCompletionPercent,
+  calcLevelCompletionPercent,
+  calcSkillsCompletionPercent,
+  calcTotalCompletionPercent,
+  isSkillComplete,
+} from "@/core/domain/scoring";
 import { ACHIEVEMENT_TIERS, getAchievementTier, getTierProgress } from "@/core/domain/achievement-tiers";
 import { STREAK_ACHIEVEMENT_DAYS } from "@/core/domain/streak";
 
@@ -14,6 +23,9 @@ export const ASSESSMENT_AWARD_TYPES = new Set<string>([
   "category_perfect",
   "level_master",
   "grade_complete",
+  "grade_base_complete",
+  "theme_master",
+  "track_complete",
   "path_complete",
 ]);
 
@@ -51,6 +63,9 @@ export const ACHIEVEMENT_MATCH_KEY: Record<string, string | undefined> = {
   category_perfect: "category_id",
   level_master: "level_id",
   grade_complete: "level_id",
+  grade_base_complete: "level_id",
+  theme_master: "theme_id",
+  track_complete: "direction_id",
   level_up: "to_level",
 };
 
@@ -86,6 +101,26 @@ export function isLevelMastered(
   return levelCategories.every((cat) => isCategoryPerfect(cat.id, assessmentMap));
 }
 
+function isLevelBaseComplete(levelId: string, assessmentMap: AssessmentMap): boolean {
+  const required = getSkillsByLevelId(levelId).filter(
+    (skill) => skill.requiredForLevelUp,
+  );
+  if (required.length === 0) return false;
+  return required.every((skill) =>
+    isSkillComplete(skill.id, assessmentMap[skill.id]?.subtopics),
+  );
+}
+
+export function isThemeMastered(
+  skillIds: readonly string[],
+  assessmentMap: AssessmentMap,
+): boolean {
+  if (skillIds.length === 0) return false;
+  return skillIds.every((skillId) =>
+    isSkillComplete(skillId, assessmentMap[skillId]?.subtopics),
+  );
+}
+
 export function evaluateAchievements(context: AchievementContext): AchievementAward[] {
   const { assessmentMap, longestStreak = 0, unlockedLevelIds = [] } = context;
   const awards: AchievementAward[] = [];
@@ -114,6 +149,7 @@ export function evaluateAchievements(context: AchievementContext): AchievementAw
           level_id: level.id,
           level_name: level.name,
           level_slug: level.slug,
+          direction_id: levelDirectionId(level),
         },
         matchKey: ACHIEVEMENT_MATCH_KEY.level_master,
         matchValue: level.id,
@@ -126,11 +162,54 @@ export function evaluateAchievements(context: AchievementContext): AchievementAw
           level_id: level.id,
           level_name: level.name,
           level_slug: level.slug,
+          direction_id: levelDirectionId(level),
         },
         matchKey: ACHIEVEMENT_MATCH_KEY.grade_complete,
         matchValue: level.id,
       });
     }
+    if (isLevelBaseComplete(level.id, assessmentMap)) {
+      awards.push({
+        type: "grade_base_complete",
+        metadata: {
+          level_id: level.id,
+          level_name: level.name,
+          level_slug: level.slug,
+          direction_id: levelDirectionId(level),
+        },
+        matchKey: ACHIEVEMENT_MATCH_KEY.grade_base_complete,
+        matchValue: level.id,
+      });
+    }
+  }
+
+  for (const theme of curriculumThemes) {
+    if (!isThemeMastered(theme.skillIds, assessmentMap)) continue;
+    awards.push({
+      type: "theme_master",
+      metadata: {
+        theme_id: theme.id,
+        theme_name: theme.name,
+        direction_id: theme.directionId,
+        grade: theme.grade,
+      },
+      matchKey: ACHIEVEMENT_MATCH_KEY.theme_master,
+      matchValue: theme.id,
+    });
+  }
+
+  for (const direction of directions) {
+    const progress = calcDirectionCompletionPercent(direction.id, assessmentMap);
+    if (progress < 100) continue;
+    awards.push({
+      type: "track_complete",
+      metadata: {
+        direction_id: direction.id,
+        direction_name: direction.name,
+      },
+      matchKey: ACHIEVEMENT_MATCH_KEY.track_complete,
+      matchValue: direction.id,
+    });
   }
 
   const totalProgress = calcTotalCompletionPercent(assessmentMap);
@@ -139,9 +218,12 @@ export function evaluateAchievements(context: AchievementContext): AchievementAw
   }
 
   const unlocked = new Set(unlockedLevelIds);
-  for (let i = 0; i < levels.length - 1; i += 1) {
-    const from = levels[i];
-    const to = levels[i + 1];
+  const androidLevels = levels
+    .filter((level) => levelDirectionId(level) === "android")
+    .sort((a, b) => a.levelOrder - b.levelOrder);
+  for (let i = 0; i < androidLevels.length - 1; i += 1) {
+    const from = androidLevels[i];
+    const to = androidLevels[i + 1];
     if (!unlocked.has(to.id)) continue;
     awards.push({
       type: "level_up",
@@ -176,9 +258,16 @@ export function selectMissingAwards(
   return missing;
 }
 
-
 export function getAchievementProgress(
-  def: { type: string; id: string; fromLevelId?: string; toLevelId?: string },
+  def: {
+    type: string;
+    id: string;
+    levelId?: string;
+    fromLevelId?: string;
+    toLevelId?: string;
+    directionId?: string;
+    skillIds?: string[];
+  },
   context: AchievementProgressContext,
 ): { progress: number; tier: string | null; tierProgress: number } {
   let progress = 0;
@@ -189,6 +278,25 @@ export function getAchievementProgress(
   } else if (def.type === "level_master" || def.type === "grade_complete") {
     const levelId = def.id.split(":")[1];
     if (levelId) progress = calcLevelCompletionPercent(levelId, context.assessmentMap);
+  } else if (def.type === "grade_base_complete") {
+    const levelId = def.id.split(":")[1];
+    if (levelId) {
+      const required = getSkillsByLevelId(levelId).filter(
+        (skill) => skill.requiredForLevelUp,
+      );
+      progress = calcSkillsCompletionPercent(
+        required.map((skill) => skill.id),
+        context.assessmentMap,
+      );
+    }
+  } else if (def.type === "theme_master") {
+    progress = calcSkillsCompletionPercent(
+      def.skillIds ?? [],
+      context.assessmentMap,
+    );
+  } else if (def.type === "track_complete") {
+    const directionId = def.directionId ?? def.id.split(":")[1];
+    if (directionId) progress = calcDirectionCompletionPercent(directionId, context.assessmentMap);
   } else if (def.type === "path_complete") {
     progress = calcTotalCompletionPercent(context.assessmentMap);
   } else if (def.type.startsWith("streak_")) {

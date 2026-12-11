@@ -233,7 +233,7 @@ export default function QuizConsole() {
       <div className="flex flex-wrap items-center gap-2 px-4 pt-3 text-[10px] text-slate-500 xl:hidden">
           <button
             type="button"
-            onClick={() => router.push("/tree/junior")}
+            onClick={() => router.push("/tree/android/junior")}
             className="min-h-[32px] cursor-pointer text-blue-600 transition-colors hover:text-blue-500"
           >
             [exit]

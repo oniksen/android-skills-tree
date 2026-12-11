@@ -16,9 +16,12 @@ import { getAchievementProgress } from "@/core/domain/achievement-conditions";
 
 const GROUPS: { key: string; label: string }[] = [
   { key: "level_up", label: "Базовый грейд" },
+  { key: "grade_base_complete", label: "База грейдов" },
   { key: "grade_complete", label: "Полные грейды" },
   { key: "level_master", label: "Прогресс грейдов" },
-  { key: "category_perfect", label: "Идеальные темы" },
+  { key: "category_perfect", label: "Идеальные категории" },
+  { key: "theme_master", label: "Темы" },
+  { key: "track_complete", label: "Направления" },
   { key: "streak", label: "Стрики" },
   { key: "path_complete", label: "Путь разработчика" },
 ];

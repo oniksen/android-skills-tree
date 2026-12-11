@@ -18,7 +18,7 @@ import {
   userSettingsPath,
   userStatePath,
 } from "./paths";
-import { achievementKey } from "@/core/domain/achievement-conditions";
+import { ACHIEVEMENT_MATCH_KEY, achievementKey } from "@/core/domain/achievement-conditions";
 import { calcSkillScore } from "@/core/domain/scoring";
 import type { Observer, Unsubscribe } from "@/ports/observation";
 import type {
@@ -32,7 +32,50 @@ import type {
   UserState,
 } from "@/types";
 
-export const STATE_SCHEMA_VERSION = 1;
+export const STATE_SCHEMA_VERSION = 2;
+
+/**
+ * v1.3.0 merges Strong Middle into Middle. Skill ids do not change, so only
+ * grade references and achievement metadata need remapping.
+ */
+const LEGACY_LEVEL_ID: Record<string, string> = {
+  "strong-middle": "middle",
+};
+const LEGACY_LEVEL_NAME: Record<string, string> = {
+  "Strong Middle": "Middle",
+};
+
+function migrateLevelId(value: string): string {
+  return LEGACY_LEVEL_ID[value] ?? value;
+}
+
+function migrateLevelName(value: unknown): unknown {
+  return typeof value === "string"
+    ? (LEGACY_LEVEL_NAME[value] ?? value)
+    : value;
+}
+
+function migrateAchievementMetadata(
+  metadata: Record<string, unknown>,
+): Record<string, unknown> {
+  const next = { ...metadata };
+  if (typeof next.level_id === "string") {
+    next.level_id = migrateLevelId(next.level_id);
+  }
+  if (typeof next.level_slug === "string") {
+    next.level_slug = migrateLevelId(next.level_slug);
+  }
+  if (typeof next.level_name === "string") {
+    next.level_name = migrateLevelName(next.level_name);
+  }
+  if (typeof next.from_level === "string") {
+    next.from_level = migrateLevelName(next.from_level);
+  }
+  if (typeof next.to_level === "string") {
+    next.to_level = migrateLevelName(next.to_level);
+  }
+  return next;
+}
 
 export const DEFAULT_USER_PROGRESS: UserProgress = {
   currentLevelId: "junior",
@@ -192,9 +235,16 @@ export function normalizeUserState(raw: unknown): UserState {
     // progress
     const rp = asObject(r.progress);
     const progress: UserProgress = {
-      currentLevelId: asString(rp.currentLevelId, def.progress.currentLevelId),
-      unlockedLevelIds: asArray(rp.unlockedLevelIds)
-        .filter((x) => typeof x === "string") as string[],
+      currentLevelId: migrateLevelId(
+        asString(rp.currentLevelId, def.progress.currentLevelId),
+      ),
+      unlockedLevelIds: [
+        ...new Set(
+          asArray(rp.unlockedLevelIds)
+            .filter((x): x is string => typeof x === "string")
+            .map(migrateLevelId),
+        ),
+      ],
       totalScore: asNumber(rp.totalScore, 0),
     };
     if (progress.unlockedLevelIds.length === 0) {
@@ -219,7 +269,12 @@ export function normalizeUserState(raw: unknown): UserState {
     const achievements: Record<string, Achievement> = {};
     const rach = asObject(r.achievements);
     for (const key of Object.keys(rach)) {
-      achievements[key] = normalizeAchievement(key, rach[key]);
+      const achievement = normalizeAchievement(key, rach[key]);
+      achievement.metadata = migrateAchievementMetadata(achievement.metadata);
+      achievement.id = ACHIEVEMENT_MATCH_KEY[achievement.type]
+        ? achievementKey(achievement.type, achievement.metadata)
+        : achievement.id;
+      achievements[achievement.id] = achievement;
     }
 
     // currency
@@ -260,11 +315,8 @@ export function normalizeUserState(raw: unknown): UserState {
       settings.dailyCounts = rset.dailyCounts as Record<string, number>;
     }
 
-    const schemaVersion =
-      typeof r.schemaVersion === "number" ? r.schemaVersion : STATE_SCHEMA_VERSION;
-
     const state: UserState = {
-      schemaVersion,
+      schemaVersion: STATE_SCHEMA_VERSION,
       progress,
       assessments,
       projects,
@@ -309,9 +361,11 @@ export async function readLegacyUserState(uid: string): Promise<UserState> {
   if (progressSnap.exists()) {
     const data = progressSnap.data() as Partial<UserProgress>;
     state.progress = {
-      currentLevelId: asString(data.currentLevelId, state.progress.currentLevelId),
+      currentLevelId: migrateLevelId(
+        asString(data.currentLevelId, state.progress.currentLevelId),
+      ),
       unlockedLevelIds: Array.isArray(data.unlockedLevelIds)
-        ? (data.unlockedLevelIds as string[])
+        ? [...new Set((data.unlockedLevelIds as string[]).map(migrateLevelId))]
         : state.progress.unlockedLevelIds,
       totalScore: asNumber(data.totalScore, 0),
     };
@@ -397,7 +451,7 @@ export async function readLegacyUserState(uid: string): Promise<UserState> {
     const type = asString(data.type, "");
     const metadata =
       data.metadata && typeof data.metadata === "object" && !Array.isArray(data.metadata)
-        ? (data.metadata as Record<string, unknown>)
+        ? migrateAchievementMetadata(data.metadata as Record<string, unknown>)
         : {};
     const key = achievementKey(type, metadata);
     const achievement: Achievement = {

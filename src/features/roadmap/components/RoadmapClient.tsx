@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowDown, ArrowUp, Check, type LucideIcon } from "lucide-react";
 import { useUserProgress, useAssessments } from "@/hooks";
-import { levels } from "@/data/levels";
-import { categories } from "@/data/categories";
-import { skills } from "@/data/skills";
+import { directions } from "@/data/directions";
+import { levels, getLevelsByDirection } from "@/data/levels";
 import GapList from "@/features/roadmap/components/GapList";
 import RoadmapDiagram from "@/features/roadmap/components/RoadmapDiagram";
 import RoadmapScrollbar from "@/features/roadmap/components/RoadmapScrollbar";
@@ -27,10 +26,13 @@ const SORT_OPTIONS: { key: RoadmapSortKey; label: string; icon: LucideIcon }[] =
 ];
 
 export default function RoadmapClient() {
-  const { progress, loading: progressLoading } = useUserProgress();
+  const { loading: progressLoading } = useUserProgress();
   const { assessmentMap, loading: assessmentsLoading } = useAssessments();
   const [sortKey, setSortKey] = useState<RoadmapSortKey>("xp-desc");
   const [hideCompleted, setHideCompleted] = useState(false);
+  const [directionId, setDirectionId] = useState("android");
+  const [gradeSlug, setGradeSlug] = useState<string>("all");
+  const [strictOnly, setStrictOnly] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const bleedRef = useRef<HTMLDivElement>(null);
 
@@ -62,67 +64,59 @@ export default function RoadmapClient() {
     return <RoadmapSkeleton />;
   }
 
-  const currentLevelId = progress?.currentLevelId || levels[0]?.id || "";
-  const currentLevel = levels.find((l) => l.id === currentLevelId) || levels[0];
-
-  const relevantCategories = categories
-    .filter((c) => c.levelId === currentLevel.id)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
-
-  const items: {
-    skillId: string;
-    skillName: string;
-    categoryName: string;
-    levelName: string;
-    completionPercent: number;
-    currentScore: number;
-    maxScore: number;
-  }[] = [];
-
-  relevantCategories.forEach((cat) => {
-    const catSkills = skills.filter((s) => s.categoryId === cat.id);
-
-    catSkills.forEach((skill) => {
-      items.push({
-        skillId: skill.id,
-        skillName: skill.name,
-        categoryName: cat.name,
-        levelName: currentLevel.name,
-        completionPercent: calcSkillCompletionPercent(
-          skill.id,
-          assessmentMap[skill.id]?.subtopics,
-        ),
-        currentScore: assessmentMap[skill.id]?.score || 0,
-        maxScore: getSkillWeight(skill.id),
-      });
-    });
-  });
+  const directionLevels = getLevelsByDirection(directionId);
+  const selectedLevel =
+    gradeSlug === "all"
+      ? undefined
+      : directionLevels.find((level) => level.slug === gradeSlug);
+  const direction = directions.find((item) => item.id === directionId);
 
   const graph = buildRoadmapGraph({
-    levelId: currentLevel.id,
+    directionId,
+    levelId: selectedLevel?.id,
     assessmentMap,
     links: ROADMAP_LINKS,
   });
 
-  const sortedItems = sortRoadmapItems(items, sortKey);
+  const items = graph.nodes.map((node) => {
+    const level = levels.find(
+      (item) => item.slug === node.grade && (item.directionId ?? "android") === directionId,
+    );
+    return {
+      skillId: node.skillId,
+      skillName: node.name,
+      categoryName: node.categoryName,
+      levelName: level?.name ?? node.grade,
+      directionId: node.directionId,
+      grade: node.grade,
+      completionPercent: node.completionPercent,
+      currentScore: assessmentMap[node.skillId]?.score || 0,
+      maxScore: getSkillWeight(node.skillId),
+    };
+  });
 
+  const sortedItems = sortRoadmapItems(items, sortKey);
   const visibleItems = hideCompleted
-    ? sortedItems.filter((i) => i.completionPercent < 100)
+    ? sortedItems.filter((item) => item.completionPercent < 100)
     : sortedItems;
 
   const emptyMessage =
     hideCompleted && items.length > 0 && visibleItems.length === 0
-      ? "Все навыки текущего грейда пройдены"
-      : "Нет навыков для текущего грейда";
+      ? "Все навыки выбранного среза пройдены"
+      : "Нет навыков для выбранных фильтров";
 
-  const completedSkills = items.filter(
-    (item) => item.completionPercent === 100,
+  const completedSkills = graph.nodes.filter(
+    (node) =>
+      calcSkillCompletionPercent(
+        node.skillId,
+        assessmentMap[node.skillId]?.subtopics,
+      ) === 100,
   ).length;
   const averagePercent =
-    items.length > 0
+    graph.nodes.length > 0
       ? Math.round(
-          items.reduce((sum, item) => sum + item.completionPercent, 0) /
-            items.length,
+          graph.nodes.reduce((sum, node) => sum + node.completionPercent, 0) /
+            graph.nodes.length,
         )
       : 0;
 
@@ -135,23 +129,22 @@ export default function RoadmapClient() {
       >
         <PageHero
           title="Roadmap"
-          description="Все навыки текущего грейда и прогресс по ним."
+          description="Зависимости навыков выбранного направления и прогресс по ним."
           meta={
-            currentLevel ? (
-              <p className="inline-flex items-center gap-1.5 rounded-md border border-blue-500/40 bg-blue-500/10 px-3 py-1 font-mono text-sm font-medium text-blue-600">
-                focus: {currentLevel.name}
-              </p>
-            ) : undefined
+            <p className="inline-flex items-center gap-1.5 rounded-md border border-blue-500/40 bg-blue-500/10 px-3 py-1 font-mono text-sm font-medium text-blue-600">
+              focus: {direction?.name ?? directionId}
+              {selectedLevel ? ` · ${selectedLevel.name}` : ""}
+            </p>
           }
           aside={
             <PageSummaryCard
-              title="Прогресс грейда"
-              meta={currentLevel?.name}
-              value={`${completedSkills}/${items.length}`}
+              title="Прогресс среза"
+              meta={direction?.name}
+              value={`${completedSkills}/${graph.nodes.length}`}
               valueLabel="навыков"
               progress={{
                 current: completedSkills,
-                max: items.length || 1,
+                max: graph.nodes.length || 1,
               }}
               stats={[
                 { label: "Средний прогресс", value: `${averagePercent}%` },
@@ -160,6 +153,65 @@ export default function RoadmapClient() {
           }
         />
       </motion.div>
+
+      <div className="space-y-3 border-b border-white/[0.06] pb-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-wide text-slate-600">
+            direction
+          </span>
+          {directions.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={directionId === item.id}
+              onClick={() => {
+                setDirectionId(item.id);
+                setGradeSlug("all");
+              }}
+              className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+                directionId === item.id
+                  ? "border-cyan-400/50 bg-cyan-500/10 text-cyan-300"
+                  : "border-white/[0.08] bg-white/[0.03] text-slate-500 hover:border-cyan-400/40 hover:text-cyan-300"
+              }`}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-wide text-slate-600">
+            grade
+          </span>
+          <button
+            type="button"
+            aria-pressed={gradeSlug === "all"}
+            onClick={() => setGradeSlug("all")}
+            className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+              gradeSlug === "all"
+                ? "border-blue-500/60 bg-blue-500/15 text-blue-500"
+                : "border-white/[0.08] bg-white/[0.03] text-slate-500 hover:border-blue-500/40 hover:text-blue-500"
+            }`}
+          >
+            все
+          </button>
+          {directionLevels.map((level) => (
+            <button
+              key={level.id}
+              type="button"
+              aria-pressed={gradeSlug === level.slug}
+              onClick={() => setGradeSlug(level.slug)}
+              className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+                gradeSlug === level.slug
+                  ? "border-blue-500/60 bg-blue-500/15 text-blue-500"
+                  : "border-white/[0.08] bg-white/[0.03] text-slate-500 hover:border-blue-500/40 hover:text-blue-500"
+              }`}
+            >
+              {level.name}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="xl:hidden">
         <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.06] pb-4">
@@ -204,10 +256,31 @@ export default function RoadmapClient() {
         </div>
       </div>
 
+      <div className="hidden items-center gap-2 xl:flex">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={strictOnly}
+          onClick={() => setStrictOnly((v) => !v)}
+          className="group inline-flex items-center gap-2 rounded-md px-1 py-1.5 font-mono text-sm text-slate-400 transition-colors hover:text-blue-500"
+        >
+          <span
+            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors duration-200 ${
+              strictOnly
+                ? "border-blue-600 bg-blue-600 text-[#faf9f5]"
+                : "border-slate-600 group-hover:border-slate-400"
+            }`}
+          >
+            {strictOnly && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}
+          </span>
+          Только строгие связи
+        </button>
+      </div>
+
       <div ref={bleedRef} className="hidden xl:block">
         <RoadmapDiagram
           graph={graph}
-          levelSlug={currentLevel.slug}
+          strictOnly={strictOnly}
           scrollRef={scrollRef}
         />
       </div>
@@ -218,7 +291,7 @@ export default function RoadmapClient() {
           animate="visible"
           variants={{ visible: { transition: { staggerChildren: 0.05 } } }}
         >
-          <GapList gaps={visibleItems} emptyMessage={emptyMessage} levelSlug={currentLevel.slug} />
+          <GapList gaps={visibleItems} emptyMessage={emptyMessage} />
         </motion.div>
       </div>
 

@@ -68,7 +68,7 @@ export default function GradeSummaryCard({
                 label
               ) : (
                 <Link
-                  href={`/tree/${grade.id}`}
+                  href={`/tree/android/${grade.id}`}
                   className="block transition-opacity hover:opacity-80"
                 >
                   {label}

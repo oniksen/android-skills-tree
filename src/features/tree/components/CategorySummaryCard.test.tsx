@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import CategorySummaryCard from "./CategorySummaryCard";
 
 const baseProps = {
-  href: "/tree/junior/category/junior-osnovy",
+  href: "/tree/android/junior/category/junior-osnovy",
   name: "Основы программирования",
   score: 120,
   maxScore: 220,
@@ -18,18 +18,15 @@ describe("CategorySummaryCard", () => {
     expect(html).toContain("Основы программирования");
     expect(html).toContain("120/220 XP");
     expect(html).toContain("4/8 тем");
-    expect(html).toContain('href="/tree/junior/category/junior-osnovy"');
+    expect(html).toContain('href="/tree/android/junior/category/junior-osnovy"');
   });
 
-  it("links the category study material", () => {
+  it("shows the plus badge when the block has optional topics", () => {
     const html = renderToStaticMarkup(
-      <CategorySummaryCard
-        {...baseProps}
-        studyHref="/tree/junior/category/junior-osnovy/study"
-      />,
+      <CategorySummaryCard {...baseProps} requiredSkills={3} optionalSkills={5} />,
     );
 
-    expect(html).toContain('href="/tree/junior/category/junior-osnovy/study"');
+    expect(html).toContain("+5");
   });
 
   it("marks a fully completed block", () => {
