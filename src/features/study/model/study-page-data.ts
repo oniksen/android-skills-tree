@@ -3,7 +3,7 @@ import { getModuleById } from "@/data/modules";
 import { getTopicById, getTopicsByModuleId } from "@/data/topics";
 import { fetchStudyMaterial } from "../study-material";
 import type { StudyMaterialContent } from "../study-material";
-import { resolveTopicAnchor } from "./topic-anchor";
+import { resolveTopicAnchor } from "@/shared/lib/topic-anchor";
 
 export type StudyPageData =
   | { kind: "material"; material: StudyMaterialContent; anchor?: string }

@@ -47,7 +47,7 @@ export function generateStudySections(root = process.cwd()) {
       ";",
   );
   lines.push("");
-  const outPath = path.join(root, "src", "features", "study", "study-material-sections.generated.ts");
+  const outPath = path.join(root, "src", "shared", "lib", "study-sections.generated.ts");
   fs.writeFileSync(outPath, lines.join("\n"), "utf8");
   console.log(`generated sections for ${Object.keys(index).length} materials -> ${outPath}`);
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { modules } from "@/data/modules";
 import { getTopicsByModuleId } from "@/data/topics";
 import { fetchStudyMaterial } from "./study-material";
-import { resolveTopicAnchor, resolveTopicSectionTitle } from "./model/topic-anchor";
+import { resolveTopicAnchor, resolveTopicSectionTitle } from "@/shared/lib/topic-anchor";
 
 describe("module materials", () => {
   it("binds every module material to its level and topics", async () => {

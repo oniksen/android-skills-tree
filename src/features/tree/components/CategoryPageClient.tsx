@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { BookOpen } from "lucide-react";
 import { getCategoryById, getSkillsByCategoryId, getSkillsByLevelId } from "@/data";
 import { getLevelByDirectionAndSlug, getLevelsByDirection, levelDirectionId } from "@/data/levels";
 import { useAssessments, useUserProgress } from "@/hooks";
@@ -78,6 +80,16 @@ export default function CategoryPageClient({
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
           {category.name}
         </h1>
+
+        {category.materialId && (
+          <Link
+            href={`/tree/${directionId}/${slug}/module/${categoryId}/study`}
+            className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs text-blue-600 transition-colors hover:text-blue-500"
+          >
+            <BookOpen className="h-3.5 w-3.5" aria-hidden />
+            Учебный материал
+          </Link>
+        )}
 
         <div className="mt-3 flex items-center justify-between gap-3 font-mono text-sm">
           <span className="text-slate-500">

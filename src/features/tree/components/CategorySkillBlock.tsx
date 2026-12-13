@@ -1,6 +1,10 @@
 "use client";
 
+import Link from "next/link";
+import { getModuleById } from "@/data";
 import type { Skill } from "@/data";
+import { topicStudyHref } from "@/shared/lib/topic-anchor";
+import { BookOpen } from "lucide-react";
 import { useSkillDetail } from "@/hooks/useSkillDetail";
 import CelebrationModal from "@/shared/ui/CelebrationModal";
 import SkillDetailContent from "./SkillDetailContent";
@@ -19,6 +23,8 @@ interface CategorySkillBlockProps {
  * progress — is visible immediately; there is no modal or extra click.
  */
 export default function CategorySkillBlock({
+  directionId,
+  slug,
   skill,
   readonly,
   disabled,
@@ -31,6 +37,14 @@ export default function CategorySkillBlock({
     levelUp,
     clearLevelUp,
   } = useSkillDetail(skill.id);
+
+  const materialHref = topicStudyHref({
+    trackId: directionId,
+    levelSlug: slug,
+    moduleId: skill.categoryId,
+    materialId: getModuleById(skill.categoryId)?.materialId,
+    topicOrder: skill.sortOrder,
+  });
 
   return (
     <>
@@ -53,6 +67,15 @@ export default function CategorySkillBlock({
           onToggleSubtopic={toggle}
           showCategory={false}
         />
+        {materialHref && (
+          <Link
+            href={materialHref}
+            className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-blue-600 transition-colors hover:text-blue-500"
+          >
+            <BookOpen className="h-3.5 w-3.5" aria-hidden />
+            Учебный материал
+          </Link>
+        )}
         <div className="mt-4">
           <TopicInterviewQuestions topicId={skill.id} />
         </div>
