@@ -22,7 +22,7 @@
     "generate:course": "tsx scripts/generate-course-manifest.ts",
     "generate:questions": "tsx scripts/generate-questions.ts",
     "study:golden": "node scripts/update-study-golden.mjs",
-    "prebuild": "npm run generate:materials && npm run generate:course && npm run generate:questions"
+    "prebuild": "npm run generate:materials && npm run generate:course && npm run generate:questions && node --no-warnings scripts/build-study-blocks.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.105.0",
