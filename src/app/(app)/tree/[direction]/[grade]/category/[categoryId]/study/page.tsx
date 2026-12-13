@@ -1,9 +1,8 @@
 import { notFound } from "next/navigation";
-import {
-  getCategoriesByLevelId,
-  getCategoryById,
-  getLevelByDirectionAndSlug,
-} from "@/data";
+import { getModuleStudyPageData } from "@/features/study/model/study-page-data";
+import StudyMaterialContent from "@/features/study/components/StudyMaterialContent";
+import StudyMaterialMissing from "@/features/study/components/StudyMaterialMissing";
+import StudyMaterialPage from "@/features/study/components/StudyMaterialPage";
 
 export default async function CategoryStudyMaterialRoute({
   params,
@@ -11,27 +10,16 @@ export default async function CategoryStudyMaterialRoute({
   params: Promise<{ direction: string; grade: string; categoryId: string }>;
 }) {
   const { direction, grade, categoryId } = await params;
-  const level = getLevelByDirectionAndSlug(direction, grade);
-  const category = getCategoryById(categoryId);
-  if (!level || !category) return notFound();
+  const data = await getModuleStudyPageData(direction, grade, categoryId);
+  if (!data) return notFound();
 
-  const belongsToLevel = getCategoriesByLevelId(level.id).some(
-    (item) => item.id === categoryId,
-  );
-  if (!belongsToLevel) return notFound();
+  if (data.kind === "missing") {
+    return <StudyMaterialMissing moduleTitle={data.moduleTitle} topics={data.topics} />;
+  }
 
   return (
-    <div className="term-panel rounded-lg p-8 text-center">
-      <div className="mb-3 font-mono text-sm font-semibold text-amber-500">
-        [ MATERIAL ]
-      </div>
-      <h1 className="mb-2 text-lg font-semibold text-white">
-        {category.name}
-      </h1>
-      <p className="text-sm text-slate-400">
-        Учебный материал обновляется. Вопросы для интервью доступны на странице
-        темы.
-      </p>
-    </div>
+    <StudyMaterialPage>
+      <StudyMaterialContent content={data.material.content} grade={data.material.grade} />
+    </StudyMaterialPage>
   );
 }
