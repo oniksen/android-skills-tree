@@ -4,7 +4,7 @@ import type { Skill } from "@/data";
 import { useSkillDetail } from "@/hooks/useSkillDetail";
 import CelebrationModal from "@/shared/ui/CelebrationModal";
 import SkillDetailContent from "./SkillDetailContent";
-import SkillInterviewQuestions from "./SkillInterviewQuestions";
+import TopicInterviewQuestions from "./TopicInterviewQuestions";
 
 interface CategorySkillBlockProps {
   directionId: string;
@@ -54,7 +54,7 @@ export default function CategorySkillBlock({
           showCategory={false}
         />
         <div className="mt-4">
-          <SkillInterviewQuestions skillId={skill.id} />
+          <TopicInterviewQuestions topicId={skill.id} />
         </div>
       </section>
 
