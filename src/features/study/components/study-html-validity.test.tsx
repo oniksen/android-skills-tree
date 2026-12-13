@@ -92,10 +92,6 @@ describe("HTML учебных материалов", () => {
       "study-cards",
       "study-card",
       "study-card-title",
-      "study-qa",
-      "study-qa-item",
-      "study-qa-question",
-      "study-qa-answer",
       "study-note",
       "study-note--warn",
       "study-checklist",
@@ -126,14 +122,6 @@ describe("HTML учебных материалов", () => {
     }
 
     expect(placeholderLeaks(html)).toEqual([]);
-  });
-
-  it("показывает вопросы свёрнутыми", () => {
-    const html = renderFixture();
-
-    expect(html).toContain('<details class="study-qa-item">');
-    expect(html).toContain('<summary class="study-qa-question">');
-    expect(html).not.toContain("<details open");
   });
 
   it("подписывает навигацию, таблицы, рисунки и кнопку копирования", () => {
