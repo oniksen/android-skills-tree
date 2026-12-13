@@ -130,80 +130,80 @@
       "levelId": "junior",
       "title": "Основы программирования",
       "order": 1,
-      "materialId": null,
-      "materialMissing": true
+      "materialId": "osnovy-programmirovaniya-kotlin",
+      "materialMissing": false
     },
     {
       "id": "junior-kotlin",
       "levelId": "junior",
       "title": "Kotlin Basics",
       "order": 2,
-      "materialId": null,
-      "materialMissing": true
+      "materialId": "kotlin-basics",
+      "materialMissing": false
     },
     {
       "id": "junior-android",
       "levelId": "junior",
       "title": "Android Basics",
       "order": 3,
-      "materialId": null,
-      "materialMissing": true
+      "materialId": "android-basics",
+      "materialMissing": false
     },
     {
       "id": "junior-ui",
       "levelId": "junior",
       "title": "UI Basics (XML)",
       "order": 4,
-      "materialId": null,
-      "materialMissing": true
+      "materialId": "ui-basics",
+      "materialMissing": false
     },
     {
       "id": "junior-data",
       "levelId": "junior",
       "title": "Data & Storage Basics",
       "order": 5,
-      "materialId": null,
-      "materialMissing": true
+      "materialId": "data-and-storage-basics",
+      "materialMissing": false
     },
     {
       "id": "junior-async",
       "levelId": "junior",
       "title": "Асинхронность",
       "order": 6,
-      "materialId": null,
-      "materialMissing": true
+      "materialId": "asynchronous-basics",
+      "materialMissing": false
     },
     {
       "id": "junior-arch",
       "levelId": "junior",
       "title": "Архитектура",
       "order": 7,
-      "materialId": null,
-      "materialMissing": true
+      "materialId": "architecture-basics",
+      "materialMissing": false
     },
     {
       "id": "junior-nav",
       "levelId": "junior",
       "title": "Навигация и компоненты",
       "order": 8,
-      "materialId": null,
-      "materialMissing": true
+      "materialId": "navigaciya-i-komponenty",
+      "materialMissing": false
     },
     {
       "id": "junior-test",
       "levelId": "junior",
       "title": "Тестирование",
       "order": 9,
-      "materialId": null,
-      "materialMissing": true
+      "materialId": "testing-basics",
+      "materialMissing": false
     },
     {
       "id": "junior-tools",
       "levelId": "junior",
       "title": "Инструменты",
       "order": 10,
-      "materialId": null,
-      "materialMissing": true
+      "materialId": "tools-basics",
+      "materialMissing": false
     },
     {
       "id": "middle-kotlin",
