@@ -46,6 +46,16 @@ export {
 } from "./curriculum-nodes";
 export type { CurriculumNode } from "./curriculum-nodes";
 
+export {
+  questions,
+  getQuestionsByTopicId,
+  getQuestionLevelCounts,
+  getTotalQuestions,
+  QUESTION_TYPE_LABEL,
+  getQuestionTypeLabel,
+} from "./questions";
+export type { Question, QuestionType } from "./questions";
+
 export { projects, getProjectsByLevelId, getProjectById } from "./projects";
 export type { Project } from "./projects";
 
