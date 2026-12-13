@@ -3,18 +3,15 @@ export interface CloseTarget {
   label: string;
 }
 
-const CATEGORY_PAGE = /^\/tree\/([^/]+)\/category\/([^/]+)$/;
-const CATEGORY_STUDY = /^\/tree\/([^/]+)\/category\/([^/]+)\/study$/;
-const SKILL_STUDY = /^\/tree\/([^/]+)\/skill\/([^/]+)\/study$/;
+const MODULE_PAGE = /^\/tree\/([^/]+)\/([^/]+)\/module\/([^/]+)$/;
+const MODULE_STUDY = /^\/tree\/([^/]+)\/([^/]+)\/module\/([^/]+)\/study$/;
+const TOPIC_STUDY = /^\/tree\/([^/]+)\/([^/]+)\/topic\/([^/]+)\/study$/;
 
 const QUIZ = /^\/quiz$/;
 
 /**
  * Routes that show the app-level close control. The button lives in the app
  * header, to the right of the panel with the streak and crystals.
- *
- * Skill study currently has no materials, so it falls back to the tree; if a
- * skill material is added, point it at the skill's category block.
  */
 export function closeTargetFor(pathname: string): CloseTarget | null {
   const path = (pathname || "/").split("?")[0].replace(/\/+$/, "") || "/";
@@ -23,22 +20,22 @@ export function closeTargetFor(pathname: string): CloseTarget | null {
     return { href: "/tree/junior", label: "Назад к дереву" };
   }
 
-  const category = CATEGORY_PAGE.exec(path);
-  if (category) {
-    return { href: `/tree/${category[1]}`, label: "Назад к дереву" };
+  const modulePage = MODULE_PAGE.exec(path);
+  if (modulePage) {
+    return { href: `/tree/${modulePage[1]}/${modulePage[2]}`, label: "Назад к дереву" };
   }
 
-  const categoryStudy = CATEGORY_STUDY.exec(path);
-  if (categoryStudy) {
+  const moduleStudy = MODULE_STUDY.exec(path);
+  if (moduleStudy) {
     return {
-      href: `/tree/${categoryStudy[1]}/category/${categoryStudy[2]}`,
-      label: "Назад к категории",
+      href: `/tree/${moduleStudy[1]}/${moduleStudy[2]}/module/${moduleStudy[3]}`,
+      label: "Назад к модулю",
     };
   }
 
-  const skillStudy = SKILL_STUDY.exec(path);
-  if (skillStudy) {
-    return { href: `/tree/${skillStudy[1]}`, label: "Назад к дереву" };
+  const topicStudy = TOPIC_STUDY.exec(path);
+  if (topicStudy) {
+    return { href: `/tree/${topicStudy[1]}/${topicStudy[2]}`, label: "Назад к дереву" };
   }
 
   return null;

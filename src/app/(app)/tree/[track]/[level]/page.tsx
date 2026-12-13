@@ -4,19 +4,19 @@ import TreeClient from "@/features/tree/components/TreeClient";
 
 export function generateStaticParams() {
   return levels.map((level) => ({
-    direction: level.directionId ?? "android",
-    grade: level.slug,
+    track: level.directionId ?? "android",
+    level: level.slug,
   }));
 }
 
 export default async function LevelPage({
   params,
 }: {
-  params: Promise<{ direction: string; grade: string }>;
+  params: Promise<{ track: string; level: string }>;
 }) {
-  const { direction, grade } = await params;
-  const currentLevel = getLevelByDirectionAndSlug(direction, grade);
+  const { track, level } = await params;
+  const currentLevel = getLevelByDirectionAndSlug(track, level);
   if (!currentLevel) return notFound();
 
-  return <TreeClient directionId={direction} slug={grade} />;
+  return <TreeClient directionId={track} slug={level} />;
 }

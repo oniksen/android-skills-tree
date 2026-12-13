@@ -4,10 +4,10 @@ import { categoryHref, skillDetailHref, treeSkillHref } from "./viewport";
 describe("categoryHref", () => {
   it("builds the direction-aware category page path", () => {
     expect(categoryHref("android", "junior", "junior-osnovy")).toBe(
-      "/tree/android/junior/category/junior-osnovy",
+      "/tree/android/junior/module/junior-osnovy",
     );
     expect(categoryHref("kmp", "junior", "kmp-junior-core")).toBe(
-      "/tree/kmp/junior/category/kmp-junior-core",
+      "/tree/kmp/junior/module/kmp-junior-core",
     );
   });
 });
@@ -15,7 +15,7 @@ describe("categoryHref", () => {
 describe("skillDetailHref", () => {
   it("points to the skill block on its category page", () => {
     expect(skillDetailHref("android", "junior", "junior-kotlin-sintaks")).toBe(
-      "/tree/android/junior/category/junior-kotlin#skill-junior-kotlin-sintaks",
+      "/tree/android/junior/module/junior-kotlin#skill-junior-kotlin-sintaks",
     );
   });
 

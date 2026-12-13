@@ -5,11 +5,11 @@ export function categoryHref(
   levelSlug: string,
   categoryId: string,
 ): string {
-  return `/tree/${directionId}/${levelSlug}/category/${categoryId}`;
+  return `/tree/${directionId}/${levelSlug}/module/${categoryId}`;
 }
 
 /**
- * Canonical address of a skill: the block inside its category page. The old
+ * Canonical address of a skill: the block inside its module page. The old
  * `/tree/<grade>/skill/<id>` route redirects here.
  */
 export function skillDetailHref(

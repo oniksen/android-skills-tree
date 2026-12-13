@@ -2,34 +2,34 @@ import { describe, expect, it } from "vitest";
 import { closeTargetFor } from "./close-target";
 
 describe("closeTargetFor", () => {
-  it("closes a category page back to the tree", () => {
-    expect(closeTargetFor("/tree/junior/category/junior-osnovy")).toEqual({
-      href: "/tree/junior",
+  it("closes a module page back to the tree", () => {
+    expect(closeTargetFor("/tree/android/junior/module/junior-osnovy")).toEqual({
+      href: "/tree/android/junior",
       label: "Назад к дереву",
     });
   });
 
-  it("closes category study back to its category page", () => {
+  it("closes module study back to its module page", () => {
     expect(
-      closeTargetFor("/tree/junior/category/junior-osnovy/study"),
+      closeTargetFor("/tree/android/junior/module/junior-osnovy/study"),
     ).toEqual({
-      href: "/tree/junior/category/junior-osnovy",
-      label: "Назад к категории",
+      href: "/tree/android/junior/module/junior-osnovy",
+      label: "Назад к модулю",
     });
   });
 
-  it("closes skill study back to the tree", () => {
+  it("closes topic study back to the tree", () => {
     expect(
-      closeTargetFor("/tree/junior/skill/junior-kotlin-sintaks/study"),
+      closeTargetFor("/tree/android/junior/topic/junior-kotlin-sintaks/study"),
     ).toEqual({
-      href: "/tree/junior",
+      href: "/tree/android/junior",
       label: "Назад к дереву",
     });
   });
 
   it("normalises a trailing slash", () => {
-    expect(closeTargetFor("/tree/junior/category/junior-osnovy/")).toEqual({
-      href: "/tree/junior",
+    expect(closeTargetFor("/tree/android/junior/module/junior-osnovy/")).toEqual({
+      href: "/tree/android/junior",
       label: "Назад к дереву",
     });
   });
@@ -38,8 +38,8 @@ describe("closeTargetFor", () => {
     for (const path of [
       "/",
       "/dashboard",
-      "/tree/junior",
-      "/tree/junior/skill/junior-kotlin-sintaks",
+      "/tree/android/junior",
+      "/tree/android/junior/topic/junior-kotlin-sintaks",
     ]) {
       expect(closeTargetFor(path), path).toBeNull();
     }

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import CategorySummaryCard from "./CategorySummaryCard";
 
 const baseProps = {
-  href: "/tree/android/junior/category/junior-osnovy",
+  href: "/tree/android/junior/module/junior-osnovy",
   name: "Основы программирования",
   score: 120,
   maxScore: 220,
@@ -18,7 +18,7 @@ describe("CategorySummaryCard", () => {
     expect(html).toContain("Основы программирования");
     expect(html).toContain("120/220 XP");
     expect(html).toContain("4/8 тем");
-    expect(html).toContain('href="/tree/android/junior/category/junior-osnovy"');
+    expect(html).toContain('href="/tree/android/junior/module/junior-osnovy"');
   });
 
   it("shows the plus badge when the block has optional topics", () => {

@@ -17,14 +17,14 @@ describe("ContinueLearningCard", () => {
     const html = renderToStaticMarkup(
       <ContinueLearningCard
         target={target}
-        href="/tree/android/junior/category/junior-osnovy#skill-junior-osnovy-perem"
+        href="/tree/android/junior/module/junior-osnovy#skill-junior-osnovy-perem"
       />,
     );
 
     expect(html).toContain("Переменные");
     expect(html).toContain("2/6");
     expect(html).toContain(
-      'href="/tree/android/junior/category/junior-osnovy#skill-junior-osnovy-perem"',
+      'href="/tree/android/junior/module/junior-osnovy#skill-junior-osnovy-perem"',
     );
   });
 

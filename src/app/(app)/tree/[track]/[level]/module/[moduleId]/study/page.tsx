@@ -4,13 +4,13 @@ import StudyMaterialContent from "@/features/study/components/StudyMaterialConte
 import StudyMaterialMissing from "@/features/study/components/StudyMaterialMissing";
 import StudyMaterialPage from "@/features/study/components/StudyMaterialPage";
 
-export default async function CategoryStudyMaterialRoute({
+export default async function ModuleStudyMaterialRoute({
   params,
 }: {
-  params: Promise<{ direction: string; grade: string; categoryId: string }>;
+  params: Promise<{ track: string; level: string; moduleId: string }>;
 }) {
-  const { direction, grade, categoryId } = await params;
-  const data = await getModuleStudyPageData(direction, grade, categoryId);
+  const { track, level, moduleId } = await params;
+  const data = await getModuleStudyPageData(track, level, moduleId);
   if (!data) return notFound();
 
   if (data.kind === "missing") {

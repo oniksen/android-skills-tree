@@ -54,6 +54,30 @@ const nextConfig: NextConfig = {
         ? { dynamic: 30, static: 300 }
         : { dynamic: 0, static: 30 },
   },
+  async redirects() {
+    return [
+      {
+        source: "/tree/:direction/:grade/category/:categoryId",
+        destination: "/tree/:direction/:grade/module/:categoryId",
+        permanent: true,
+      },
+      {
+        source: "/tree/:direction/:grade/category/:categoryId/study",
+        destination: "/tree/:direction/:grade/module/:categoryId/study",
+        permanent: true,
+      },
+      {
+        source: "/tree/:direction/:grade/skill/:skillId",
+        destination: "/tree/:direction/:grade/topic/:skillId",
+        permanent: true,
+      },
+      {
+        source: "/tree/:direction/:grade/skill/:skillId/study",
+        destination: "/tree/:direction/:grade/topic/:skillId/study",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
