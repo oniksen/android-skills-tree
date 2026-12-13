@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { interviewTurn } from "@/features/quiz/actions/interview-turn";
-import type { QuizQuestion } from "@/data/quiz-questions/types";
+import type { Question } from "@/data/questions/types";
+import { getQuestionTypeLabel } from "@/data/questions";
 import {
-  gradeLevelOrder,
-  useQuizQuestions,
-} from "@/features/quiz/model/use-quiz-questions";
+  filterQuizPool,
+  getTrackIdForLevel,
+} from "@/features/quiz/model/quiz-question-loader";
+import { useQuizQuestions } from "@/features/quiz/model/use-quiz-questions";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { levels } from "@/data/levels";
 import { useUserSettings } from "@/hooks/useUserSettings";
@@ -22,6 +24,7 @@ type ChatMessage = {
   text: string;
   grade?: string;
   priority?: number;
+  typeLabel?: string;
   score?: number;
   reason?: string;
 };
@@ -46,20 +49,22 @@ export default function QuizConsole() {
 
   const userLevelOrder =
     levels.find((l) => l.id === (progress?.currentLevelId ?? "junior"))?.levelOrder ?? 1;
-  const hasCompletedSubtopicForSkill = (skillId: string) => {
-    const assessment = assessmentMap[skillId];
-    return Boolean(assessment?.subtopics && Object.values(assessment.subtopics).some(Boolean));
-  };
-
-  const questions = useQuizQuestions(userLevelOrder);
-  const allowedQuestions = questions.filter(
-    (q) =>
-      gradeLevelOrder[q.grade] <= userLevelOrder &&
-      hasCompletedSubtopicForSkill(q.skillId),
+  const trackId = getTrackIdForLevel(progress?.currentLevelId ?? "junior");
+  const completedTopicIds = new Set(
+    Object.entries(assessmentMap)
+      .filter(([, a]) => a?.subtopics && Object.values(a.subtopics).some(Boolean))
+      .map(([topicId]) => topicId),
   );
+
+  const { questions, loading: questionsLoading } = useQuizQuestions(userLevelOrder, trackId);
+  const allowedQuestions = filterQuizPool(questions, {
+    userLevelOrder,
+    trackId,
+    completedTopicIds,
+  });
   const questionPool = allowedQuestions.length > 0 ? allowedQuestions : questions;
 
-  function pickWeightedQuestion(pool: QuizQuestion[]) {
+  function pickWeightedQuestion(pool: Question[]) {
     const weights = pool.map((q) => Math.max(1, 6 - (q.priority ?? 3)));
     const total = weights.reduce((a, b) => a + b, 0);
     let r = Math.random() * total;
@@ -70,7 +75,7 @@ export default function QuizConsole() {
     return pool[pool.length - 1];
   }
 
-  const [question, setQuestion] = useState<QuizQuestion | null>(null);
+  const [question, setQuestion] = useState<Question | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -90,8 +95,9 @@ export default function QuizConsole() {
         id: Date.now(),
         role: "system",
         text: next.question,
-        grade: next.grade,
+        grade: next.level,
         priority: next.priority,
+        typeLabel: getQuestionTypeLabel(next.type),
       },
     ]);
   }, [questionPool, question]);
@@ -163,7 +169,7 @@ export default function QuizConsole() {
     if (questionPool.length === 0) return;
     const next = pickWeightedQuestion(questionPool);
     setQuestion(next);
-    setMessages([{ id: Date.now(), role: "system", text: next.question, grade: next.grade, priority: next.priority }]);
+    setMessages([{ id: Date.now(), role: "system", text: next.question, grade: next.level, priority: next.priority, typeLabel: getQuestionTypeLabel(next.type) }]);
     setInput("");
     setStatus("idle");
     setError(null);
@@ -182,6 +188,23 @@ export default function QuizConsole() {
     .reverse()
     .find((message) => message.role === "assistant");
 
+  if (!questionsLoading && !assessmentsLoading && !question && questionPool.length === 0) {
+    return (
+      <QuizShell panel={<QuizPanelSkeleton />}>
+        <div className="term-panel m-4 rounded-lg p-8 text-center font-mono text-sm text-slate-400">
+          <p>Для этого трека вопросы готовятся.</p>
+          <button
+            type="button"
+            onClick={() => router.push("/tree/android/junior")}
+            className="mt-4 min-h-[32px] cursor-pointer text-blue-600 transition-colors hover:text-blue-500"
+          >
+            [exit]
+          </button>
+        </div>
+      </QuizShell>
+    );
+  }
+
   if (!question) {
     return (
       <QuizShell panel={<QuizPanelSkeleton />}>
@@ -194,11 +217,11 @@ export default function QuizConsole() {
 
   const sessionPanel = (
     <QuizSessionPanel
-      grade={question.grade}
+      grade={question.level}
       topic={question.topic}
       used={used}
       limit={limit}
-      gradeTotal={questions.filter((q) => q.grade === question.grade).length}
+      gradeTotal={questions.filter((q) => q.level === question.level).length}
       score={lastAssistant?.score}
       reason={lastAssistant?.reason}
       rubric={question.rubric}
@@ -248,8 +271,9 @@ export default function QuizConsole() {
             </button>
           )}
           <span className="rounded border border-blue-500/40 bg-blue-500/10 px-1.5 py-0.5 text-blue-600">
-            {question.grade}
+            {question.level}
           </span>
+          <span>{getQuestionTypeLabel(question.type)}</span>
           <span className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-amber-600">
             приоритет {question.priority ?? 3}
           </span>
@@ -280,6 +304,7 @@ export default function QuizConsole() {
                       приоритет {m.priority}
                     </span>
                   )}
+                  {m.typeLabel && <span>{m.typeLabel}</span>}
                   <span className="text-slate-300">{m.text}</span>
                 </div>
               )}

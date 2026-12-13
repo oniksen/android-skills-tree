@@ -72,7 +72,7 @@ export default function SkillDetailContent({
             )}
           </AnimatePresence>
           <DifficultyBadge skillId={skillId} />
-          <QuizInfoIcon skillId={skillId} />
+          <QuizInfoIcon topicId={skillId} />
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">

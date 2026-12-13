@@ -4,18 +4,19 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { Info } from "lucide-react";
 import {
-  QUIZ_GRADES,
-  getQuizGradeCounts,
-  getTotalQuizQuestions,
-} from "@/data/quiz-questions";
+  getQuestionLevelCounts,
+  getTotalQuestions,
+} from "@/data/questions";
 
-export default function QuizInfoIcon({ skillId }: { skillId: string }) {
+const QUESTION_LEVELS = ["junior", "middle", "senior"] as const;
+
+export default function QuizInfoIcon({ topicId }: { topicId: string }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const btnRef = useRef<HTMLSpanElement>(null);
   const wrapperRef = useRef<HTMLSpanElement>(null);
-  const total = getTotalQuizQuestions(skillId);
-  const counts = getQuizGradeCounts(skillId);
+  const total = getTotalQuestions(topicId);
+  const counts = getQuestionLevelCounts(topicId);
 
   useEffect(() => {
     if (open && btnRef.current) {
@@ -59,7 +60,7 @@ export default function QuizInfoIcon({ skillId }: { skillId: string }) {
         <>
           <span className="font-semibold">Вопросы квиза: {total}</span>
           <ul className="mt-1 space-y-0.5">
-            {QUIZ_GRADES.map((grade) =>
+            {QUESTION_LEVELS.map((grade) =>
               counts[grade] > 0 ? (
                 <li key={grade} className="flex justify-between">
                   <span>{grade}</span>

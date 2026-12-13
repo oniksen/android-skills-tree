@@ -1,27 +1,36 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { QuizQuestion } from "@/data/quiz-questions/types";
-import { loadQuizQuestions } from "./quiz-question-loader";
+import type { Question } from "@/data/questions/types";
+import { loadQuestions } from "./quiz-question-loader";
 
 export { gradeLevelOrder } from "./quiz-question-loader";
 
 /**
- * Keeps ~500 KB of static question data out of the initial client bundle:
- * questions arrive from dynamic imports after mount.
+ * Keeps the question bank out of the initial client bundle: questions arrive
+ * from dynamic imports after mount. `loading` is derived from the request
+ * key so no state is set synchronously in the effect.
  */
-export function useQuizQuestions(userLevelOrder: number): QuizQuestion[] {
-  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+export function useQuizQuestions(
+  userLevelOrder: number,
+  trackId: string,
+): { questions: Question[]; loading: boolean } {
+  const key = `${userLevelOrder}:${trackId}`;
+  const [state, setState] = useState<{ key: string; questions: Question[] }>({
+    key: "",
+    questions: [],
+  });
 
   useEffect(() => {
     let cancelled = false;
-    void loadQuizQuestions(userLevelOrder).then((loaded) => {
-      if (!cancelled) setQuestions(loaded);
+    void loadQuestions(userLevelOrder, trackId).then((loaded) => {
+      if (!cancelled) setState({ key, questions: loaded });
     });
     return () => {
       cancelled = true;
     };
-  }, [userLevelOrder]);
+  }, [userLevelOrder, trackId, key]);
 
-  return questions;
+  const fresh = state.key === key;
+  return { questions: fresh ? state.questions : [], loading: !fresh };
 }

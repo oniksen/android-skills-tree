@@ -59,13 +59,6 @@ export type { Question, QuestionType } from "./questions";
 export { projects, getProjectsByLevelId, getProjectById } from "./projects";
 export type { Project } from "./projects";
 
-export {
-  quizQuestionsBySkill,
-  allQuizQuestions,
-  getQuizQuestionsBySkill,
-} from "./quiz-questions";
-export type { QuizQuestion } from "./quiz-questions";
-
 import { categories } from "./categories";
 import {
   getLevelByDirectionAndSlug,
