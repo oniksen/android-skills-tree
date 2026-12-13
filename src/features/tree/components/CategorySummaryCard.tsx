@@ -40,7 +40,7 @@ export default function CategorySummaryCard({
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/40 to-transparent" />
       <Link
         href={href}
-        aria-label={`Открыть блок «${name}»`}
+        aria-label={`Открыть модуль «${name}»`}
         className="absolute inset-0 z-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
       />
 

@@ -245,7 +245,7 @@ export default function QuizConsole() {
     return (
       <QuizShell panel={sessionPanel}>
         <div className="term-panel m-4 rounded-lg p-8 text-center font-mono text-sm text-slate-400">
-          Нужно пройти хотя бы одну подтему, чтобы использовать проверку.
+          Нужно пройти хотя бы один урок, чтобы использовать проверку.
         </div>
       </QuizShell>
     );

@@ -30,13 +30,13 @@ export default function Legend({ isAuthenticated }: LegendProps) {
             ✓
           </span>
           <span className="leading-snug text-slate-400">
-            Отмечайте подтемы — доля отмеченных даёт соответствующую долю XP навыка
+            Отмечайте уроки — доля отмеченных даёт соответствующую долю XP навыка
           </span>
         </div>
         <div className="flex items-start gap-3">
           <span className="mt-0.5 shrink-0 font-mono text-xs text-slate-500">(3/5)</span>
           <span className="leading-snug text-slate-400">
-            Прогресс: выполнено подтем из общего количества
+            Прогресс: выполнено уроков из общего количества
           </span>
         </div>
         {isAuthenticated && (

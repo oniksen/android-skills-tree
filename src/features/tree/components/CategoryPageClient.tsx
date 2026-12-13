@@ -139,7 +139,7 @@ export default function CategoryPageClient({
       )}
 
       {skills.length === 0 && (
-        <p className="text-sm text-slate-500">В этом блоке пока нет тем.</p>
+        <p className="text-sm text-slate-500">В этом модуле пока нет тем.</p>
       )}
     </div>
   );

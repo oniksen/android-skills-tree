@@ -69,7 +69,7 @@ export default function LevelProgressCard({
 
           <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/[0.06] pt-3 text-sm">
             <div className="flex items-baseline gap-2">
-              <dt className="text-slate-500">Категории</dt>
+              <dt className="text-slate-500">Модули</dt>
               <dd className="font-mono text-slate-300">
                 {categoriesDone}/{categoriesTotal}
               </dd>
@@ -81,7 +81,7 @@ export default function LevelProgressCard({
               </dd>
             </div>
             <div className="flex items-baseline gap-2">
-              <dt className="text-slate-500">Подтемы</dt>
+              <dt className="text-slate-500">Уроки</dt>
               <dd className="font-mono text-slate-300">{subtopicPercent}%</dd>
             </div>
           </dl>

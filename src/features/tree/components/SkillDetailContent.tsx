@@ -98,7 +98,7 @@ export default function SkillDetailContent({
     subtopics.length > 0 ? (
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Подтемы</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Уроки</h3>
           <span className="font-mono text-xs text-slate-600">{subtopicPercent}%</span>
         </div>
 

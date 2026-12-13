@@ -29,7 +29,7 @@ export default function ContinueLearningCard({
             {target.categoryName}
           </p>
           <div className="mt-3 font-mono text-xs text-slate-400">
-            <span className="text-slate-500">Подтемы:</span>{" "}
+            <span className="text-slate-500">Уроки:</span>{" "}
             {target.subtopicsDone}/{target.subtopicsTotal} · {target.percent}%
           </div>
           <div className="mt-1.5">

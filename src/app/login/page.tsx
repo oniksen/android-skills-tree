@@ -73,7 +73,7 @@ export default function LoginPage() {
           </p>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
             Интерактивное дерево навыков Android-разработчика: отмечайте
-            подтемы, получайте опыт и кристаллы, держите стрик.
+            уроки, получайте опыт и кристаллы, держите стрик.
           </p>
           <ul className="mt-6 space-y-2 font-mono text-sm text-slate-400">
             <li>
