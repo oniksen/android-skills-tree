@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { resolveTopicAnchor, resolveTopicSectionTitle, topicStudyHref } from "@/shared/lib/topic-anchor";
+import {
+  lessonStudyHref,
+  resolveLessonAnchor,
+  resolveTopicAnchor,
+  resolveTopicSectionTitle,
+  topicStudyHref,
+} from "@/shared/lib/topic-anchor";
 
 describe("topic anchors", () => {
   it("resolves the anchor of the nth non-service section", () => {
@@ -37,6 +43,59 @@ describe("topic anchors", () => {
         levelSlug: "middle",
         moduleId: "middle-kotlin",
         topicOrder: 1,
+      }),
+    ).toBeNull();
+  });
+});
+
+describe("lesson anchors", () => {
+  const materialId = "osnovy-programmirovaniya-kotlin";
+
+  it("resolves a lesson to its subsection by position when counts match", () => {
+    expect(resolveLessonAnchor(materialId, 1, "val vs var", 0, 6)).toBe("val-i-var");
+    expect(
+      resolveLessonAnchor(materialId, 1, "lateinit и lazy (назначение и базовое применение)", 5, 6),
+    ).toBe("lateinit-i-lazy");
+  });
+
+  it("matches by title when a topic has more subsections than lessons", () => {
+    // Topic 8: 8 lessons but 9 subsections (`finally` is its own subsection).
+    expect(resolveLessonAnchor(materialId, 8, "try / catch / finally", 1, 8)).toBe(
+      "try-catch-finally",
+    );
+    expect(resolveLessonAnchor(materialId, 8, "throw", 2, 8)).toBe("operator-throw");
+    expect(
+      resolveLessonAnchor(materialId, 8, "Представление результата (Result, sealed class)", 7, 8),
+    ).toBe("predstavlenie-rezultata-result-i-sealed-class");
+  });
+
+  it("returns undefined for an unmatched lesson and unknown material", () => {
+    expect(resolveLessonAnchor(materialId, 8, "Что-то постороннее", 0, 8)).toBeUndefined();
+    expect(resolveLessonAnchor("missing-material", 1, "val vs var", 0, 6)).toBeUndefined();
+  });
+
+  it("builds a direct lesson link into the module material", () => {
+    expect(
+      lessonStudyHref({
+        trackId: "android",
+        levelSlug: "junior",
+        moduleId: "junior-osnovy",
+        materialId,
+        topicOrder: 8,
+        lessonName: "throw",
+        lessonIndex: 2,
+        lessonCount: 8,
+      }),
+    ).toBe("/tree/android/junior/module/junior-osnovy/study#operator-throw");
+    expect(
+      lessonStudyHref({
+        trackId: "android",
+        levelSlug: "junior",
+        moduleId: "junior-osnovy",
+        topicOrder: 8,
+        lessonName: "throw",
+        lessonIndex: 2,
+        lessonCount: 8,
       }),
     ).toBeNull();
   });

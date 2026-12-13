@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { Check } from "lucide-react";
+import { BookOpen, Check } from "lucide-react";
 import { useToast } from "@/shared/lib/toast-context";
 import DifficultyBadge from "@/shared/ui/DifficultyBadge";
 import QuizInfoIcon from "@/shared/ui/QuizInfoIcon";
@@ -20,6 +21,8 @@ export interface SkillDetailContentProps {
   readonly?: boolean;
   award?: { amount: number } | null;
   onToggleSubtopic?: (subtopicName: string) => void;
+  /** Direct link from a lesson row to its anchor in the study material. */
+  lessonHref?: (lessonName: string, lessonIndex: number) => string | null | undefined;
   /** Hide the category label when the block already sits inside its category page. */
   showCategory?: boolean;
 }
@@ -36,6 +39,7 @@ export default function SkillDetailContent({
   readonly = false,
   award = null,
   onToggleSubtopic,
+  lessonHref,
   showCategory = true,
 }: SkillDetailContentProps) {
   const toast = useToast();
@@ -104,23 +108,36 @@ export default function SkillDetailContent({
 
         {readonly ? (
           <div className="flex flex-wrap gap-1.5">
-            {subtopics.map((st) => (
-              <span
-                key={st}
-                className="rounded-full bg-slate-800/60 px-3 py-1 text-sm text-slate-400"
-              >
-                {st}
-              </span>
-            ))}
+            {subtopics.map((st, idx) => {
+              const href = lessonHref?.(st, idx);
+              const chipClassName =
+                "rounded-full bg-slate-800/60 px-3 py-1 text-sm text-slate-400";
+              return href ? (
+                <Link
+                  key={st}
+                  href={href}
+                  aria-label={`Читать материал: ${st}`}
+                  title={`Перейти к материалу: ${st}`}
+                  className={`${chipClassName} transition-colors hover:bg-slate-700/60 hover:text-slate-100`}
+                >
+                  {st}
+                </Link>
+              ) : (
+                <span key={st} className={chipClassName}>
+                  {st}
+                </span>
+              );
+            })}
           </div>
         ) : (
           <div className="space-y-1">
-            {subtopics.map((st) => {
+            {subtopics.map((st, idx) => {
               const checked = !!subtopicState[st];
+              const href = lessonHref?.(st, idx);
               return (
-                <motion.button
-                  key={st}
-                  type="button"
+                <div key={st} className="flex items-center gap-1">
+                  <motion.button
+                    type="button"
                   role="checkbox"
                   aria-checked={checked}
                   aria-label={st}
@@ -133,7 +150,7 @@ export default function SkillDetailContent({
                     }
                     if (interactive) onToggleSubtopic?.(st);
                   }}
-                  className={`flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors ${
+                  className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors ${
                     disabled
                       ? "cursor-not-allowed opacity-50"
                       : "group hover:bg-white/[0.03]"
@@ -173,6 +190,17 @@ export default function SkillDetailContent({
                     {st}
                   </span>
                 </motion.button>
+                {href && (
+                  <Link
+                    href={href}
+                    aria-label={`Читать материал: ${st}`}
+                    title={`Перейти к материалу: ${st}`}
+                    className="shrink-0 rounded-md p-2 text-slate-500 transition-colors hover:text-blue-400"
+                  >
+                    <BookOpen className="h-4 w-4" aria-hidden />
+                  </Link>
+                )}
+                </div>
               );
             })}
           </div>

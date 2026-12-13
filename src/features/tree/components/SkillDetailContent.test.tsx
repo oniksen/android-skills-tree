@@ -35,6 +35,21 @@ describe("SkillDetailContent", () => {
     expect(withoutCategory).not.toContain("Kotlin Basics");
   });
 
+  it("links lessons straight to their material anchor when lessonHref is given", () => {
+    const lessonHref = (lesson: string) =>
+      `/tree/android/junior/module/junior-osnovy/study#${lesson === "val, var" ? "val-i-var" : "obyavlenie-i-initsializatsiya"}`;
+
+    const readonlyHtml = render(<SkillDetailContent {...props} lessonHref={lessonHref} />);
+    expect(readonlyHtml).toContain('href="/tree/android/junior/module/junior-osnovy/study#val-i-var"');
+    expect(readonlyHtml).toContain("Читать материал: val, var");
+
+    const interactiveHtml = render(
+      <SkillDetailContent {...props} readonly={false} lessonHref={lessonHref} />,
+    );
+    expect(interactiveHtml).toContain('href="/tree/android/junior/module/junior-osnovy/study#val-i-var"');
+    expect(interactiveHtml).toContain("Читать материал: val, var");
+  });
+
   it("keeps the quiz info affordance", () => {
     const html = render(<SkillDetailContent {...props} />);
 

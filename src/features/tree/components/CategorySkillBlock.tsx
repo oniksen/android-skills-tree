@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { getModuleById } from "@/data";
 import type { Skill } from "@/data";
-import { topicStudyHref } from "@/shared/lib/topic-anchor";
+import { lessonStudyHref, topicStudyHref } from "@/shared/lib/topic-anchor";
 import { BookOpen } from "lucide-react";
 import { useSkillDetail } from "@/hooks/useSkillDetail";
 import CelebrationModal from "@/shared/ui/CelebrationModal";
@@ -38,13 +38,25 @@ export default function CategorySkillBlock({
     clearLevelUp,
   } = useSkillDetail(skill.id);
 
+  const materialId = getModuleById(skill.categoryId)?.materialId;
   const materialHref = topicStudyHref({
     trackId: directionId,
     levelSlug: slug,
     moduleId: skill.categoryId,
-    materialId: getModuleById(skill.categoryId)?.materialId,
+    materialId,
     topicOrder: skill.sortOrder,
   });
+  const lessonHref = (lessonName: string, lessonIndex: number) =>
+    lessonStudyHref({
+      trackId: directionId,
+      levelSlug: slug,
+      moduleId: skill.categoryId,
+      materialId,
+      topicOrder: skill.sortOrder,
+      lessonName,
+      lessonIndex,
+      lessonCount: skill.subtopics.length,
+    });
 
   return (
     <>
@@ -65,6 +77,7 @@ export default function CategorySkillBlock({
           disabled={disabled}
           award={award}
           onToggleSubtopic={toggle}
+          lessonHref={lessonHref}
           showCategory={false}
         />
         {materialHref && (

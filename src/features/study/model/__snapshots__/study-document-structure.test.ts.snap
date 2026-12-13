@@ -738,6 +738,8 @@ exports[`osnovy-programmirovaniya-kotlin: структура документа 
         "note",
         "markdown",
         "note",
+        "markdown",
+        "note",
       ],
       "sources": false,
       "title": "1. Переменные",
@@ -746,6 +748,7 @@ exports[`osnovy-programmirovaniya-kotlin: структура документа 
       "anchor": "tipy-dannyh",
       "blocks": [
         "markdown",
+        "cards",
         "note",
         "markdown",
         "note",
@@ -759,6 +762,9 @@ exports[`osnovy-programmirovaniya-kotlin: структура документа 
       "anchor": "uslovnye-konstruktsii",
       "blocks": [
         "markdown",
+        "cards",
+        "note",
+        "markdown",
         "note",
         "markdown",
         "note",
@@ -769,6 +775,9 @@ exports[`osnovy-programmirovaniya-kotlin: структура документа 
     {
       "anchor": "tsikly",
       "blocks": [
+        "markdown",
+        "cards",
+        "note",
         "markdown",
         "note",
         "markdown",
@@ -781,6 +790,9 @@ exports[`osnovy-programmirovaniya-kotlin: структура документа 
       "anchor": "funktsii",
       "blocks": [
         "markdown",
+        "cards",
+        "note",
+        "markdown",
         "note",
         "markdown",
         "note",
@@ -791,6 +803,9 @@ exports[`osnovy-programmirovaniya-kotlin: структура документа 
     {
       "anchor": "oop-osnovy",
       "blocks": [
+        "markdown",
+        "cards",
+        "note",
         "markdown",
         "note",
         "markdown",
@@ -803,8 +818,12 @@ exports[`osnovy-programmirovaniya-kotlin: структура документа 
       "anchor": "kollektsii",
       "blocks": [
         "markdown",
+        "cards",
         "note",
         "markdown",
+        "note",
+        "markdown",
+        "note",
       ],
       "sources": false,
       "title": "7. Коллекции",
@@ -812,6 +831,9 @@ exports[`osnovy-programmirovaniya-kotlin: структура документа 
     {
       "anchor": "obrabotka-oshibok",
       "blocks": [
+        "markdown",
+        "cards",
+        "note",
         "markdown",
         "note",
         "markdown",
@@ -823,6 +845,9 @@ exports[`osnovy-programmirovaniya-kotlin: структура документа 
     {
       "anchor": "osnovy-algoritmov",
       "blocks": [
+        "markdown",
+        "cards",
+        "note",
         "markdown",
         "note",
         "markdown",
