@@ -111,8 +111,6 @@ Android накладывает ограничения, с которыми кл�
 - [ ] Объясняю, что такое Massive Activity и чем он опасен.
 - [ ] Знаю основные ограничения MVC на Android.
 
-### Вопросы на собеседовании
-
 
 ## 2. MVP {#mvp}
 
@@ -269,8 +267,6 @@ MVP решает проблему тестируемости, но создаё�
 - [ ] Знаю, почему Presenter не переживает поворот экрана.
 - [ ] Понимаю основные недостатки MVP.
 
-### Вопросы на собеседовании
-
 
 ## 3. MVVM {#mvvm}
 
@@ -424,8 +420,6 @@ LiveData — lifecycle-aware контейнер данных из AndroidX. Он
 - [ ] Отличаю состояние (StateFlow) от событий (SharedFlow/Channel).
 - [ ] Понимаю, почему LiveData считается legacy.
 
-### Вопросы на собеседовании
-
 
 ## 4. LiveData Basics {#livedata-basics}
 
@@ -555,8 +549,6 @@ fun UserScreen(viewModel: UserViewModel) {
 - [ ] Понимаю разницу setValue и postValue.
 - [ ] Знаю, что observe привязан к lifecycle.
 - [ ] Могу объяснить, почему LiveData — legacy и когда её ещё встретишь.
-
-### Вопросы на собеседовании
 
 
 ## 5. ViewModel {#viewmodel}
@@ -724,8 +716,6 @@ fun `load sets success state`() = runTest {
 - [ ] Знаю назначение viewModelScope и SavedStateHandle.
 - [ ] Объясняю, когда нужен Shared ViewModel.
 
-### Вопросы на собеседовании
-
 
 ## 6. Repository {#repository}
 
@@ -841,8 +831,6 @@ SSOT устраняет расхождения: нет ситуации, ког�
 - [ ] Умею описать интерфейс Repository и его реализацию.
 - [ ] Знаю, как маппить ошибки источников в доменные типы.
 - [ ] Понимаю идею Single Source of Truth.
-
-### Вопросы на собеседовании
 
 
 ## 7. UI State {#ui-state}
@@ -993,8 +981,6 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 - [ ] Умею хранить состояние в ViewModel через StateFlow.
 - [ ] Знаю, как собирать состояние в Activity/Fragment через repeatOnLifecycle.
 
-### Вопросы на собеседовании
-
 
 ## 8. Односторонний поток данных {#odnostoronniy-potok-dannyh}
 
@@ -1113,8 +1099,6 @@ UDF даёт несколько практических преимуществ.
 - [ ] Умею моделировать события через sealed-класс.
 - [ ] Могу описать полный цикл: событие → обновление состояния → перерисовка.
 
-### Вопросы на собеседовании
-
 
 ## 9. Dependency Injection Basics {#dependency-injection-basics}
 
@@ -1226,8 +1210,6 @@ DI можно делать вручную (Pure DI), но на больших п
 - [ ] Могу описать проблемы ручного создания объектов.
 - [ ] Знаю назначение DI-фреймворков и различие Hilt/Koin на уровне идеи.
 - [ ] Могу кратко описать паттерны Factory, Builder, Observer, Singleton.
-
-### Вопросы на собеседовании
 
 
 ## Итоговая самопроверка категории {#itogovaya-samoproverka}

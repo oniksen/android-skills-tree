@@ -299,8 +299,6 @@ prefs.edit { it[USER_JSON] = json }
 - [ ] Понимаю, почему SharedPreferences может вызвать ANR.
 - [ ] Знаю, какие типы данных поддерживаются и как хранить сложные объекты.
 
-### Вопросы на собеседовании
-
 
 ## 2. Files и Storage {#files-i-storage}
 
@@ -535,8 +533,6 @@ SAF — правильный путь, когда приложению нужн�
 - [ ] Понимаю, зачем нужен Scoped Storage.
 - [ ] Знаю, как получить `Uri` и открыть поток через `ContentResolver`.
 - [ ] Понимаю назначение Storage Access Framework.
-
-### Вопросы на собеседовании
 
 
 ## 3. SQLite и SQL Basics {#sqlite-i-sql}
@@ -788,8 +784,6 @@ COMMIT;
 - [ ] Знаю разницу между INSERT, UPDATE, DELETE.
 - [ ] Понимаю INNER JOIN и LEFT JOIN.
 - [ ] Объясняю назначение транзакций и ACID.
-
-### Вопросы на собеседовании
 
 
 ## 4. Room Basics {#room-basics}
@@ -1083,8 +1077,6 @@ override fun migrate(db: SupportSQLiteDatabase) {
 - [ ] Могу написать простую миграцию через `Migration`.
 - [ ] Знаю последствия `fallbackToDestructiveMigration`.
 
-### Вопросы на собеседовании
-
 
 ## 5. JSON и Serialization {#json-i-serialization}
 
@@ -1243,8 +1235,6 @@ fun parseUser(jsonString: String): Result<User> = runCatching {
 - [ ] Почему Kotlinx Serialization предпочтительнее Gson в новых проектах?
 - [ ] Как безопасно распарсить JSON и не упасть?
 
-### Вопросы на собеседовании
-
 
 ## 6. HTTP и REST Basics {#http-i-rest}
 
@@ -1353,8 +1343,6 @@ HTTPS — HTTP поверх TLS. TLS шифрует трафик и провер
 - [ ] Чем path-параметр отличается от query-параметра?
 - [ ] Зачем нужен HTTPS?
 - [ ] Какие заголовки важны для JSON API?
-
-### Вопросы на собеседовании
 
 
 ## 7. Retrofit Basics {#retrofit-basics}
@@ -1559,8 +1547,6 @@ OkHttpClient.Builder()
 - [ ] Зачем нужен HttpLoggingInterceptor и почему его отключают в релизе?
 - [ ] Какие таймауты настраивают в OkHttpClient?
 
-### Вопросы на собеседовании
-
 
 ## 8. DTO и Data Mapping {#dto-i-data-mapping}
 
@@ -1672,8 +1658,6 @@ Domain-модель стабильна: она описывает то, что �
 - [ ] Как обработать nullable-поле при маппинге?
 - [ ] Зачем нужен `ignoreUnknownKeys = true`?
 - [ ] Почему UI не должен знать про DTO?
-
-### Вопросы на собеседовании
 
 
 ## Итоговая самопроверка категории {#itogovaya-samoproverka}

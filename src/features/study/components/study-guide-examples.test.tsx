@@ -30,13 +30,6 @@ const CARDS_EXAMPLE = [
   ":::",
 ].join("\n");
 
-const QA_EXAMPLE = [
-  ":::qa",
-  "- **Чем `val` отличается от `var`?** — `val` нельзя переприсвоить после объявления.",
-  "- **Зачем нужен `?:`?** — чтобы задать значение по умолчанию для `null`.",
-  ":::",
-].join("\n");
-
 const NOTE_EXAMPLE = "> **Запомнить:** выбирайте `val` по умолчанию.";
 
 const WARNING_EXAMPLE = [
@@ -66,7 +59,6 @@ const EXAMPLES = {
   code: CODE_EXAMPLE,
   table: TABLE_EXAMPLE,
   cards: CARDS_EXAMPLE,
-  qa: QA_EXAMPLE,
   note: NOTE_EXAMPLE,
   warning: WARNING_EXAMPLE,
   alerts: ALERTS_EXAMPLE,
@@ -95,11 +87,7 @@ const MATERIAL = [
   "",
   CARDS_EXAMPLE,
   "",
-  "## 4. Вопросы и ответы",
-  "",
-  QA_EXAMPLE,
-  "",
-  "## 5. Заметки",
+  "## 4. Заметки",
   "",
   NOTE_EXAMPLE,
   "",
@@ -107,11 +95,11 @@ const MATERIAL = [
   "",
   ALERTS_EXAMPLE,
   "",
-  "## 6. Самопроверка",
+  "## 5. Самопроверка",
   "",
   CHECKLIST_EXAMPLE,
   "",
-  "## 7. Рисунок",
+  "## 6. Рисунок",
   "",
   IMAGE_EXAMPLE,
   "",
@@ -155,10 +143,6 @@ describe("примеры из гайда", () => {
       "study-cards",
       "study-card",
       "study-card-title",
-      "study-qa",
-      "study-qa-item",
-      "study-qa-question",
-      "study-qa-answer",
       "study-note",
       "study-note--warn",
       "study-checklist",

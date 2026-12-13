@@ -166,8 +166,6 @@ setFragmentResultListener("request_key") { _, bundle ->
 - [ ] Почему нельзя передавать аргументы через конструктор Fragment?
 - [ ] Когда использовать `commit()` и когда `commitNow()`?
 
-### Вопросы на собеседовании
-
 
 ## 2. Navigation Component {#navigation-component}
 
@@ -343,8 +341,6 @@ NavigationUI.setupWithNavController(bottomNav, navController)
 - [ ] Как Safe Args предотвращает ошибки?
 - [ ] Чем `navigateUp()` отличается от `popBackStack()`?
 
-### Вопросы на собеседовании
-
 
 ## 3. Service {#service}
 
@@ -501,8 +497,6 @@ WorkManager — рекомендованный API для отложенной �
 - [ ] Какие типы Foreground Service есть в Android 14+?
 - [ ] Когда выбрать WorkManager вместо Service?
 
-### Вопросы на собеседовании
-
 
 ## 4. BroadcastReceiver {#broadcastreceiver}
 
@@ -635,8 +629,6 @@ override fun onReceive(context: Context, intent: Intent) {
 - [ ] Что изменилось с implicit broadcasts в Android 8.0?
 - [ ] Зачем указывать exported?
 
-### Вопросы на собеседовании
-
 
 ## 5. ContentProvider Basics {#contentprovider-basics}
 
@@ -755,8 +747,6 @@ Photo Picker не требует `READ_EXTERNAL_STORAGE`/`READ_MEDIA_*`, что 
 - [ ] Зачем нужен Photo Picker?
 - [ ] Какие разрешения на медиа нужны на Android 13+?
 - [ ] Почему exported-провайдер опасен?
-
-### Вопросы на собеседовании
 
 
 ## Итоговая самопроверка категории {#itogovaya-samoproverka}

@@ -185,8 +185,6 @@ Text(text = annotated)
 - [ ] Я знаю, как сделать кликабельную ссылку в View и в Compose.
 - [ ] Я использую строковые ресурсы, а не литералы.
 
-### Вопросы на собеседовании
-
 
 ## 2. Button {#button}
 
@@ -367,8 +365,6 @@ Button(
 - [ ] Я управляю состоянием enabled/disabled.
 - [ ] Я защищаю от двойного нажатия.
 - [ ] Я стилизую кнопки через тему, а не хардкодом.
-
-### Вопросы на собеседовании
 
 
 ## 3. ImageView {#imageview}
@@ -595,8 +591,6 @@ val imageLoader = ImageLoader.Builder(context)
 - [ ] Я понимаю, как работает кэш памяти и диска.
 - [ ] Я не забываю contentDescription.
 
-### Вопросы на собеседовании
-
 
 ## 4. EditText {#edittext}
 
@@ -813,8 +807,6 @@ OutlinedTextField(
 - [ ] Я валидирую ввод и показываю ошибки у поля.
 - [ ] Я храню значение в состоянии, а не только в View.
 
-### Вопросы на собеседовании
-
 
 ## 5. LinearLayout {#linearlayout}
 
@@ -970,8 +962,6 @@ LinearLayout — самый простой и предсказуемый кон�
 - [ ] В каком направлении работает `layout_gravity` в LinearLayout?
 - [ ] Зачем нужен `baselineAligned`?
 - [ ] Когда вложенность LinearLayout становится проблемой?
-
-### Вопросы на собеседовании
 
 
 ## 6. ConstraintLayout {#constraintlayout}
@@ -1135,8 +1125,6 @@ Group не позиционирует элементы — только упра
 - [ ] Как задаётся стиль chain?
 - [ ] Что делает Group?
 
-### Вопросы на собеседовании
-
 
 ## 7. View Binding {#view-binding}
 
@@ -1262,8 +1250,6 @@ Data Binding — более мощная библиотека: поддержи�
 - [ ] Как правильно работать с binding во Fragment?
 - [ ] Зачем обнулять `_binding` в `onDestroyView`?
 - [ ] Когда нужен Data Binding вместо View Binding?
-
-### Вопросы на собеседовании
 
 
 ## 8. RecyclerView Basics {#recyclerview-basics}
@@ -1459,8 +1445,6 @@ LazyColumn — аналог RecyclerView в Jetpack Compose: ленивый сп
 - [ ] Какие методы DiffUtil.ItemCallback нужно реализовать?
 - [ ] Когда выбрать LazyColumn вместо RecyclerView?
 
-### Вопросы на собеседовании
-
 
 ## 9. Styles, Themes и Material 3 {#styles-themes-i-material-3}
 
@@ -1556,8 +1540,6 @@ Style применяется к одному View через `style="..."` и п
 - [ ] Умею использовать DayNight theme.
 - [ ] Использую theme attributes вместо жёстких цветов.
 
-### Вопросы на собеседовании
-
 
 ## 10. Размеры и Accessibility {#razmery-i-accessibility}
 
@@ -1627,8 +1609,6 @@ TalkBack — экранный диктор Android, озвучивающий UI 
 - [ ] Добавляю contentDescription к иконкам.
 - [ ] Обеспечиваю touch targets не меньше 48dp.
 - [ ] Тестирую UI с увеличенным шрифтом.
-
-### Вопросы на собеседовании
 
 
 ## 11. Jetpack Compose Basics {#jetpack-compose-basics}
@@ -1749,8 +1729,6 @@ composeView.setContent {
 - [ ] Знаю порядок модификаторов.
 - [ ] Умею использовать remember и mutableStateOf.
 - [ ] Могу встроить Compose в XML через ComposeView.
-
-### Вопросы на собеседовании
 
 
 ## Итоговая самопроверка категории {#itogovaya-samoproverka}

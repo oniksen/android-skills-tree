@@ -244,8 +244,6 @@ fun `load sets success state`() = runTest {
 - [ ] Умею тестировать suspend-функции через `runTest`.
 - [ ] Могу написать тест для ViewModel с фейковым репозиторием.
 
-### Вопросы на собеседовании
-
 
 ## 2. Espresso Basics {#espresso-basics}
 
@@ -433,8 +431,6 @@ Espresso автоматически синхронизируется с глав
 - [ ] Могу выполнить действие и проверку результата.
 - [ ] Знаю, зачем нужны Idling Resources.
 - [ ] Могу настроить и запустить инструментальный тест.
-
-### Вопросы на собеседовании
 
 
 ## 3. Test Doubles и MockK Basics {#test-doubles-i-mockk}
@@ -639,8 +635,6 @@ testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 - [ ] Умею проверить вызов через `verify`.
 - [ ] Знаю, когда выбрать Fake, а когда Mock.
 - [ ] Могу захватить аргумент через `slot` и проверить его поля.
-
-### Вопросы на собеседовании
 
 
 ## Итоговая самопроверка категории {#itogovaya-samoproverka}

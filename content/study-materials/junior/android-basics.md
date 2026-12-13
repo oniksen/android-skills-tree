@@ -166,8 +166,6 @@ Layout Inspector показывает дерево View текущего экр�
 - [ ] Как читать стектрейс в Logcat?
 - [ ] Когда Layout Inspector недоступен?
 
-### Вопросы на собеседовании
-
 
 ## 2. Проект и модули {#proekt-i-moduli}
 
@@ -354,8 +352,6 @@ app → feature → domain → data → core
 - [ ] Какой файл объявляет модули проекта?
 - [ ] Чем AAB отличается от APK?
 - [ ] Почему направление зависимостей должно быть однонаправленным?
-
-### Вопросы на собеседовании
 
 
 ## 3. Gradle {#gradle}
@@ -606,8 +602,6 @@ dependencies {
 - [ ] Как посмотреть дерево зависимостей?
 - [ ] Какую версию Gradle требует AGP 8.x?
 
-### Вопросы на собеседовании
-
 
 ## 4. AndroidManifest {#androidmanifest}
 
@@ -829,8 +823,6 @@ if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
 - [ ] Что такое minSdk и targetSdk?
 - [ ] Как запросить разрешение в рантайме?
 
-### Вопросы на собеседовании
-
 
 ## 5. Resources {#resources}
 
@@ -1040,8 +1032,6 @@ val items = resources.getStringArray(R.array.categories)
 - [ ] Как Android выбирает ресурс для устройства?
 - [ ] Как получить цвет из ресурсов в коде?
 
-### Вопросы на собеседовании
-
 
 ## 6. Context и Application {#context-i-application}
 
@@ -1250,8 +1240,6 @@ class MainActivity : AppCompatActivity() {
 - [ ] Как инициализировать приложение через Application class?
 - [ ] Что делает LeakCanary?
 
-### Вопросы на собеседовании
-
 
 ## 7. Layouts XML {#layouts-xml}
 
@@ -1408,8 +1396,6 @@ XML-разметка — декларативный способ описани�
 - [ ] Когда выбрать `FrameLayout`, а когда `ConstraintLayout`?
 - [ ] Почему глубокая вложенность вредит производительности?
 - [ ] Для чего нужен тег `<merge>`?
-
-### Вопросы на собеседовании
 
 
 ## 8. View и ViewGroup {#view-i-viewgroup}
@@ -1568,8 +1554,6 @@ ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
 - [ ] Чем IME insets отличаются от system bars insets?
 - [ ] Почему `findViewById` ищет View только после `setContentView`?
 
-### Вопросы на собеседовании
-
 
 ## 9. Activity Lifecycle {#activity-lifecycle}
 
@@ -1716,8 +1700,6 @@ Configuration change — изменение конфигурации устро�
 - [ ] Почему нельзя полагаться на `onDestroy`?
 - [ ] Что сохраняют в `onSaveInstanceState`?
 - [ ] Чем configuration change отличается от process death?
-
-### Вопросы на собеседовании
 
 
 ## 10. Intent и Activity Result API {#intent-i-activity-result-api}
@@ -1936,8 +1918,6 @@ class MainActivity : AppCompatActivity() {
 - [ ] Какие бывают App Shortcuts и где они объявляются?
 - [ ] Как настроить SplashScreen API?
 
-### Вопросы на собеседовании
-
 
 ## 11. Permissions {#permissions}
 
@@ -2078,8 +2058,6 @@ private fun showRationale() {
 - [ ] Как проверить, выдано ли разрешение?
 - [ ] Что делать при отказе с «Больше не спрашивать»?
 - [ ] Какие новые разрешения появились в Android 13?
-
-### Вопросы на собеседовании
 
 
 ## 12. Task и Back Stack {#task-i-back-stack}
@@ -2225,8 +2203,6 @@ App Links (HTTPS с `autoVerify`) открываются напрямую без
 - [ ] Что делает `CLEAR_TOP`?
 - [ ] Зачем нужен `onNewIntent()`?
 
-### Вопросы на собеседовании
-
 
 ## 13. Main Thread и ANR {#main-thread-i-anr}
 
@@ -2356,8 +2332,6 @@ ANR — это не краш (исключение), а системное ре�
 - [ ] Какие таймауты у ANR для Activity и Service?
 - [ ] Как проверить, на главном ли мы потоке?
 - [ ] Чем `Dispatchers.IO` отличается от `Dispatchers.Main`?
-
-### Вопросы на собеседовании
 
 
 ## 14. Toast, Dialog и Snackbar {#toast-dialog-i-snackbar}
@@ -2496,8 +2470,6 @@ BottomSheetDialog подходит для меню действий («Поде�
 - [ ] Зачем DialogFragment, если есть AlertDialog?
 - [ ] Как передать результат из DialogFragment?
 - [ ] Что будет, если показать Toast из фонового потока?
-
-### Вопросы на собеседовании
 
 
 ## 15. Notifications {#notifications}
@@ -2679,8 +2651,6 @@ class MyMessagingService : FirebaseMessagingService() {
 - [ ] Чем FLAG_IMMUTABLE отличается от FLAG_MUTABLE?
 - [ ] Когда обязателен startForeground?
 
-### Вопросы на собеседовании
-
 
 ## 16. Android Security Basics {#android-security-basics}
 
@@ -2854,8 +2824,6 @@ if (BuildConfig.DEBUG) {
 - [ ] Как безопасно хранить токен?
 - [ ] Почему секрет в коде — не секрет?
 - [ ] Какие компоненты должны быть exported="false"?
-
-### Вопросы на собеседовании
 
 
 ## Итоговая самопроверка категории {#itogovaya-samoproverka}

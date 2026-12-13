@@ -171,8 +171,6 @@ httpClient.newCall(request).enqueue(object : Callback {
 - [ ] Почему `counter++` в нескольких потоках даёт неверный результат?
 - [ ] Что произойдёт, если выполнить сетевой запрос на главном потоке?
 
-### Вопросы на собеседовании
-
 
 ## 2. Handler {#handler}
 
@@ -327,8 +325,6 @@ Handler применяют в следующих случаях:
 - [ ] Можно ли использовать один Looper для нескольких Handler?
 - [ ] Когда Handler уместнее корутин?
 
-### Вопросы на собеседовании
-
 
 ## 3. Looper и MessageQueue {#looper-i-messagequeue}
 
@@ -463,8 +459,6 @@ class MyLooperThread : Thread() {
 - [ ] Как получить Main Looper?
 - [ ] Почему главный поток «зависает» при долгой операции?
 - [ ] Когда нужно создавать Looper вручную?
-
-### Вопросы на собеседовании
 
 
 ## 4. Coroutines Basics {#coroutines-basics}
@@ -639,8 +633,6 @@ suspend fun loadAll() = coroutineScope {
 - [ ] Что такое `Job` и как отменить корутину?
 - [ ] В чём суть structured concurrency?
 
-### Вопросы на собеседовании
-
 
 ## 5. Dispatchers {#dispatchers}
 
@@ -749,8 +741,6 @@ suspend fun fetchUser(id: Int): User {
 - [ ] Использую `withContext` для переключения потока внутри suspend-функции.
 - [ ] Знаю, что `suspend` сам по себе не меняет поток.
 - [ ] Помню про `Dispatchers.Main.immediate` и тестирование.
-
-### Вопросы на собеседовании
 
 
 ## 6. Suspend Functions и Cancellation {#suspend-functions-i-cancellation}
@@ -899,8 +889,6 @@ scope.launch {
 - [ ] Правильно обрабатываю `CancellationException`.
 - [ ] Умею проверять отмену в циклах через `ensureActive`.
 - [ ] Понимаю распространение ошибок в `coroutineScope`.
-
-### Вопросы на собеседовании
 
 
 ## 7. Flow Basics {#flow-basics}
@@ -1060,8 +1048,6 @@ viewLifecycleOwner.lifecycleScope.launch {
 - [ ] Создаю и обновляю `StateFlow`.
 - [ ] Собираю Flow во ViewModel с учётом жизненного цикла.
 - [ ] Знаю, что изучать дальше (middle-coroutines).
-
-### Вопросы на собеседовании
 
 
 ## Итоговая самопроверка категории {#itogovaya-samoproverka}
