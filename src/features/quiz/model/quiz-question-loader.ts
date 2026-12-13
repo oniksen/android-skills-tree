@@ -1,5 +1,6 @@
 import type { Question } from "@/data/questions/types";
 import { levels } from "@/data/levels";
+import { selectQuizPool } from "@/core/domain/course/course-rules";
 
 export const QUESTION_LEVELS = ["junior", "middle", "senior"] as const;
 export type QuestionLevel = (typeof QUESTION_LEVELS)[number];
@@ -44,15 +45,9 @@ export interface QuizPoolOptions {
 }
 
 /**
- * Track/level/completed-topic filter. Returns an empty pool rather than
- * foreign-track questions; callers fall back to the full track pool.
+ * Thin wrapper over the core `selectQuizPool` rule (track-scoped pool with
+ * fallback to the full track when the preferred pool is empty).
  */
 export function filterQuizPool(questions: Question[], options: QuizPoolOptions): Question[] {
-  const { userLevelOrder, trackId, completedTopicIds } = options;
-  return questions.filter(
-    (q) =>
-      questionLevelOrder(q.level) <= userLevelOrder &&
-      q.trackId === trackId &&
-      completedTopicIds.has(q.topicId),
-  );
+  return selectQuizPool({ questions, ...options });
 }
