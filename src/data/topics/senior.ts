@@ -1,12 +1,12 @@
-import type { Skill } from "./types";
+import type { Topic } from "./types";
 
-export const seniorSkills: Skill[] = [
+export const seniorTopics: Topic[] = [
   {
     id: "senior-kotlin-compiler",
-    categoryId: "senior-kotlin",
-    name: "Kotlin Compiler Internals",
+    moduleId: "senior-kotlin",
+    title: "Kotlin Compiler Internals",
     description: "Архитектура компилятора Kotlin, этапы преобразования исходного кода, промежуточные представления и механизмы расширения компиляции.",
-    subtopics: [
+    lessons: [
       "Архитектура Kotlin Compiler",
       "K2 Compiler Architecture",
       "Frontend и FIR (Frontend Intermediate Representation)",
@@ -24,15 +24,15 @@ export const seniorSkills: Skill[] = [
       "Binary Compatibility и влияние изменений компилятора",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-kotlin-memory",
-    categoryId: "senior-kotlin",
-    name: "Memory Model и JVM Internals",
+    moduleId: "senior-kotlin",
+    title: "Memory Model и JVM Internals",
     description: "Понимание модели памяти и механизмов выполнения Kotlin-кода на различных платформах. Анализ представления объектов, управления памятью и взаимодействия с runtime.",
-    subtopics: [
+    lessons: [
       "Модель памяти JVM",
       "Stack, Heap и Metaspace",
       "Объектная модель JVM",
@@ -50,15 +50,15 @@ export const seniorSkills: Skill[] = [
       "Модель управления памятью Kotlin/Native и взаимодействие с ARC",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-kotlin-multiplatform",
-    categoryId: "senior-kotlin",
-    name: "Kotlin Multiplatform Architecture",
+    moduleId: "senior-kotlin",
+    title: "Kotlin Multiplatform Architecture",
     description: "Проектирование многоплатформенных приложений на Kotlin. Определение границ общего кода, платформенных реализаций и архитектуры взаимодействия между платформами.",
-    subtopics: [
+    lessons: [
       "Архитектура Kotlin Multiplatform",
       "Source Sets и иерархия исходных наборов",
       "CommonMain и платформенные source sets",
@@ -78,15 +78,15 @@ export const seniorSkills: Skill[] = [
       "Архитектурные ограничения и компромиссы общего кода",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-kotlin-perf",
-    categoryId: "senior-kotlin",
-    name: "Kotlin Performance Engineering",
+    moduleId: "senior-kotlin",
+    title: "Kotlin Performance Engineering",
     description: "Глубокий анализ производительности Kotlin-кода. Оптимизация аллокаций, вызовов функций, работы с коллекциями и взаимодействия с JVM runtime.",
-    subtopics: [
+    lessons: [
       "Стоимость абстракций Kotlin",
       "Анализ JVM bytecode",
       "Allocation profiling",
@@ -105,15 +105,15 @@ export const seniorSkills: Skill[] = [
       "Измерение реальной стоимости оптимизаций",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-kotlin-reflection",
-    categoryId: "senior-kotlin",
-    name: "Advanced Reflection",
+    moduleId: "senior-kotlin",
+    title: "Advanced Reflection",
     description: "Продвинутая работа с рефлексией Kotlin/JVM: анализ метаданных, динамический доступ к членам типов и построение инфраструктурных инструментов.",
-    subtopics: [
+    lessons: [
       "Kotlin Reflection API architecture",
       "KCallable и KFunction",
       "KProperty и KMutableProperty",
@@ -131,15 +131,15 @@ export const seniorSkills: Skill[] = [
       "Ограничения reflection в Kotlin Multiplatform",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "senior-kotlin-annotations",
-    categoryId: "senior-kotlin",
-    name: "Annotations и Annotation Processing",
+    moduleId: "senior-kotlin",
+    title: "Annotations и Annotation Processing",
     description: "Проектирование пользовательских аннотаций и инфраструктуры обработки метаданных. Использование annotation processing и генерации кода на этапе компиляции.",
-    subtopics: [
+    lessons: [
       "Создание пользовательских аннотаций",
       "@Target и допустимые места применения",
       "@Retention и жизненный цикл аннотаций",
@@ -158,15 +158,15 @@ export const seniorSkills: Skill[] = [
       "Совместимость и эволюция annotation API",
     ],
     difficulty: "hard",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "senior-concurrency-internals",
-    categoryId: "senior-concurrency",
-    name: "Coroutine Internals",
+    moduleId: "senior-concurrency",
+    title: "Coroutine Internals",
     description: "Внутренняя архитектура Kotlin Coroutines: преобразование suspend-функций, Continuation, state machine и механизм возобновления выполнения.",
-    subtopics: [
+    lessons: [
       "CPS (Continuation Passing Style)",
       "Continuation interface",
       "ContinuationImpl и его роль",
@@ -186,15 +186,15 @@ export const seniorSkills: Skill[] = [
       "Взаимодействие компилятора и kotlinx.coroutines runtime",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-concurrency-dispatchers",
-    categoryId: "senior-concurrency",
-    name: "Dispatchers Internals",
+    moduleId: "senior-concurrency",
+    title: "Dispatchers Internals",
     description: "Внутреннее устройство диспетчеров Kotlin Coroutines: планирование задач, управление потоками, очереди выполнения и балансировка нагрузки.",
-    subtopics: [
+    lessons: [
       "Архитектура CoroutineDispatcher",
       "Dispatch и isDispatchNeeded",
       "Dispatchers.Default",
@@ -213,15 +213,15 @@ export const seniorSkills: Skill[] = [
       "Диагностика проблем диспетчеризации",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-concurrency-statemachine",
-    categoryId: "senior-concurrency",
-    name: "Coroutine State Machine",
+    moduleId: "senior-concurrency",
+    title: "Coroutine State Machine",
     description: "Глубокое понимание жизненного цикла корутин, состояний Job и механизма перехода между выполнением, приостановкой, отменой и завершением.",
-    subtopics: [
+    lessons: [
       "Жизненный цикл корутины",
       "Создание и запуск корутины",
       "Состояния Job",
@@ -238,15 +238,15 @@ export const seniorSkills: Skill[] = [
       "Диагностика зависших и незавершающихся корутин",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-concurrency-atomic",
-    categoryId: "senior-concurrency",
-    name: "Atomic Operations и Lock-free Algorithms",
+    moduleId: "senior-concurrency",
+    title: "Atomic Operations и Lock-free Algorithms",
     description: "Построение конкурентных алгоритмов с использованием атомарных операций, CAS и lock-free механизмов. Понимание гарантий видимости и согласованности памяти.",
-    subtopics: [
+    lessons: [
       "Atomic operations",
       "AtomicReference и Atomic primitives",
       "Compare-And-Set (CAS)",
@@ -265,15 +265,15 @@ export const seniorSkills: Skill[] = [
       "Профилирование конкурентных алгоритмов",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-concurrency-sharedflow",
-    categoryId: "senior-concurrency",
-    name: "SharedFlow Internals",
+    moduleId: "senior-concurrency",
+    title: "SharedFlow Internals",
     description: "Внутреннее устройство SharedFlow: управление подписчиками, replay cache, буферизация, синхронизация producer и consumer и стратегии доставки значений.",
-    subtopics: [
+    lessons: [
       "Архитектура SharedFlow",
       "Механизм хранения replay cache",
       "Управление подписчиками",
@@ -292,15 +292,15 @@ export const seniorSkills: Skill[] = [
       "Особенности реализации, не являющиеся публичным контрактом API",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "senior-platform-art",
-    categoryId: "senior-platform",
-    name: "Android Runtime (ART)",
+    moduleId: "senior-platform",
+    title: "Android Runtime (ART)",
     description: "Архитектура Android Runtime и механизмы выполнения приложений. Понимание компиляции DEX, сборки мусора, загрузки классов и runtime-оптимизаций.",
-    subtopics: [
+    lessons: [
       "Архитектура Android Runtime",
       "ART и отличие от Dalvik",
       "DEX bytecode",
@@ -321,15 +321,15 @@ export const seniorSkills: Skill[] = [
       "Obfuscation и сохранение имён interop-API",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-platform-binder",
-    categoryId: "senior-platform",
-    name: "Binder IPC",
+    moduleId: "senior-platform",
+    title: "Binder IPC",
     description: "Внутренний механизм межпроцессного взаимодействия Android. Архитектура Binder, передача объектов и данных между процессами, управление IPC-транзакциями и безопасность.",
-    subtopics: [
+    lessons: [
       "Архитектура Binder IPC",
       "Binder framework и Binder driver",
       "Процессная модель Android",
@@ -348,15 +348,15 @@ export const seniorSkills: Skill[] = [
       "Производительность Binder IPC",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-platform-zygote",
-    categoryId: "senior-platform",
-    name: "Zygote",
+    moduleId: "senior-platform",
+    title: "Zygote",
     description: "Роль Zygote в архитектуре запуска Android-приложений. Понимание создания процессов через fork, предварительной загрузки классов и совместного использования памяти.",
-    subtopics: [
+    lessons: [
       "Назначение Zygote",
       "Запуск Zygote при загрузке Android",
       "Zygote process architecture",
@@ -372,15 +372,15 @@ export const seniorSkills: Skill[] = [
       "Ограничения и особенности fork на Android",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-platform-ams",
-    categoryId: "senior-platform",
-    name: "ActivityManagerService и ActivityTaskManagerService",
+    moduleId: "senior-platform",
+    title: "ActivityManagerService и ActivityTaskManagerService",
     description: "Архитектура системных сервисов управления процессами и задачами Android. Управление жизненным циклом компонентов, запуском Activity и состоянием процессов.",
-    subtopics: [
+    lessons: [
       "Роль ActivityManagerService",
       "Роль ActivityTaskManagerService",
       "System Server",
@@ -398,15 +398,15 @@ export const seniorSkills: Skill[] = [
       "Взаимодействие AMS с PackageManager и WindowManager",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-platform-wms",
-    categoryId: "senior-platform",
-    name: "WindowManagerService",
+    moduleId: "senior-platform",
+    title: "WindowManagerService",
     description: "Внутреннее устройство системы управления окнами Android. Координация окон, дисплеев, поверхностей, анимаций и взаимодействия UI с системными службами.",
-    subtopics: [
+    lessons: [
       "Архитектура WindowManagerService",
       "WindowManager и Window hierarchy",
       "Window types и window tokens",
@@ -424,15 +424,15 @@ export const seniorSkills: Skill[] = [
       "Взаимодействие WMS с ActivityTaskManagerService",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "senior-platform-package",
-    categoryId: "senior-platform",
-    name: "PackageManager Internals",
+    moduleId: "senior-platform",
+    title: "PackageManager Internals",
     description: "Архитектура управления пакетами Android: установка приложений, разрешения, проверка подписей, обработка манифестов и разрешение компонентов.",
-    subtopics: [
+    lessons: [
       "PackageManager API",
       "PackageManagerService",
       "PackageInstaller",
@@ -451,15 +451,15 @@ export const seniorSkills: Skill[] = [
       "Диагностика ошибок установки и обновления",
     ],
     difficulty: "hard",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "senior-platform-looper",
-    categoryId: "senior-platform",
-    name: "Looper и MessageQueue Internals",
+    moduleId: "senior-platform",
+    title: "Looper и MessageQueue Internals",
     description: "Внутренний механизм Android event loop. Управление очередью сообщений, взаимодействие с native poller и синхронизация обработки событий с кадрами UI.",
-    subtopics: [
+    lessons: [
       "Архитектура Looper",
       "MessageQueue internals",
       "Message lifecycle",
@@ -477,15 +477,15 @@ export const seniorSkills: Skill[] = [
       "Производительность event loop",
     ],
     difficulty: "hard",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: true,
   },
   {
     id: "senior-platform-ai",
-    categoryId: "senior-platform",
-    name: "On-Device AI и ML",
+    moduleId: "senior-platform",
+    title: "On-Device AI и ML",
     description: "Архитектура и интеграция локальных ML/AI-моделей на Android: Gemini Nano и AICore, ML Kit, LiteRT, управление памятью, приватностью и гибридным on-device/cloud инференсом.",
-    subtopics: [
+    lessons: [
       "Gemini Nano и AICore",
       "ML Kit",
       "LiteRT / TFLite",
@@ -495,15 +495,15 @@ export const seniorSkills: Skill[] = [
       "интеграция AI-фичи в архитектуру приложения",
     ],
     difficulty: "hard",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: true,
   },
   {
     id: "senior-compose-compiler",
-    categoryId: "senior-compose",
-    name: "Compose Compiler Internals",
+    moduleId: "senior-compose",
+    title: "Compose Compiler Internals",
     description: "Внутреннее устройство Compose Compiler Plugin: преобразование composable-функций, генерация служебного кода и взаимодействие с Kotlin Compiler.",
-    subtopics: [
+    lessons: [
       "Архитектура Compose Compiler Plugin",
       "Интеграция с Kotlin Compiler",
       "Composable function transformation",
@@ -521,15 +521,15 @@ export const seniorSkills: Skill[] = [
       "Ограничения и стабильность внутренних механизмов компилятора",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-compose-slot",
-    categoryId: "senior-compose",
-    name: "Slot Table Internals",
+    moduleId: "senior-compose",
+    title: "Slot Table Internals",
     description: "Понимание внутренней модели хранения Composition в Jetpack Compose. Структура групп и слотов, идентификация composable-узлов и сохранение remembered values.",
-    subtopics: [
+    lessons: [
       "Назначение Slot Table",
       "Группы и слоты",
       "Group structure",
@@ -546,15 +546,15 @@ export const seniorSkills: Skill[] = [
       "Ограничения прямого использования внутренних API",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-compose-recomposer",
-    categoryId: "senior-compose",
-    name: "Recomposer Internals",
+    moduleId: "senior-compose",
+    title: "Recomposer Internals",
     description: "Внутренний механизм координации композиции и рекомпозиции. Планирование обновлений, обработка инвалидаций и применение изменений к дереву UI.",
-    subtopics: [
+    lessons: [
       "Назначение Recomposer",
       "Жизненный цикл Recomposer",
       "Composition и Recomposer",
@@ -572,15 +572,15 @@ export const seniorSkills: Skill[] = [
       "Управление временем жизни Recomposer",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-compose-snapshot",
-    categoryId: "senior-compose",
-    name: "Snapshot System Internals",
+    moduleId: "senior-compose",
+    title: "Snapshot System Internals",
     description: "Продвинутая архитектура Snapshot System: наблюдение за изменениями состояния, изоляция снимков, конфликтующие изменения и согласованное применение обновлений.",
-    subtopics: [
+    lessons: [
       "Архитектура Snapshot System",
       "StateObject и SnapshotMutableState",
       "Snapshot.takeSnapshot()",
@@ -599,15 +599,15 @@ export const seniorSkills: Skill[] = [
       "Производительность и ограничения внутренних механизмов",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-arch-ddd",
-    categoryId: "senior-arch",
-    name: "Domain-Driven Design Advanced",
+    moduleId: "senior-arch",
+    title: "Domain-Driven Design Advanced",
     description: "Проектирование сложных систем с использованием Domain-Driven Design. Стратегическое разделение предметной области, моделирование агрегатов и организация взаимодействия между bounded contexts.",
-    subtopics: [
+    lessons: [
       "Strategic и Tactical DDD",
       "Ubiquitous Language",
       "Domain Model",
@@ -627,15 +627,15 @@ export const seniorSkills: Skill[] = [
       "DDD в распределённых и мобильных системах",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-arch-event",
-    categoryId: "senior-arch",
-    name: "Event-Driven Architecture",
+    moduleId: "senior-arch",
+    title: "Event-Driven Architecture",
     description: "Проектирование событийно-ориентированных систем. Организация обмена событиями, асинхронной обработки и взаимодействия независимых компонентов и сервисов.",
-    subtopics: [
+    lessons: [
       "Основы Event-Driven Architecture",
       "Event Producer и Event Consumer",
       "Publish/Subscribe",
@@ -655,15 +655,15 @@ export const seniorSkills: Skill[] = [
       "Обработка ошибок и отказоустойчивость событийных систем",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-arch-cqrs",
-    categoryId: "senior-arch",
-    name: "CQRS",
+    moduleId: "senior-arch",
+    title: "CQRS",
     description: "Проектирование систем с разделением операций изменения данных и чтения. Организация команд, запросов, read models и механизмов согласования представлений.",
-    subtopics: [
+    lessons: [
       "Принцип Command Query Responsibility Segregation",
       "Command и Query",
       "Command Handler",
@@ -681,15 +681,15 @@ export const seniorSkills: Skill[] = [
       "Сценарии применения CQRS в мобильной архитектуре",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-arch-scalability",
-    categoryId: "senior-arch",
-    name: "Scalability и Architecture Evolution",
+    moduleId: "senior-arch",
+    title: "Scalability и Architecture Evolution",
     description: "Проектирование архитектуры приложения для роста кодовой базы, команды и функциональности. Управление сложностью, зависимостями, временем сборки и техническим масштабированием.",
-    subtopics: [
+    lessons: [
       "Архитектурная масштабируемость",
       "Масштабирование кодовой базы",
       "Управление архитектурными границами",
@@ -712,15 +712,15 @@ export const seniorSkills: Skill[] = [
       "Удаление Java-зависимостей и финальная чистка кодовой базы",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-arch-bounded",
-    categoryId: "senior-arch",
-    name: "Bounded Context и Context Mapping",
+    moduleId: "senior-arch",
+    title: "Bounded Context и Context Mapping",
     description: "Определение и проектирование границ предметных контекстов. Управление взаимодействием моделей, терминологии и бизнес-правил между независимыми функциональными областями.",
-    subtopics: [
+    lessons: [
       "Понятие Bounded Context",
       "Определение границ предметной области",
       "Ubiquitous Language внутри контекста",
@@ -739,15 +739,15 @@ export const seniorSkills: Skill[] = [
       "Ошибки чрезмерного дробления предметной области",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "senior-data-room",
-    categoryId: "senior-data",
-    name: "Room Internals",
+    moduleId: "senior-data",
+    title: "Room Internals",
     description: "Внутренняя архитектура Room: обработка аннотаций, генерация кода, управление запросами, инвалидация данных и взаимодействие с SQLite.",
-    subtopics: [
+    lessons: [
       "Архитектура Room",
       "Annotation processing и KSP",
       "Генерация DAO implementation",
@@ -766,15 +766,15 @@ export const seniorSkills: Skill[] = [
       "Ограничения и оптимизация Room",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-data-query",
-    categoryId: "senior-data",
-    name: "SQLite Query Optimization",
+    moduleId: "senior-data",
+    title: "SQLite Query Optimization",
     description: "Глубокая оптимизация SQL-запросов и структуры SQLite-баз. Анализ планов выполнения, индексов, транзакций и реальной стоимости операций.",
-    subtopics: [
+    lessons: [
       "SQLite Query Planner",
       "EXPLAIN QUERY PLAN",
       "Full Table Scan и Index Scan",
@@ -794,15 +794,15 @@ export const seniorSkills: Skill[] = [
       "Профилирование запросов и анализ реальной нагрузки",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-data-multi",
-    categoryId: "senior-data",
-    name: "Multi-source Data Architecture",
+    moduleId: "senior-data",
+    title: "Multi-source Data Architecture",
     description: "Проектирование слоя данных, объединяющего несколько локальных и удалённых источников. Управление приоритетами, актуальностью, доступностью и согласованностью данных.",
-    subtopics: [
+    lessons: [
       "Multi-source data architecture",
       "Разделение и назначение Data Sources",
       "Source of Truth",
@@ -820,15 +820,15 @@ export const seniorSkills: Skill[] = [
       "Наблюдаемость и диагностика ошибок источников",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-data-sync",
-    categoryId: "senior-data",
-    name: "Synchronization Engines",
+    moduleId: "senior-data",
+    title: "Synchronization Engines",
     description: "Проектирование масштабируемых механизмов синхронизации между клиентскими и серверными системами. Управление протоколами обмена, версиями данных, очередями изменений и конфликтами.",
-    subtopics: [
+    lessons: [
       "Архитектура Sync Engine",
       "Polling synchronization",
       "Push-based synchronization",
@@ -848,15 +848,15 @@ export const seniorSkills: Skill[] = [
       "Выбор модели синхронизации под предметную область",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-networking-http2",
-    categoryId: "senior-networking",
-    name: "HTTP/2 Internals",
+    moduleId: "senior-networking",
+    title: "HTTP/2 Internals",
     description: "Внутреннее устройство HTTP/2: бинарный протокол, мультиплексирование, управление потоком и эффективное использование соединений.",
-    subtopics: [
+    lessons: [
       "HTTP/2 architecture",
       "Binary framing layer",
       "Streams и Frames",
@@ -875,15 +875,15 @@ export const seniorSkills: Skill[] = [
       "HTTP/2 и особенности клиентских библиотек Android",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-networking-http3",
-    categoryId: "senior-networking",
-    name: "HTTP/3 и QUIC",
+    moduleId: "senior-networking",
+    title: "HTTP/3 и QUIC",
     description: "Архитектура HTTP/3 поверх QUIC. Понимание особенностей транспортного протокола, установления соединений, потоков данных и поведения в мобильных сетях.",
-    subtopics: [
+    lessons: [
       "HTTP/3 architecture",
       "QUIC protocol",
       "QUIC поверх UDP",
@@ -902,15 +902,15 @@ export const seniorSkills: Skill[] = [
       "Ограничения и диагностика HTTP/3",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-networking-grpc",
-    categoryId: "senior-networking",
-    name: "gRPC",
+    moduleId: "senior-networking",
+    title: "gRPC",
     description: "Проектирование клиентского взаимодействия через gRPC. Использование Protocol Buffers, потоковых RPC-вызовов и управления жизненным циклом соединений в мобильных приложениях.",
-    subtopics: [
+    lessons: [
       "Архитектура gRPC",
       "Protocol Buffers",
       "Определение сервисов через .proto",
@@ -932,15 +932,15 @@ export const seniorSkills: Skill[] = [
       "gRPC в условиях нестабильной мобильной сети",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-networking-tls",
-    categoryId: "senior-networking",
-    name: "TLS Internals",
+    moduleId: "senior-networking",
+    title: "TLS Internals",
     description: "Глубокое понимание протокола TLS и механизмов защиты сетевых соединений. Анализ handshake, проверки сертификатов и криптографических параметров соединения.",
-    subtopics: [
+    lessons: [
       "Архитектура TLS",
       "TLS 1.2 и TLS 1.3",
       "TLS Handshake",
@@ -961,15 +961,15 @@ export const seniorSkills: Skill[] = [
       "Диагностика TLS handshake failures",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-networking-cert",
-    categoryId: "senior-networking",
-    name: "Certificate Management",
+    moduleId: "senior-networking",
+    title: "Certificate Management",
     description: "Управление жизненным циклом TLS-сертификатов и доверенных центров сертификации. Проектирование безопасного обновления сертификатов и мониторинга инфраструктуры доверия.",
-    subtopics: [
+    lessons: [
       "Certificate Authority и PKI",
       "Root и Intermediate Certificates",
       "Trust Stores",
@@ -988,15 +988,15 @@ export const seniorSkills: Skill[] = [
       "Особенности управления сертификатами в мобильных приложениях",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "senior-di-dagger",
-    categoryId: "senior-di",
-    name: "Dagger Internals",
+    moduleId: "senior-di",
+    title: "Dagger Internals",
     description: "Внутренняя архитектура Dagger: построение графа зависимостей, генерация кода, создание компонентов и разрешение сложных графов объектов.",
-    subtopics: [
+    lessons: [
       "Архитектура Dagger Compiler",
       "Compile-time dependency graph",
       "Graph validation",
@@ -1016,15 +1016,15 @@ export const seniorSkills: Skill[] = [
       "Производительность генерации и компиляции графа",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-di-graph",
-    categoryId: "senior-di",
-    name: "Dependency Graph Resolution",
+    moduleId: "senior-di",
+    title: "Dependency Graph Resolution",
     description: "Проектирование и диагностика сложных графов зависимостей. Управление разрешением bindings, циклическими зависимостями, областями видимости и стоимостью создания объектов.",
-    subtopics: [
+    lessons: [
       "Dependency graph structure",
       "Binding keys и qualifier resolution",
       "Missing bindings",
@@ -1043,15 +1043,15 @@ export const seniorSkills: Skill[] = [
       "Архитектурные компромиссы при построении DI-графа",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-di-scopes",
-    categoryId: "senior-di",
-    name: "Scopes и Component Lifecycle Advanced",
+    moduleId: "senior-di",
+    title: "Scopes и Component Lifecycle Advanced",
     description: "Продвинутое управление временем жизни объектов в DI-контейнерах. Проектирование иерархий компонентов, пользовательских scope и безопасного освобождения ресурсов.",
-    subtopics: [
+    lessons: [
       "Scopes и Component lifecycle",
       "Component hierarchy",
       "Parent и Child Components",
@@ -1070,15 +1070,15 @@ export const seniorSkills: Skill[] = [
       "Тестирование жизненного цикла DI-компонентов",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-perf-anr",
-    categoryId: "senior-perf",
-    name: "ANR Diagnostics",
+    moduleId: "senior-perf",
+    title: "ANR Diagnostics",
     description: "Глубокая диагностика Application Not Responding. Анализ системных трассировок, зависаний главного потока, блокировок и взаимодействия с Android system services.",
-    subtopics: [
+    lessons: [
       "Механизм обнаружения ANR",
       "Типы ANR",
       "Input dispatching timeout",
@@ -1098,15 +1098,15 @@ export const seniorSkills: Skill[] = [
       "Предотвращение ANR на архитектурном уровне",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-perf-framemetrics",
-    categoryId: "senior-perf",
-    name: "FrameMetrics и Rendering Pipeline",
+    moduleId: "senior-perf",
+    title: "FrameMetrics и Rendering Pipeline",
     description: "Анализ производительности отрисовки Android UI на уровне кадров. Измерение задержек, исследование GPU и CPU bottlenecks и диагностика jank.",
-    subtopics: [
+    lessons: [
       "Android frame rendering pipeline",
       "VSync и Choreographer",
       "Frame budget",
@@ -1126,15 +1126,15 @@ export const seniorSkills: Skill[] = [
       "Производительность анимаций и scrolling",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-perf-memory",
-    categoryId: "senior-perf",
-    name: "Advanced Memory Profiling",
+    moduleId: "senior-perf",
+    title: "Advanced Memory Profiling",
     description: "Продвинутый анализ использования памяти Android-приложениями. Исследование Java/Kotlin heap, native allocations, удерживаемых объектов и причин деградации производительности.",
-    subtopics: [
+    lessons: [
       "Memory management в Android runtime",
       "Java/Kotlin Heap",
       "Native Heap",
@@ -1155,15 +1155,15 @@ export const seniorSkills: Skill[] = [
       "Memory optimization в production",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-perf-battery",
-    categoryId: "senior-perf",
-    name: "Battery и Power Optimization",
+    moduleId: "senior-perf",
+    title: "Battery и Power Optimization",
     description: "Оптимизация энергопотребления мобильного приложения. Управление фоновыми операциями, пробуждениями устройства, сетевой активностью и ограничениями Android.",
-    subtopics: [
+    lessons: [
       "Модель энергопотребления Android",
       "Doze Mode",
       "App Standby и App Standby Buckets",
@@ -1183,15 +1183,15 @@ export const seniorSkills: Skill[] = [
       "Баланс между актуальностью данных и расходом энергии",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-test-contract",
-    categoryId: "senior-test",
-    name: "Contract Testing",
+    moduleId: "senior-test",
+    title: "Contract Testing",
     description: "Проверка совместимости контрактов взаимодействия между клиентом и сервером, а также между независимыми сервисами. Автоматизация обнаружения breaking changes в API.",
-    subtopics: [
+    lessons: [
       "Назначение Contract Testing",
       "Consumer-Driven Contract Testing",
       "Consumer и Provider",
@@ -1209,15 +1209,15 @@ export const seniorSkills: Skill[] = [
       "Ограничения и риски контрактного тестирования",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-test-integration",
-    categoryId: "senior-test",
-    name: "Integration Testing Advanced",
+    moduleId: "senior-test",
+    title: "Integration Testing Advanced",
     description: "Проектирование интеграционного тестирования сложных компонентов и межслойных взаимодействий. Проверка реального поведения инфраструктуры приложения и её зависимостей.",
-    subtopics: [
+    lessons: [
       "Стратегия Integration Testing",
       "Unit, Integration и End-to-End test boundaries",
       "Интеграция Repository и Data Sources",
@@ -1237,15 +1237,15 @@ export const seniorSkills: Skill[] = [
       "Интеграция тестов в CI pipeline",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-test-mutation",
-    categoryId: "senior-test",
-    name: "Mutation Testing",
+    moduleId: "senior-test",
+    title: "Mutation Testing",
     description: "Оценка эффективности набора тестов через автоматическое внесение изменений в исходный код. Выявление слабых проверок и непокрытых условий.",
-    subtopics: [
+    lessons: [
       "Принцип Mutation Testing",
       "Mutants и mutation operators",
       "Создание искусственных дефектов",
@@ -1263,15 +1263,15 @@ export const seniorSkills: Skill[] = [
       "Использование результатов для улучшения тестовой стратегии",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-test-snapshot",
-    categoryId: "senior-test",
-    name: "Screenshot и Visual Regression Testing",
+    moduleId: "senior-test",
+    title: "Screenshot и Visual Regression Testing",
     description: "Автоматическая проверка визуального состояния интерфейса через эталонные изображения. Организация детерминированного рендеринга, сравнения и контроля визуальных изменений.",
-    subtopics: [
+    lessons: [
       "Принцип Screenshot Testing",
       "Visual Regression Testing",
       "Golden images",
@@ -1290,15 +1290,15 @@ export const seniorSkills: Skill[] = [
       "Интеграция screenshot tests в CI",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-cicd-github",
-    categoryId: "senior-cicd",
-    name: "Advanced CI/CD и GitHub Actions",
+    moduleId: "senior-cicd",
+    title: "Advanced CI/CD и GitHub Actions",
     description: "Проектирование надёжных CI/CD pipelines для Android-проектов. Автоматизация сборки, тестирования, публикации, управления секретами и контроля качества изменений.",
-    subtopics: [
+    lessons: [
       "GitHub Actions architecture",
       "Workflow orchestration",
       "Jobs, Steps и Dependencies",
@@ -1320,15 +1320,15 @@ export const seniorSkills: Skill[] = [
       "Диагностика нестабильных CI pipelines",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-cicd-fastlane",
-    categoryId: "senior-cicd",
-    name: "Fastlane Advanced",
+    moduleId: "senior-cicd",
+    title: "Fastlane Advanced",
     description: "Автоматизация релизного процесса мобильных приложений с помощью Fastlane. Управление сборками, подписью, метаданными, тестовыми публикациями и релизами.",
-    subtopics: [
+    lessons: [
       "Архитектура Fastlane",
       "Fastfile и lane",
       "Private lanes и shared configuration",
@@ -1347,15 +1347,15 @@ export const seniorSkills: Skill[] = [
       "Идемпотентность релизных операций",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-cicd-firebase",
-    categoryId: "senior-cicd",
-    name: "Firebase App Distribution",
+    moduleId: "senior-cicd",
+    title: "Firebase App Distribution",
     description: "Организация распространения тестовых сборок приложения через Firebase App Distribution. Автоматизация публикации, управления тестерами и сбора обратной связи.",
-    subtopics: [
+    lessons: [
       "Архитектура Firebase App Distribution",
       "Firebase CLI и distribution commands",
       "Публикация APK и AAB с учётом поддерживаемых форматов",
@@ -1373,15 +1373,15 @@ export const seniorSkills: Skill[] = [
       "Сравнение App Distribution с другими каналами доставки",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-cicd-play",
-    categoryId: "senior-cicd",
-    name: "Google Play Publishing",
+    moduleId: "senior-cicd",
+    title: "Google Play Publishing",
     description: "Управление полным жизненным циклом релиза Android-приложения в Google Play. Автоматизация публикации, контроль staged rollout и сопровождение production-релизов.",
-    subtopics: [
+    lessons: [
       "Google Play Console architecture",
       "Play App Signing",
       "Upload Key и App Signing Key",
@@ -1403,15 +1403,15 @@ export const seniorSkills: Skill[] = [
       "Управление доступом и service account credentials",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-security-owasp",
-    categoryId: "senior-security",
-    name: "OWASP Mobile Security",
+    moduleId: "senior-security",
+    title: "OWASP Mobile Security",
     description: "Системный подход к безопасности мобильных приложений на основе OWASP MASVS и MASTG. Анализ угроз, проверка реализации защитных механизмов и организация security testing.",
-    subtopics: [
+    lessons: [
       "OWASP Mobile Application Security Verification Standard (MASVS)",
       "OWASP Mobile Application Security Testing Guide (MASTG)",
       "OWASP Mobile Application Security Weakness Enumeration (MASWE)",
@@ -1432,15 +1432,15 @@ export const seniorSkills: Skill[] = [
       "Анализ и приоритизация уязвимостей",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "senior-security-encryption",
-    categoryId: "senior-security",
-    name: "Advanced Cryptography",
+    moduleId: "senior-security",
+    title: "Advanced Cryptography",
     description: "Проектирование криптографической защиты данных и ключей в мобильных приложениях. Выбор алгоритмов, построение иерархий ключей и управление их жизненным циклом.",
-    subtopics: [
+    lessons: [
       "Cryptographic primitives и модели угроз",
       "AES-GCM и AEAD",
       "Nonce и Initialization Vector requirements",
@@ -1463,15 +1463,15 @@ export const seniorSkills: Skill[] = [
       "Аудит криптографической реализации",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "senior-security-root",
-    categoryId: "senior-security",
-    name: "Root Detection и Device Integrity",
+    moduleId: "senior-security",
+    title: "Root Detection и Device Integrity",
     description: "Оценка целостности и доверенности среды выполнения Android-приложения. Использование нескольких сигналов обнаружения компрометации устройства и серверной проверки результатов.",
-    subtopics: [
+    lessons: [
       "Модель угроз для скомпрометированных устройств",
       "Root и bootloader unlock",
       "Root detection signals",
@@ -1490,15 +1490,15 @@ export const seniorSkills: Skill[] = [
       "Управление рисками и degraded security modes",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "senior-security-tamper",
-    categoryId: "senior-security",
-    name: "Tamper и Runtime Integrity Detection",
+    moduleId: "senior-security",
+    title: "Tamper и Runtime Integrity Detection",
     description: "Защита приложения от модификации, подмены и вмешательства в процесс выполнения. Построение многоуровневых механизмов контроля целостности с пониманием ограничений клиентской защиты.",
-    subtopics: [
+    lessons: [
       "Модель угроз модификации приложения",
       "APK signing и verification",
       "Проверка сертификата подписи приложения",
@@ -1518,15 +1518,15 @@ export const seniorSkills: Skill[] = [
       "Defense in Depth и оценка эффективности защиты",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "senior-security-leak",
-    categoryId: "senior-security",
-    name: "Data Leak Prevention",
+    moduleId: "senior-security",
+    title: "Data Leak Prevention",
     description: "Предотвращение утечки конфиденциальных данных через системные механизмы Android, локальное хранилище, сетевое взаимодействие, UI и диагностическую инфраструктуру.",
-    subtopics: [
+    lessons: [
       "Модель угроз утечки данных",
       "Data classification и sensitivity levels",
       "Data minimization",
@@ -1549,7 +1549,7 @@ export const seniorSkills: Skill[] = [
       "Security auditing и тестирование утечек",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
 ];

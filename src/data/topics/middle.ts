@@ -1,12 +1,12 @@
-import type { Skill } from "./types";
+import type { Topic } from "./types";
 
-export const middleSkills: Skill[] = [
+export const middleTopics: Topic[] = [
   {
     id: "middle-kotlin-generics",
-    categoryId: "middle-kotlin",
-    name: "Generics",
+    moduleId: "middle-kotlin",
+    title: "Generics",
     description: "Обобщённое программирование в Kotlin: параметры типов, ограничения, variance и управление типобезопасностью API.",
-    subtopics: [
+    lessons: [
       "Параметры типов и generic-классы",
       "Generic-функции и свойства",
       "Ограничения типов (upper bounds и where)",
@@ -19,15 +19,15 @@ export const middleSkills: Skill[] = [
       "Reified type parameters",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "middle-kotlin-collections",
-    categoryId: "middle-kotlin",
-    name: "Collections Deep Dive",
+    moduleId: "middle-kotlin",
+    title: "Collections Deep Dive",
     description: "Продвинутая работа с коллекциями и последовательностями: функциональные операции, преобразования, группировка и оценка производительности.",
-    subtopics: [
+    lessons: [
       "map, filter, flatMap и associate",
       "groupBy, associateBy и partition",
       "fold, reduce и runningFold",
@@ -40,15 +40,15 @@ export const middleSkills: Skill[] = [
       "Оценка производительности операций",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "middle-kotlin-delegation",
-    categoryId: "middle-kotlin",
-    name: "Delegation",
+    moduleId: "middle-kotlin",
+    title: "Delegation",
     description: "Делегирование реализации классов и свойств. Использование стандартных и пользовательских делегатов для повторного применения поведения.",
-    subtopics: [
+    lessons: [
       "Делегирование интерфейсов через by",
       "Property delegation",
       "lazy",
@@ -60,15 +60,15 @@ export const middleSkills: Skill[] = [
       "Преимущества делегирования перед наследованием",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "middle-kotlin-inline",
-    categoryId: "middle-kotlin",
-    name: "Inline",
+    moduleId: "middle-kotlin",
+    title: "Inline",
     description: "Механизм инлайнинга функций и лямбд в Kotlin. Понимание влияния inline на производительность, управление параметрами-функциями и семантику return.",
-    subtopics: [
+    lessons: [
       "inline-функции",
       "Инлайнинг параметров-функций",
       "Накладные расходы при использовании лямбд",
@@ -80,15 +80,15 @@ export const middleSkills: Skill[] = [
       "Связь inline и reified",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "middle-kotlin-reified",
-    categoryId: "middle-kotlin",
-    name: "Reified",
+    moduleId: "middle-kotlin",
+    title: "Reified",
     description: "Использование reified-параметров в inline-функциях для доступа к информации о типе во время выполнения.",
-    subtopics: [
+    lessons: [
       "Проблема type erasure",
       "Объявление reified type parameters",
       "Ограничение reified использованием inline",
@@ -100,15 +100,15 @@ export const middleSkills: Skill[] = [
       "Ограничения reified",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "middle-kotlin-dsl",
-    categoryId: "middle-kotlin",
-    name: "DSL Basics",
+    moduleId: "middle-kotlin",
+    title: "DSL Basics",
     description: "Создание типобезопасных DSL средствами Kotlin. Использование лямбд с получателем, builder-паттерна и ограничение областей видимости.",
-    subtopics: [
+    lessons: [
       "Lambda with receiver",
       "Function types with receiver",
       "Приёмники и вложенные области видимости",
@@ -120,15 +120,15 @@ export const middleSkills: Skill[] = [
       "Примеры DSL в Kotlin-библиотеках",
     ],
     difficulty: "hard",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "middle-kotlin-contracts",
-    categoryId: "middle-kotlin",
-    name: "Contracts Basics",
+    moduleId: "middle-kotlin",
+    title: "Contracts Basics",
     description: "Контракты Kotlin для описания поведения функций и передачи дополнительной информации компилятору при анализе типов и управления потоком выполнения.",
-    subtopics: [
+    lessons: [
       "Назначение Kotlin Contracts",
       "contract { }",
       "returns и returnsNotNull",
@@ -140,15 +140,15 @@ export const middleSkills: Skill[] = [
       "Experimental API и требования к использованию",
     ],
     difficulty: "hard",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "middle-kotlin-java-interop",
-    categoryId: "middle-kotlin",
-    name: "Kotlin/Java Interop",
+    moduleId: "middle-kotlin",
+    title: "Kotlin/Java Interop",
     description: "Взаимодействие Kotlin-кода с Java-кодом и Java-библиотеками: вызовы в обе стороны, аннотации interop, платформенные типы, checked exceptions и коллекции.",
-    subtopics: [
+    lessons: [
       "Вызов Java-методов и свойств из Kotlin",
       "Вызов Kotlin-функций и свойств из Java",
       "Геттеры/сеттеры Kotlin как JavaBean-свойства",
@@ -171,15 +171,15 @@ export const middleSkills: Skill[] = [
       "Интероп с Java-библиотеками в Android-модуле KMP-проекта",
     ],
     difficulty: "medium",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: true,
   },
   {
     id: "middle-coroutines-scope",
-    categoryId: "middle-coroutines",
-    name: "CoroutineScope",
+    moduleId: "middle-coroutines",
+    title: "CoroutineScope",
     description: "Управление жизненным циклом корутин через CoroutineScope, Job и CoroutineContext. Выбор подходящего scope для компонентов приложения.",
-    subtopics: [
+    lessons: [
       "CoroutineScope и CoroutineContext",
       "Job и иерархия дочерних корутин",
       "Создание и отмена CoroutineScope",
@@ -191,15 +191,15 @@ export const middleSkills: Skill[] = [
       "Управление жизненным циклом пользовательских scope",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "middle-coroutines-structured",
-    categoryId: "middle-coroutines",
-    name: "Structured Concurrency",
+    moduleId: "middle-coroutines",
+    title: "Structured Concurrency",
     description: "Практическое применение структурированной конкурентности: построение иерархии корутин, управление отменой и распространением ошибок.",
-    subtopics: [
+    lessons: [
       "Принцип Structured Concurrency",
       "Родительские и дочерние корутины",
       "Наследование CoroutineContext",
@@ -211,15 +211,15 @@ export const middleSkills: Skill[] = [
       "Отмена всей группы связанных операций",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "middle-coroutines-supervisor",
-    categoryId: "middle-coroutines",
-    name: "SupervisorJob",
+    moduleId: "middle-coroutines",
+    title: "SupervisorJob",
     description: "Изоляция ошибок дочерних корутин с помощью SupervisorJob и supervisorScope. Выбор подходящей стратегии управления независимыми задачами.",
-    subtopics: [
+    lessons: [
       "Job и SupervisorJob",
       "Различия в распространении исключений",
       "SupervisorJob()",
@@ -231,15 +231,15 @@ export const middleSkills: Skill[] = [
       "Типичные сценарии использования",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: false,
   },
   {
     id: "middle-coroutines-exception",
-    categoryId: "middle-coroutines",
-    name: "Exception Handling",
+    moduleId: "middle-coroutines",
+    title: "Exception Handling",
     description: "Обработка исключений в Kotlin Coroutines: различия launch и async, распространение ошибок и применение CoroutineExceptionHandler.",
-    subtopics: [
+    lessons: [
       "try / catch внутри корутины",
       "Исключения в launch",
       "Исключения в async и Deferred.await()",
@@ -251,15 +251,15 @@ export const middleSkills: Skill[] = [
       "Обработка ошибок независимых задач",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "middle-coroutines-flow",
-    categoryId: "middle-coroutines",
-    name: "Flow",
+    moduleId: "middle-coroutines",
+    title: "Flow",
     description: "Работа с асинхронными потоками данных: создание, преобразование, объединение, управление контекстом выполнения Flow и интероп с legacy RxJava/RxKotlin.",
-    subtopics: [
+    lessons: [
       "Cold Flow и принцип ленивого выполнения",
       "flow { } и flowOf()",
       "asFlow()",
@@ -274,15 +274,15 @@ export const middleSkills: Skill[] = [
       "RxJava/RxKotlin: обзор и интероп с Flow (legacy)",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "middle-coroutines-stateflow",
-    categoryId: "middle-coroutines",
-    name: "StateFlow",
+    moduleId: "middle-coroutines",
+    title: "StateFlow",
     description: "Использование горячего потока состояния для хранения и наблюдения актуального состояния приложения и UI.",
-    subtopics: [
+    lessons: [
       "StateFlow и MutableStateFlow",
       "Начальное значение и текущее состояние",
       "value и collect",
@@ -295,15 +295,15 @@ export const middleSkills: Skill[] = [
       "Интеграция с Compose",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "middle-coroutines-sharedflow",
-    categoryId: "middle-coroutines",
-    name: "SharedFlow",
+    moduleId: "middle-coroutines",
+    title: "SharedFlow",
     description: "Использование горячих потоков для широковещательной передачи значений нескольким подписчикам. Настройка replay, буферизации и поведения при отсутствии подписчиков.",
-    subtopics: [
+    lessons: [
       "SharedFlow и MutableSharedFlow",
       "Горячие потоки и отсутствие начального состояния",
       "replay и replayCache",
@@ -316,15 +316,15 @@ export const middleSkills: Skill[] = [
       "Ограничения SharedFlow для одноразовых UI-событий",
     ],
     difficulty: "hard",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "middle-coroutines-channels",
-    categoryId: "middle-coroutines",
-    name: "Channels",
+    moduleId: "middle-coroutines",
+    title: "Channels",
     description: "Передача значений между корутинами с помощью каналов. Реализация producer-consumer сценариев и управление буферизацией.",
-    subtopics: [
+    lessons: [
       "Channel<T>",
       "send и receive",
       "trySend и tryReceive",
@@ -339,15 +339,15 @@ export const middleSkills: Skill[] = [
       "Channel vs Flow",
     ],
     difficulty: "hard",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: false,
   },
   {
     id: "middle-coroutines-repeat",
-    categoryId: "middle-coroutines",
-    name: "Lifecycle-aware Flow Collection",
+    moduleId: "middle-coroutines",
+    title: "Lifecycle-aware Flow Collection",
     description: "Сбор Flow с учётом жизненного цикла Android-компонентов. Предотвращение ненужной обработки данных, когда UI не находится в активном состоянии.",
-    subtopics: [
+    lessons: [
       "repeatOnLifecycle",
       "Запуск и отмена collection при смене Lifecycle state",
       "Использование lifecycleScope",
@@ -358,15 +358,15 @@ export const middleSkills: Skill[] = [
       "Выбор подходящего способа сбора Flow",
     ],
     difficulty: "medium",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: true,
   },
   {
     id: "middle-components-lifecycle",
-    categoryId: "middle-components",
-    name: "Lifecycle",
+    moduleId: "middle-components",
+    title: "Lifecycle",
     description: "Работа с архитектурным компонентом Lifecycle: наблюдение за состояниями Android-компонентов и построение lifecycle-aware компонентов.",
-    subtopics: [
+    lessons: [
       "LifecycleOwner и Lifecycle",
       "Состояния Lifecycle",
       "Lifecycle.Event",
@@ -378,15 +378,15 @@ export const middleSkills: Skill[] = [
       "Lifecycle и повторное создание компонентов",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "middle-components-fragment",
-    categoryId: "middle-components",
-    name: "Fragment Lifecycle",
+    moduleId: "middle-components",
+    title: "Fragment Lifecycle",
     description: "Продвинутое управление жизненным циклом Fragment и его View. Взаимодействие между фрагментами и безопасная передача результатов.",
-    subtopics: [
+    lessons: [
       "Полная последовательность Fragment Lifecycle",
       "Жизненный цикл Fragment и его View",
       "viewLifecycleOwner",
@@ -399,15 +399,15 @@ export const middleSkills: Skill[] = [
       "Восстановление состояния Fragment",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "middle-components-death",
-    categoryId: "middle-components",
-    name: "Process Death",
+    moduleId: "middle-components",
+    title: "Process Death",
     description: "Восстановление состояния приложения после уничтожения процесса Android. Разделение временного UI-состояния и данных, требующих постоянного хранения.",
-    subtopics: [
+    lessons: [
       "Причины уничтожения процесса",
       "Отличие Process Death от Configuration Changes",
       "Ограничения сохранения состояния",
@@ -420,15 +420,15 @@ export const middleSkills: Skill[] = [
       "Тестирование восстановления состояния",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "middle-components-services",
-    categoryId: "middle-components",
-    name: "Services",
+    moduleId: "middle-components",
+    title: "Services",
     description: "Применение Android Service для операций без UI. Управление жизненным циклом служб и выбор механизма фонового выполнения с учётом системных ограничений.",
-    subtopics: [
+    lessons: [
       "Service lifecycle",
       "Started Service",
       "Bound Service",
@@ -441,15 +441,15 @@ export const middleSkills: Skill[] = [
       "Ограничения Android 12+ и последующих версий",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "middle-components-broadcast",
-    categoryId: "middle-components",
-    name: "BroadcastReceiver",
+    moduleId: "middle-components",
+    title: "BroadcastReceiver",
     description: "Продвинутая работа с системными и пользовательскими Broadcast. Ограничения регистрации, безопасность и обработка событий.",
-    subtopics: [
+    lessons: [
       "Manifest и dynamic registration",
       "Exported и non-exported receivers",
       "RECEIVER_EXPORTED и RECEIVER_NOT_EXPORTED",
@@ -462,15 +462,15 @@ export const middleSkills: Skill[] = [
       "Когда BroadcastReceiver следует заменить другим механизмом",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "middle-components-provider",
-    categoryId: "middle-components",
-    name: "ContentProvider",
+    moduleId: "middle-components",
+    title: "ContentProvider",
     description: "Механизм предоставления структурированных данных через URI. Работа с ContentResolver, контрактами провайдера и разрешениями доступа.",
-    subtopics: [
+    lessons: [
       "Назначение ContentProvider",
       "URI и authority",
       "ContentResolver",
@@ -483,15 +483,15 @@ export const middleSkills: Skill[] = [
       "Экспортируемые и внутренние ContentProvider",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "middle-legacy-android-code",
-    categoryId: "middle-components",
-    name: "Legacy Android-код: распознавание и миграция",
+    moduleId: "middle-components",
+    title: "Legacy Android-код: распознавание и миграция",
     description: "Распознавание устаревших Android-паттернов в существующих кодовых базах и план их постепенной замены современными подходами.",
-    subtopics: [
+    lessons: [
       "AsyncTask (deprecated) — распознавание и замена корутинами",
       "Loader / CursorLoader — распознавание и замена",
       "android.support.* → AndroidX: миграция и проверка",
@@ -505,15 +505,15 @@ export const middleSkills: Skill[] = [
       "Покрытие тестами перед изменением legacy-кода",
     ],
     difficulty: "medium",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "middle-ui-measure",
-    categoryId: "middle-ui",
-    name: "View Measure, Layout и Draw",
+    moduleId: "middle-ui",
+    title: "View Measure, Layout и Draw",
     description: "Внутренний цикл построения классического Android UI: измерение размеров, размещение View и отрисовка содержимого.",
-    subtopics: [
+    lessons: [
       "View rendering pipeline",
       "Measure pass",
       "MeasureSpec и его режимы",
@@ -527,15 +527,15 @@ export const middleSkills: Skill[] = [
       "Оптимизация пользовательских View",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: false,
   },
   {
     id: "middle-ui-recyclerview",
-    categoryId: "middle-ui",
-    name: "RecyclerView Deep Dive",
+    moduleId: "middle-ui",
+    title: "RecyclerView Deep Dive",
     description: "Продвинутая работа с RecyclerView: обновление списков, эффективное переиспользование элементов, обработка сложных типов данных и оптимизация прокрутки.",
-    subtopics: [
+    lessons: [
       "RecyclerView.Adapter и ViewHolder",
       "ListAdapter и AsyncListDiffer",
       "DiffUtil.ItemCallback",
@@ -549,15 +549,15 @@ export const middleSkills: Skill[] = [
       "Оптимизация производительности RecyclerView",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "middle-ui-animations",
-    categoryId: "middle-ui",
-    name: "Animations",
+    moduleId: "middle-ui",
+    title: "Animations",
     description: "Создание анимаций в Android Views: анимация свойств, переходы между состояниями и координация анимированных элементов.",
-    subtopics: [
+    lessons: [
       "View Animation и её ограничения",
       "Property Animation",
       "ObjectAnimator",
@@ -571,15 +571,15 @@ export const middleSkills: Skill[] = [
       "Основы производительности анимаций",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: false,
   },
   {
     id: "middle-ui-compose",
-    categoryId: "middle-ui",
-    name: "Jetpack Compose",
+    moduleId: "middle-ui",
+    title: "Jetpack Compose",
     description: "Продвинутая компоновка экранов в Jetpack Compose: Scaffold и Material 3 контейнеры, ленивые списки и сетки с ключами, CompositionLocal, производительность списков и двусторонний интероп с Android Views.",
-    subtopics: [
+    lessons: [
       "Scaffold, TopAppBar, BottomBar и SnackbarHost",
       "LazyColumn, LazyRow и LazyVerticalGrid",
       "Ключи (key) и типы элементов (contentType) в ленивых списках",
@@ -593,15 +593,15 @@ export const middleSkills: Skill[] = [
       "Slot API и проектирование переиспользуемых компонентов",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "middle-ui-state",
-    categoryId: "middle-ui",
-    name: "Compose State",
+    moduleId: "middle-ui",
+    title: "Compose State",
     description: "Управление состоянием в Jetpack Compose: наблюдаемые значения, поднятие состояния и организация однонаправленного потока данных.",
-    subtopics: [
+    lessons: [
       "State<T> и MutableState<T>",
       "mutableStateOf",
       "remember",
@@ -614,15 +614,15 @@ export const middleSkills: Skill[] = [
       "Интеграция StateFlow с Compose",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "middle-ui-remember",
-    categoryId: "middle-ui",
-    name: "Remember и State Restoration",
+    moduleId: "middle-ui",
+    title: "Remember и State Restoration",
     description: "Управление временем жизни состояния Compose и его восстановлением при пересоздании Activity и других изменениях конфигурации.",
-    subtopics: [
+    lessons: [
       "remember { }",
       "remember с ключами",
       "Время жизни remembered state",
@@ -634,15 +634,15 @@ export const middleSkills: Skill[] = [
       "Отличие remember от rememberSaveable",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "middle-ui-sideeffects",
-    categoryId: "middle-ui",
-    name: "Compose Side Effects",
+    moduleId: "middle-ui",
+    title: "Compose Side Effects",
     description: "Управление побочными эффектами в декларативном UI. Привязка корутин и внешних операций к жизненному циклу композиции.",
-    subtopics: [
+    lessons: [
       "Побочные эффекты в Compose",
       "LaunchedEffect",
       "Ключи LaunchedEffect",
@@ -656,15 +656,15 @@ export const middleSkills: Skill[] = [
       "Типичные ошибки при размещении эффектов",
     ],
     difficulty: "hard",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: true,
   },
   {
     id: "middle-ui-navcompose",
-    categoryId: "middle-ui",
-    name: "Navigation Compose",
+    moduleId: "middle-ui",
+    title: "Navigation Compose",
     description: "Построение навигации Compose-приложения: type-safe маршруты на Kotlinx Serialization, вложенные графы, передача аргументов и управление back stack.",
-    subtopics: [
+    lessons: [
       "NavHost и NavController",
       "Описание destinations",
       "Type-safe navigation на основе Kotlinx Serialization (@Serializable маршруты)",
@@ -678,15 +678,15 @@ export const middleSkills: Skill[] = [
       "Разделение навигации и UI-компонентов",
     ],
     difficulty: "hard",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: true,
   },
   {
     id: "middle-arch-mvvm",
-    categoryId: "middle-arch",
-    name: "MVVM",
+    moduleId: "middle-arch",
+    title: "MVVM",
     description: "Практическое применение MVVM в Android: управление состоянием через ViewModel, реактивная передача данных и разделение UI и бизнес-логики.",
-    subtopics: [
+    lessons: [
       "Ответственность Model, View и ViewModel",
       "ViewModel и StateFlow",
       "Immutable UI State",
@@ -699,15 +699,15 @@ export const middleSkills: Skill[] = [
       "Тестируемость MVVM",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "middle-arch-mvi",
-    categoryId: "middle-arch",
-    name: "MVI",
+    moduleId: "middle-arch",
+    title: "MVI",
     description: "Архитектурный подход Model-View-Intent с централизованным состоянием, пользовательскими намерениями и предсказуемым обновлением UI.",
-    subtopics: [
+    lessons: [
       "Основные принципы MVI",
       "State",
       "Intent и Action",
@@ -720,15 +720,15 @@ export const middleSkills: Skill[] = [
       "Преимущества и ограничения MVI",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "middle-arch-udf",
-    categoryId: "middle-arch",
-    name: "UDF",
+    moduleId: "middle-arch",
+    title: "UDF",
     description: "Применение Unidirectional Data Flow на уровне архитектуры приложения: единый источник состояния, предсказуемые события и контролируемые переходы состояний.",
-    subtopics: [
+    lessons: [
       "State вниз и Events вверх",
       "Single Source of Truth",
       "Immutability",
@@ -740,15 +740,15 @@ export const middleSkills: Skill[] = [
       "Тестирование однонаправленного потока данных",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "middle-arch-state",
-    categoryId: "middle-arch",
-    name: "State Management",
+    moduleId: "middle-arch",
+    title: "State Management",
     description: "Управление состоянием приложения на уровне отдельных экранов и всей системы. Разделение источников состояния, синхронизация и согласованность данных.",
-    subtopics: [
+    lessons: [
       "UI State и Domain State",
       "Локальное и общее состояние",
       "Single Source of Truth",
@@ -761,15 +761,15 @@ export const middleSkills: Skill[] = [
       "Управление временными и постоянными данными",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "middle-arch-usecase",
-    categoryId: "middle-arch",
-    name: "UseCase",
+    moduleId: "middle-arch",
+    title: "UseCase",
     description: "Выделение бизнес-операций в отдельные компоненты. Организация бизнес-логики, управление зависимостями и повторное использование сценариев.",
-    subtopics: [
+    lessons: [
       "Назначение UseCase",
       "Одна операция — один UseCase",
       "Инкапсуляция бизнес-правил",
@@ -782,15 +782,15 @@ export const middleSkills: Skill[] = [
       "Когда отдельный UseCase не нужен",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "middle-arch-repository",
-    categoryId: "middle-arch",
-    name: "Repository",
+    moduleId: "middle-arch",
+    title: "Repository",
     description: "Проектирование слоя доступа к данным: абстрагирование источников, маппинг моделей, управление кэшированием и стратегиями загрузки.",
-    subtopics: [
+    lessons: [
       "Repository interface и implementation",
       "Разделение Remote и Local Data Sources",
       "Единый источник данных для UI",
@@ -804,15 +804,15 @@ export const middleSkills: Skill[] = [
       "Тестирование Repository",
     ],
     difficulty: "hard",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "middle-data-room",
-    categoryId: "middle-data",
-    name: "Room",
+    moduleId: "middle-data",
+    title: "Room",
     description: "Продвинутая работа с Room: отношения между сущностями, оптимизация запросов, транзакции и реактивное получение данных.",
-    subtopics: [
+    lessons: [
       "@Entity и описание таблиц",
       "@Dao и организация запросов",
       "One-to-One отношения",
@@ -827,15 +827,15 @@ export const middleSkills: Skill[] = [
       "Оптимизация SQL-запросов",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "middle-data-migration",
-    categoryId: "middle-data",
-    name: "Database Migration",
+    moduleId: "middle-data",
+    title: "Database Migration",
     description: "Управление изменениями схемы Room/SQLite без потери пользовательских данных. Ручные и автоматические миграции, проверка корректности переходов.",
-    subtopics: [
+    lessons: [
       "Версионирование схемы базы данных",
       "Migration class",
       "Migration от одной версии к другой",
@@ -849,15 +849,15 @@ export const middleSkills: Skill[] = [
       "Миграции в приложениях с несколькими версиями базы данных",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "middle-data-paging",
-    categoryId: "middle-data",
-    name: "Paging 3",
+    moduleId: "middle-data",
+    title: "Paging 3",
     description: "Постраничная загрузка больших наборов данных с помощью Paging 3. Управление состояниями загрузки, обновлением данных и интеграцией с UI.",
-    subtopics: [
+    lessons: [
       "Основные компоненты Paging 3",
       "PagingSource",
       "PagingData",
@@ -871,15 +871,15 @@ export const middleSkills: Skill[] = [
       "Paging с Room",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "middle-data-datastore",
-    categoryId: "middle-data",
-    name: "DataStore",
+    moduleId: "middle-data",
+    title: "DataStore",
     description: "Асинхронное хранилище небольших объёмов данных с реактивным доступом через Flow и транзакционным обновлением значений.",
-    subtopics: [
+    lessons: [
       "Преимущества DataStore перед SharedPreferences",
       "Preferences DataStore",
       "Чтение значений через data Flow",
@@ -892,15 +892,15 @@ export const middleSkills: Skill[] = [
       "Proto DataStore и назначение типобезопасной схемы",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "middle-data-caching",
-    categoryId: "middle-data",
-    name: "Caching",
+    moduleId: "middle-data",
+    title: "Caching",
     description: "Проектирование кэширования на стороне приложения: выбор уровней хранения, стратегии обновления, инвалидация и ограничение времени жизни данных.",
-    subtopics: [
+    lessons: [
       "Назначение и виды кэширования",
       "In-memory cache",
       "Disk cache",
@@ -914,15 +914,15 @@ export const middleSkills: Skill[] = [
       "Ограничения и риски устаревшего кэша",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "middle-data-offline",
-    categoryId: "middle-data",
-    name: "Offline First",
+    moduleId: "middle-data",
+    title: "Offline First",
     description: "Проектирование приложения с локальным источником данных, доступностью основных сценариев без сети и последующей синхронизацией с сервером.",
-    subtopics: [
+    lessons: [
       "Принципы Offline First",
       "Локальная база как источник данных для UI",
       "Чтение данных без подключения к сети",
@@ -936,15 +936,15 @@ export const middleSkills: Skill[] = [
       "Согласованность локальных и удалённых данных",
     ],
     difficulty: "hard",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "middle-data-workmanager",
-    categoryId: "middle-data",
-    name: "WorkManager",
+    moduleId: "middle-data",
+    title: "WorkManager",
     description: "Планирование надёжных фоновых операций с учётом системных ограничений, условий выполнения, повторных попыток и цепочек задач.",
-    subtopics: [
+    lessons: [
       "Назначение WorkManager",
       "Worker и CoroutineWorker",
       "OneTimeWorkRequest",
@@ -960,15 +960,15 @@ export const middleSkills: Skill[] = [
       "Ограничения и подходящие сценарии использования",
     ],
     difficulty: "medium",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: true,
   },
   {
     id: "middle-networking-okhttp",
-    categoryId: "middle-networking",
-    name: "OkHttp",
+    moduleId: "middle-networking",
+    title: "OkHttp",
     description: "Настройка HTTP-клиента OkHttp: управление соединениями, перехват запросов и ответов, таймауты и сетевое кэширование.",
-    subtopics: [
+    lessons: [
       "OkHttpClient и его конфигурация",
       "Request и Response",
       "Synchronous и asynchronous calls",
@@ -983,15 +983,15 @@ export const middleSkills: Skill[] = [
       "Логирование сетевых запросов",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "middle-networking-retrofit",
-    categoryId: "middle-networking",
-    name: "Retrofit",
+    moduleId: "middle-networking",
+    title: "Retrofit",
     description: "Продвинутая работа с Retrofit: описание API, обработка HTTP-ответов, настройка клиента и интеграция с Coroutines.",
-    subtopics: [
+    lessons: [
       "Конфигурация Retrofit и OkHttp",
       "Описание REST API через интерфейсы",
       "@GET, @POST, @PUT, @PATCH и @DELETE",
@@ -1005,15 +1005,15 @@ export const middleSkills: Skill[] = [
       "Тестирование API-интерфейсов",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "middle-networking-converters",
-    categoryId: "middle-networking",
-    name: "Serialization и Converters",
+    moduleId: "middle-networking",
+    title: "Serialization и Converters",
     description: "Настройка сериализации и десериализации сетевых данных. Выбор библиотеки, описание форматов и обработка особенностей JSON-моделей.",
-    subtopics: [
+    lessons: [
       "Назначение ConverterFactory",
       "Gson",
       "Moshi",
@@ -1027,15 +1027,15 @@ export const middleSkills: Skill[] = [
       "Настройка форматов дат и специальных типов",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "middle-networking-errors",
-    categoryId: "middle-networking",
-    name: "Network Error Handling",
+    moduleId: "middle-networking",
+    title: "Network Error Handling",
     description: "Построение предсказуемой обработки сетевых ошибок: транспортные сбои, HTTP-ошибки, таймауты и ошибки бизнес-уровня API.",
-    subtopics: [
+    lessons: [
       "Различия транспортных и HTTP-ошибок",
       "HTTP status codes",
       "IOException и сетевые исключения",
@@ -1049,15 +1049,15 @@ export const middleSkills: Skill[] = [
       "Обработка отмены запросов",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "middle-networking-upload",
-    categoryId: "middle-networking",
-    name: "File Upload",
+    moduleId: "middle-networking",
+    title: "File Upload",
     description: "Загрузка файлов на сервер через HTTP: multipart-запросы, потоковая передача данных, отслеживание прогресса и отмена операций.",
-    subtopics: [
+    lessons: [
       "Multipart/form-data",
       "@Multipart и @Part",
       "RequestBody и MultipartBody",
@@ -1070,15 +1070,15 @@ export const middleSkills: Skill[] = [
       "Ограничения по размеру файлов",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "middle-networking-download",
-    categoryId: "middle-networking",
-    name: "File Download",
+    moduleId: "middle-networking",
+    title: "File Download",
     description: "Скачивание файлов из сети с контролем потребления памяти, отслеживанием прогресса и безопасным сохранением в файловую систему.",
-    subtopics: [
+    lessons: [
       "Получение файлов через HTTP",
       "ResponseBody и потоковое чтение",
       "Сохранение в файл без загрузки всего содержимого в память",
@@ -1092,15 +1092,15 @@ export const middleSkills: Skill[] = [
       "Обработка ошибок файловой системы",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "middle-networking-websocket",
-    categoryId: "middle-networking",
-    name: "WebSocket",
+    moduleId: "middle-networking",
+    title: "WebSocket",
     description: "Реализация двустороннего взаимодействия с сервером в реальном времени через WebSocket. Управление состоянием соединения, сообщениями и переподключением.",
-    subtopics: [
+    lessons: [
       "WebSocket и отличие от HTTP request-response",
       "WS и WSS",
       "Создание соединения через OkHttp",
@@ -1114,15 +1114,15 @@ export const middleSkills: Skill[] = [
       "Интеграция WebSocket с Flow",
     ],
     difficulty: "hard",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "middle-networking-cert",
-    categoryId: "middle-networking",
-    name: "TLS и Certificate Pinning Basics",
+    moduleId: "middle-networking",
+    title: "TLS и Certificate Pinning Basics",
     description: "Основы TLS-защиты сетевого взаимодействия и понимание certificate pinning. Оценка применимости и рисков закрепления сертификатов в мобильном приложении.",
-    subtopics: [
+    lessons: [
       "Роль TLS при HTTPS-соединении",
       "Проверка цепочки сертификатов",
       "Certificate Pinning",
@@ -1135,15 +1135,15 @@ export const middleSkills: Skill[] = [
       "Network Security Config",
     ],
     difficulty: "hard",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: false,
   },
   {
     id: "middle-networking-graphql",
-    categoryId: "middle-networking",
-    name: "GraphQL и Apollo",
+    moduleId: "middle-networking",
+    title: "GraphQL и Apollo",
     description: "Работа с GraphQL API в Android-приложениях через Apollo Kotlin: схемы, запросы и мутации, нормализованный кэш, обработка ошибок и обзор Ktor Client.",
-    subtopics: [
+    lessons: [
       "GraphQL vs REST",
       "Схема и операции",
       "Apollo Android",
@@ -1152,15 +1152,15 @@ export const middleSkills: Skill[] = [
       "Обработка ошибок GraphQL",
     ],
     difficulty: "medium",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: false,
   },
   {
     id: "middle-di-hilt",
-    categoryId: "middle-di",
-    name: "Hilt",
+    moduleId: "middle-di",
+    title: "Hilt",
     description: "Практическое применение Hilt для внедрения зависимостей в Android-приложения. Конфигурация компонентов, модулей и интеграция с AndroidX.",
-    subtopics: [
+    lessons: [
       "Архитектура Hilt и связь с Dagger",
       "@HiltAndroidApp",
       "@AndroidEntryPoint",
@@ -1174,15 +1174,15 @@ export const middleSkills: Skill[] = [
       "Ограничения и особенности Hilt",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "middle-di-dagger",
-    categoryId: "middle-di",
-    name: "Dagger",
+    moduleId: "middle-di",
+    title: "Dagger",
     description: "Работа с Dagger для построения графа зависимостей. Создание компонентов, модулей и управление временем жизни предоставляемых объектов.",
-    subtopics: [
+    lessons: [
       "Принципы compile-time DI",
       "Граф зависимостей",
       "@Component",
@@ -1196,15 +1196,15 @@ export const middleSkills: Skill[] = [
       "Диагностика ошибок графа зависимостей",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "middle-di-modules",
-    categoryId: "middle-di",
-    name: "DI Modules",
+    moduleId: "middle-di",
+    title: "DI Modules",
     description: "Организация DI-модулей для предоставления зависимостей, настройки интерфейсных связей и конфигурации графа объектов.",
-    subtopics: [
+    lessons: [
       "Назначение DI-модулей",
       "@Module",
       "@Provides",
@@ -1217,15 +1217,15 @@ export const middleSkills: Skill[] = [
       "Разделение модулей по функциональным областям",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "middle-di-scopes",
-    categoryId: "middle-di",
-    name: "DI Scopes",
+    moduleId: "middle-di",
+    title: "DI Scopes",
     description: "Управление временем жизни зависимостей через scope. Связь экземпляров объектов с жизненным циклом DI-компонентов.",
-    subtopics: [
+    lessons: [
       "Назначение Scope",
       "@Singleton",
       "@ActivityScoped",
@@ -1238,15 +1238,15 @@ export const middleSkills: Skill[] = [
       "Ошибки несовместимости scope",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "middle-di-inject",
-    categoryId: "middle-di",
-    name: "@Inject и Constructor Injection",
+    moduleId: "middle-di",
+    title: "@Inject и Constructor Injection",
     description: "Внедрение зависимостей через конструктор и другие точки инъекции. Построение графа зависимостей с минимальной связанностью компонентов.",
-    subtopics: [
+    lessons: [
       "@Inject constructor",
       "Constructor Injection",
       "Зависимости через параметры конструктора",
@@ -1259,15 +1259,15 @@ export const middleSkills: Skill[] = [
       "Ограничения и предпочтения разных способов инъекции",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "middle-di-provides",
-    categoryId: "middle-di",
-    name: "@Provides",
+    moduleId: "middle-di",
+    title: "@Provides",
     description: "Предоставление зависимостей через методы DI-модулей для типов с нестандартным созданием объектов и внешних библиотек.",
-    subtopics: [
+    lessons: [
       "@Provides",
       "Методы предоставления зависимостей",
       "Зависимости в параметрах @Provides",
@@ -1279,15 +1279,15 @@ export const middleSkills: Skill[] = [
       "Тестирование предоставляемых зависимостей",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "middle-di-binds",
-    categoryId: "middle-di",
-    name: "@Binds",
+    moduleId: "middle-di",
+    title: "@Binds",
     description: "Связывание абстракций с реализациями в Dagger и Hilt. Использование декларативных привязок для построения графа зависимостей.",
-    subtopics: [
+    lessons: [
       "@Binds",
       "Связывание интерфейса с реализацией",
       "Абстрактные методы в DI-модулях",
@@ -1298,15 +1298,15 @@ export const middleSkills: Skill[] = [
       "Множественные реализации и Qualifiers",
     ],
     difficulty: "medium",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "middle-di-koin",
-    categoryId: "middle-di",
-    name: "Koin",
+    moduleId: "middle-di",
+    title: "Koin",
     description: "Внедрение зависимостей на Kotlin DSL с помощью Koin: описание модулей, жизненный цикл зависимостей, интеграция с ViewModel и Compose, Koin Annotations и сравнение с Hilt.",
-    subtopics: [
+    lessons: [
       "Koin-модули",
       "single, factory, viewModel",
       "Получение зависимостей",
@@ -1315,15 +1315,15 @@ export const middleSkills: Skill[] = [
       "Koin vs Hilt",
     ],
     difficulty: "medium",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: false,
   },
   {
     id: "middle-test-unit",
-    categoryId: "middle-test",
-    name: "Unit Tests",
+    moduleId: "middle-test",
+    title: "Unit Tests",
     description: "Модульное тестирование бизнес-логики и Android-компонентов на JVM. Проектирование тестов с изоляцией зависимостей, использованием Robolectric и проверкой граничных сценариев.",
-    subtopics: [
+    lessons: [
       "Структура и организация Unit Tests",
       "Arrange-Act-Assert",
       "Тестирование бизнес-правил",
@@ -1338,15 +1338,15 @@ export const middleSkills: Skill[] = [
       "Robolectric для JVM-тестов с Android SDK",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "middle-test-coroutines",
-    categoryId: "middle-test",
-    name: "Coroutine и Flow Tests",
+    moduleId: "middle-test",
+    title: "Coroutine и Flow Tests",
     description: "Тестирование асинхронной логики, корутин и Flow с контролируемым временем выполнения, детерминированным управлением диспетчерами и проверкой эмиссий через Turbine.",
-    subtopics: [
+    lessons: [
       "kotlinx-coroutines-test",
       "runTest",
       "TestScope",
@@ -1362,15 +1362,15 @@ export const middleSkills: Skill[] = [
       "Turbine: test { }, awaitItem, awaitComplete, awaitError и cancelAndIgnoreRemainingEvents",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "middle-test-repository",
-    categoryId: "middle-test",
-    name: "Repository Tests",
+    moduleId: "middle-test",
+    title: "Repository Tests",
     description: "Проверка корректности слоя данных: взаимодействия с API и базой данных, преобразования моделей, кэширования и обработки ошибок.",
-    subtopics: [
+    lessons: [
       "Тестирование Repository отдельно от Android UI",
       "Fake Data Source",
       "Мокирование API",
@@ -1385,15 +1385,15 @@ export const middleSkills: Skill[] = [
       "Тестирование Offline First сценариев",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "middle-test-viewmodel",
-    categoryId: "middle-test",
-    name: "ViewModel Tests",
+    moduleId: "middle-test",
+    title: "ViewModel Tests",
     description: "Тестирование ViewModel: обработка пользовательских событий, переходы UI-состояний, асинхронные операции и одноразовые эффекты.",
-    subtopics: [
+    lessons: [
       "Подготовка ViewModel к тестированию",
       "Передача Fake и Mock зависимостей",
       "Подмена Dispatchers.Main",
@@ -1407,15 +1407,15 @@ export const middleSkills: Skill[] = [
       "Управление временем в coroutine tests",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "middle-test-ui",
-    categoryId: "middle-test",
-    name: "UI Tests",
+    moduleId: "middle-test",
+    title: "UI Tests",
     description: "Интеграционное тестирование пользовательского интерфейса Android. Проверка отображения, взаимодействий и основных пользовательских сценариев для Views и Compose.",
-    subtopics: [
+    lessons: [
       "Назначение UI Tests",
       "Espresso для View UI",
       "Compose UI Testing",
@@ -1429,15 +1429,15 @@ export const middleSkills: Skill[] = [
       "Screenshot Testing (базовое понимание)",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "middle-tools-gitflow",
-    categoryId: "middle-tools",
-    name: "Git Collaboration Workflow",
+    moduleId: "middle-tools",
+    title: "Git Collaboration Workflow",
     description: "Командная работа с Git: управление ветками, интеграция изменений, разрешение сложных конфликтов и участие в Code Review.",
-    subtopics: [
+    lessons: [
       "Ветвление в командной разработке",
       "Git Flow и альтернативные модели",
       "Feature, Release и Hotfix branches",
@@ -1452,15 +1452,15 @@ export const middleSkills: Skill[] = [
       "Работа с конфликтами при обновлении ветки",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: false,
   },
   {
     id: "middle-tools-kts",
-    categoryId: "middle-tools",
-    name: "Gradle Kotlin DSL",
+    moduleId: "middle-tools",
+    title: "Gradle Kotlin DSL",
     description: "Конфигурация Android-проектов через Kotlin DSL. Организация build-скриптов, настройка плагинов, зависимостей и задач Gradle.",
-    subtopics: [
+    lessons: [
       "Структура build.gradle.kts",
       "Kotlin DSL и Groovy DSL",
       "Type-safe accessors",
@@ -1477,15 +1477,15 @@ export const middleSkills: Skill[] = [
       "annotationProcessor vs kapt vs ksp: распознавание в legacy-проектах",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "middle-tools-r8",
-    categoryId: "middle-tools",
-    name: "R8",
+    moduleId: "middle-tools",
+    title: "R8",
     description: "Оптимизация Android-приложения перед выпуском: shrinking, obfuscation и оптимизация байткода с помощью R8.",
-    subtopics: [
+    lessons: [
       "Назначение R8",
       "Code shrinking",
       "Resource shrinking",
@@ -1500,15 +1500,15 @@ export const middleSkills: Skill[] = [
       "Диагностика ошибок после оптимизации",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "middle-tools-proguard",
-    categoryId: "middle-tools",
-    name: "ProGuard Rules и Compatibility",
+    moduleId: "middle-tools",
+    title: "ProGuard Rules и Compatibility",
     description: "Работа с правилами конфигурации ProGuard-формата в Android-проектах. Понимание совместимости библиотек и диагностика проблем после обфускации.",
-    subtopics: [
+    lessons: [
       "Назначение ProGuard configuration format",
       "proguard-rules.pro",
       "-keep и -keepclassmembers",
@@ -1521,15 +1521,15 @@ export const middleSkills: Skill[] = [
       "Совместимость правил с R8",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "middle-tools-profiler",
-    categoryId: "middle-tools",
-    name: "Android Studio Profiler",
+    moduleId: "middle-tools",
+    title: "Android Studio Profiler",
     description: "Поиск проблем производительности Android-приложений с помощью профилировщиков CPU, памяти и сети, а также анализа системных трассировок.",
-    subtopics: [
+    lessons: [
       "Назначение профилирования",
       "CPU Profiler",
       "System Trace",
@@ -1543,15 +1543,15 @@ export const middleSkills: Skill[] = [
       "Интерпретация результатов профилирования",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "middle-tools-crashlytics",
-    categoryId: "middle-tools",
-    name: "Firebase: Crashlytics, Analytics и сервисы",
+    moduleId: "middle-tools",
+    title: "Firebase: Crashlytics, Analytics и сервисы",
     description: "Мониторинг стабильности и продуктовой аналитики в production через экосистему Firebase: Crashlytics, Analytics events, Remote Config, FCM и Auth.",
-    subtopics: [
+    lessons: [
       "Интеграция Firebase Crashlytics",
       "Сбор crash reports",
       "Non-fatal exceptions",
@@ -1567,15 +1567,15 @@ export const middleSkills: Skill[] = [
       "Управление качеством релизов по crash metrics",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "middle-tools-google-play-services",
-    categoryId: "middle-tools",
-    name: "Google Play Services и SDK",
+    moduleId: "middle-tools",
+    title: "Google Play Services и SDK",
     description: "Интеграция ключевых клиентских SDK экосистемы Google Play: карты, геолокация, проверка доступности Play Services, встроенные покупки и монетизация.",
-    subtopics: [
+    lessons: [
       "Google Maps SDK и маркеры",
       "FusedLocationProvider",
       "Проверка наличия Google Play Services",
@@ -1583,15 +1583,15 @@ export const middleSkills: Skill[] = [
       "AdMob (обзорно)",
     ],
     difficulty: "medium",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "middle-tools-lint",
-    categoryId: "middle-tools",
-    name: "Static Analysis и Linters",
+    moduleId: "middle-tools",
+    title: "Static Analysis и Linters",
     description: "Автоматическая проверка качества и стиля кода в Android-проекте с помощью Android Lint, Ktlint и Detekt, работа с baseline и запуск проверок в CI.",
-    subtopics: [
+    lessons: [
       "Android Lint и baseline",
       "Ktlint",
       "Detekt и конфигурация правил",
@@ -1599,15 +1599,15 @@ export const middleSkills: Skill[] = [
       "Линт как CI-гейт",
     ],
     difficulty: "medium",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: false,
   },
   {
     id: "strong-kotlin-inline",
-    categoryId: "strong-kotlin",
-    name: "Inline и Bytecode",
+    moduleId: "strong-kotlin",
+    title: "Inline и Bytecode",
     description: "Продвинутое понимание инлайнинга Kotlin-функций: влияние на байткод, управление нелокальными возвратами и оптимизация функциональных абстракций.",
-    subtopics: [
+    lessons: [
       "Механизм inline на уровне компиляции",
       "Инлайнинг lambda-выражений",
       "noinline и ограничения инлайнинга параметров",
@@ -1620,15 +1620,15 @@ export const middleSkills: Skill[] = [
       "Когда inline ухудшает производительность",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: false,
   },
   {
     id: "strong-kotlin-reified",
-    categoryId: "strong-kotlin",
-    name: "Reified Advanced",
+    moduleId: "strong-kotlin",
+    title: "Reified Advanced",
     description: "Продвинутое применение reified generics для построения типобезопасных API, фабрик и обобщённых инструментов без явной передачи информации о типах.",
-    subtopics: [
+    lessons: [
       "Reified и ограничения JVM type erasure",
       "Проверка generic-типов в runtime",
       "Получение KClass и Java Class",
@@ -1641,15 +1641,15 @@ export const middleSkills: Skill[] = [
       "Альтернативы reified: KClass, Class и TypeToken",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "strong-kotlin-contracts",
-    categoryId: "strong-kotlin",
-    name: "Contracts Advanced",
+    moduleId: "strong-kotlin",
+    title: "Contracts Advanced",
     description: "Продвинутая работа с контрактами Kotlin для описания поведения функций и влияния этого поведения на анализ кода компилятором.",
-    subtopics: [
+    lessons: [
       "Структура contract { }",
       "Contract effects",
       "Returns и ReturnsNotNull",
@@ -1662,15 +1662,15 @@ export const middleSkills: Skill[] = [
       "Experimental API и совместимость контрактов",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: false,
   },
   {
     id: "strong-kotlin-delegation",
-    categoryId: "strong-kotlin",
-    name: "Delegation Advanced",
+    moduleId: "strong-kotlin",
+    title: "Delegation Advanced",
     description: "Продвинутое делегирование классов и свойств: создание собственных делегатов, управление доступом к значениям и повторное использование поведения.",
-    subtopics: [
+    lessons: [
       "ReadOnlyProperty и ReadWriteProperty",
       "Реализация getValue и setValue",
       "Делегирование с использованием KProperty",
@@ -1683,15 +1683,15 @@ export const middleSkills: Skill[] = [
       "Ограничения и стоимость пользовательских делегатов",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "strong-kotlin-dsl",
-    categoryId: "strong-kotlin",
-    name: "Advanced Kotlin DSL",
+    moduleId: "strong-kotlin",
+    title: "Advanced Kotlin DSL",
     description: "Проектирование сложных типобезопасных DSL с вложенными контекстами, контролем областей видимости и композициями builder-компонентов.",
-    subtopics: [
+    lessons: [
       "Архитектура типобезопасных DSL",
       "Lambda with receiver",
       "Вложенные receiver-контексты",
@@ -1705,15 +1705,15 @@ export const middleSkills: Skill[] = [
       "Ошибки типобезопасности и удобства использования DSL",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "strong-kotlin-reflection",
-    categoryId: "strong-kotlin",
-    name: "Reflection Advanced",
+    moduleId: "strong-kotlin",
+    title: "Reflection Advanced",
     description: "Работа с Kotlin Reflection API для анализа типов, свойств и функций во время выполнения, динамического вызова методов и построения метапрограммных инструментов.",
-    subtopics: [
+    lessons: [
       "KCallable и иерархия reflection-интерфейсов",
       "KFunction и вызов функций",
       "KProperty и управление свойствами",
@@ -1727,15 +1727,15 @@ export const middleSkills: Skill[] = [
       "Ограничения reflection в Kotlin Multiplatform",
     ],
     difficulty: "hard",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "strong-kotlin-kclass",
-    categoryId: "strong-kotlin",
-    name: "KClass и Runtime Type Information",
+    moduleId: "strong-kotlin",
+    title: "KClass и Runtime Type Information",
     description: "Работа с метаданными классов Kotlin в runtime. Исследование структуры типов, наследования, свойств, функций и аннотаций через KClass.",
-    subtopics: [
+    lessons: [
       "Получение KClass через ::class",
       "qualifiedName и simpleName",
       "members и declaredMembers",
@@ -1749,15 +1749,15 @@ export const middleSkills: Skill[] = [
       "Ограничения получения generic type information",
     ],
     difficulty: "medium",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "strong-kotlin-value",
-    categoryId: "strong-kotlin",
-    name: "Value Classes",
+    moduleId: "strong-kotlin",
+    title: "Value Classes",
     description: "Использование value class для создания типобезопасных обёрток над значениями и понимание особенностей их представления в памяти и JVM bytecode.",
-    subtopics: [
+    lessons: [
       "Объявление value class",
       "Сравнение value class и data class",
       "Inline class как устаревшее название и синтаксис",
@@ -1771,15 +1771,15 @@ export const middleSkills: Skill[] = [
       "Ограничения и особенности Kotlin Multiplatform",
     ],
     difficulty: "medium",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: true,
   },
   {
     id: "strong-flow-shared",
-    categoryId: "strong-flow",
-    name: "SharedFlow Advanced",
+    moduleId: "strong-flow",
+    title: "SharedFlow Advanced",
     description: "Продвинутое управление горячими потоками: стратегии доставки значений, буферизация, replay и поведение при разном количестве подписчиков.",
-    subtopics: [
+    lessons: [
       "Внутренняя модель SharedFlow",
       "replay и replayCache",
       "extraBufferCapacity",
@@ -1794,15 +1794,15 @@ export const middleSkills: Skill[] = [
       "Надёжность доставки UI-событий",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: false,
   },
   {
     id: "strong-flow-state",
-    categoryId: "strong-flow",
-    name: "StateFlow Advanced",
+    moduleId: "strong-flow",
+    title: "StateFlow Advanced",
     description: "Продвинутая работа с состоянием через StateFlow: управление временем жизни общего потока, оптимизация обновлений и композиция нескольких источников состояния.",
-    subtopics: [
+    lessons: [
       "StateFlow и механизм conflation",
       "Equality-based conflation",
       "update и конкурентное изменение состояния",
@@ -1817,15 +1817,15 @@ export const middleSkills: Skill[] = [
       "Типичные ошибки при использовании StateFlow в ViewModel",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "strong-flow-buffer",
-    categoryId: "strong-flow",
-    name: "Flow Buffering",
+    moduleId: "strong-flow",
+    title: "Flow Buffering",
     description: "Управление производительностью и взаимодействием producer-consumer в Flow с помощью буферизации, параллельной обработки и стратегий обработки промежуточных значений.",
-    subtopics: [
+    lessons: [
       "Принцип backpressure",
       "buffer()",
       "Buffer capacity",
@@ -1839,15 +1839,15 @@ export const middleSkills: Skill[] = [
       "Когда буферизация ухудшает производительность",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "strong-flow-conflate",
-    categoryId: "strong-flow",
-    name: "Conflate и Latest Operators",
+    moduleId: "strong-flow",
+    title: "Conflate и Latest Operators",
     description: "Управление потоком данных при медленном потребителе. Выбор стратегии пропуска промежуточных значений или отмены устаревших операций.",
-    subtopics: [
+    lessons: [
       "conflate()",
       "Отличие conflate от buffer()",
       "collectLatest",
@@ -1862,15 +1862,15 @@ export const middleSkills: Skill[] = [
       "Выбор подходящего оператора для конкретной задачи",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "strong-flow-select",
-    categoryId: "strong-flow",
-    name: "Select Expression",
+    moduleId: "strong-flow",
+    title: "Select Expression",
     description: "Выбор первого доступного результата из нескольких асинхронных источников с помощью select. Координация каналов и Deferred в конкурентных сценариях.",
-    subtopics: [
+    lessons: [
       "Принцип работы select { }",
       "SelectClause",
       "onReceive и onReceiveCatching",
@@ -1884,15 +1884,15 @@ export const middleSkills: Skill[] = [
       "Практические сценарии конкурентной координации",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "strong-flow-channels",
-    categoryId: "strong-flow",
-    name: "Channels Advanced",
+    moduleId: "strong-flow",
+    title: "Channels Advanced",
     description: "Продвинутая координация корутин через каналы: организация очередей сообщений, конкурентных производителей и потребителей и управление завершением передачи данных.",
-    subtopics: [
+    lessons: [
       "Channel capacity и стратегии буферизации",
       "Channel factory и конфигурация канала",
       "Producer-consumer architecture",
@@ -1909,15 +1909,15 @@ export const middleSkills: Skill[] = [
       "План замены legacy-конкурентности на корутины/Flow",
     ],
     difficulty: "hard",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "strong-flow-actor",
-    categoryId: "strong-flow",
-    name: "Actor Model",
+    moduleId: "strong-flow",
+    title: "Actor Model",
     description: "Применение модели Actor для последовательной обработки сообщений и изоляции изменяемого состояния. Построение конкурентных компонентов на основе Channel и Structured Concurrency.",
-    subtopics: [
+    lessons: [
       "Принцип Actor Model",
       "Актор как изолированный исполнитель",
       "Обработка сообщений через Channel",
@@ -1932,15 +1932,15 @@ export const middleSkills: Skill[] = [
       "Ограничения и сценарии применения",
     ],
     difficulty: "hard",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "strong-compose-composition",
-    categoryId: "strong-compose",
-    name: "Composition Internals",
+    moduleId: "strong-compose",
+    title: "Composition Internals",
     description: "Углублённое понимание механизма композиции Jetpack Compose: построение дерева UI, группы композиции, управление слотами и взаимодействие с Recomposer.",
-    subtopics: [
+    lessons: [
       "Composition и её жизненный цикл",
       "Composition phases",
       "Composable functions и compiler transformations",
@@ -1955,15 +1955,15 @@ export const middleSkills: Skill[] = [
       "Ограничения и изменчивость внутренних API Compose",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: false,
   },
   {
     id: "strong-compose-recomposition",
-    categoryId: "strong-compose",
-    name: "Recomposition Advanced",
+    moduleId: "strong-compose",
+    title: "Recomposition Advanced",
     description: "Глубокое понимание механизма рекомпозиции: инвалидация участков Composition, управление restart scopes и оптимизация повторного выполнения composable-функций.",
-    subtopics: [
+    lessons: [
       "Механизм Recomposition",
       "Invalidation и restart scopes",
       "Restartable и skippable composables",
@@ -1978,15 +1978,15 @@ export const middleSkills: Skill[] = [
       "Инструменты диагностики Compose Compiler",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "strong-compose-snapshot",
-    categoryId: "strong-compose",
-    name: "Snapshot System",
+    moduleId: "strong-compose",
+    title: "Snapshot System",
     description: "Внутренний механизм наблюдаемого состояния Compose. Понимание snapshot isolation, чтения и записи состояния, синхронизации изменений и инвалидации композиции.",
-    subtopics: [
+    lessons: [
       "Snapshot System",
       "Snapshot state objects",
       "MutableState и SnapshotMutableState",
@@ -2002,15 +2002,15 @@ export const middleSkills: Skill[] = [
       "Взаимодействие Snapshot System и Recomposition",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: false,
   },
   {
     id: "strong-compose-stability",
-    categoryId: "strong-compose",
-    name: "Stability и Skipping",
+    moduleId: "strong-compose",
+    title: "Stability и Skipping",
     description: "Анализ стабильности типов и функций в Compose. Понимание правил сравнения параметров, пропуска рекомпозиции и влияния модели данных на производительность UI.",
-    subtopics: [
+    lessons: [
       "Понятие Stability в Compose",
       "Stable и Unstable types",
       "@Stable",
@@ -2026,15 +2026,15 @@ export const middleSkills: Skill[] = [
       "Типичные ошибки при ручной разметке стабильности",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "strong-compose-derived",
-    categoryId: "strong-compose",
-    name: "DerivedStateOf",
+    moduleId: "strong-compose",
+    title: "DerivedStateOf",
     description: "Оптимизация производных состояний в Compose. Управление частотой уведомления подписчиков и отделение частых изменений исходных данных от значимых UI-обновлений.",
-    subtopics: [
+    lessons: [
       "Назначение derivedStateOf",
       "Создание производного состояния",
       "Snapshot observation",
@@ -2048,15 +2048,15 @@ export const middleSkills: Skill[] = [
       "Диагностика неоправданного использования",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "strong-compose-layouts",
-    categoryId: "strong-compose",
-    name: "Custom Layouts и Modifiers",
+    moduleId: "strong-compose",
+    title: "Custom Layouts и Modifiers",
     description: "Создание собственных layout-компонентов и модификаторов Compose. Управление измерением, размещением, constraints и этапами отрисовки.",
-    subtopics: [
+    lessons: [
       "Custom Layout через Layout composable",
       "Measurable и Placeable",
       "Constraints и ограничения измерения",
@@ -2072,15 +2072,15 @@ export const middleSkills: Skill[] = [
       "Ограничения повторного измерения компонентов",
     ],
     difficulty: "hard",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "strong-arch-clean",
-    categoryId: "strong-arch",
-    name: "Clean Architecture",
+    moduleId: "strong-arch",
+    title: "Clean Architecture",
     description: "Проектирование Android-приложений по принципам Clean Architecture. Управление зависимостями между слоями, изоляция бизнес-правил и организация границ модулей.",
-    subtopics: [
+    lessons: [
       "Основные принципы Clean Architecture",
       "Presentation, Domain и Data layers",
       "Dependency Rule",
@@ -2096,15 +2096,15 @@ export const middleSkills: Skill[] = [
       "Практические компромиссы Clean Architecture",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "strong-arch-feature",
-    categoryId: "strong-arch",
-    name: "Feature Modules",
+    moduleId: "strong-arch",
+    title: "Feature Modules",
     description: "Проектирование модульной структуры приложения вокруг функциональных областей. Определение публичных API фич, зависимостей и границ ответственности между модулями.",
-    subtopics: [
+    lessons: [
       "Feature-based modularization",
       "Границы функциональных модулей",
       "Разделение API и Implementation",
@@ -2119,15 +2119,15 @@ export const middleSkills: Skill[] = [
       "Принципы масштабирования модульной структуры",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "strong-arch-multi",
-    categoryId: "strong-arch",
-    name: "Multi-module Architecture",
+    moduleId: "strong-arch",
+    title: "Multi-module Architecture",
     description: "Проектирование и поддержка многомодульных приложений. Управление графом зависимостей, изоляцией реализации, временем сборки и масштабированием кодовой базы.",
-    subtopics: [
+    lessons: [
       "Причины перехода к мультимодульной архитектуре",
       "Application, Feature и Core Modules",
       "Группировка модулей по ответственности",
@@ -2143,15 +2143,15 @@ export const middleSkills: Skill[] = [
       "Стратегии миграции монолитного модуля",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "strong-arch-solid",
-    categoryId: "strong-arch",
-    name: "SOLID Principles",
+    moduleId: "strong-arch",
+    title: "SOLID Principles",
     description: "Применение принципов SOLID при проектировании Android-приложений. Управление связностью, расширяемостью и зависимостями между компонентами.",
-    subtopics: [
+    lessons: [
       "Single Responsibility Principle",
       "Open-Closed Principle",
       "Liskov Substitution Principle",
@@ -2167,15 +2167,15 @@ export const middleSkills: Skill[] = [
       "Компромиссы между гибкостью и сложностью архитектуры",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "strong-arch-ddd",
-    categoryId: "strong-arch",
-    name: "DDD Basics",
+    moduleId: "strong-arch",
+    title: "DDD Basics",
     description: "Основы Domain-Driven Design: моделирование предметной области, выделение бизнес-понятий и организация доменной логики вокруг предметных правил.",
-    subtopics: [
+    lessons: [
       "Назначение Domain-Driven Design",
       "Ubiquitous Language",
       "Domain Model",
@@ -2190,15 +2190,15 @@ export const middleSkills: Skill[] = [
       "Применение DDD в мобильных приложениях",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "strong-arch-convention-plugins",
-    categoryId: "strong-arch",
-    name: "Convention Plugins и Build Logic",
+    moduleId: "strong-arch",
+    title: "Convention Plugins и Build Logic",
     description: "Централизация конфигурации сборки многомодульного Android-проекта через build-logic, convention plugins, version catalogs и строгие границы модулей.",
-    subtopics: [
+    lessons: [
       "build-logic модуль",
       "convention plugins",
       "version catalogs в многомодульном проекте",
@@ -2207,15 +2207,15 @@ export const middleSkills: Skill[] = [
       "переиспользование конфигурации между приложениями",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "strong-arch-java-migration",
-    categoryId: "strong-arch",
-    name: "Миграция Java → Kotlin (playbook)",
+    moduleId: "strong-arch",
+    title: "Миграция Java → Kotlin (playbook)",
     description: "Постепенная конвертация Java-модулей в Kotlin: стратегия, инструменты, смешанные модули и сохранение совместимости.",
-    subtopics: [
+    lessons: [
       "Автоматическая конвертация (Convert Java to Kotlin) и её ограничения",
       "Ручная доработка после конвертации",
       "@file:JvmName и согласованность имён",
@@ -2228,15 +2228,15 @@ export const middleSkills: Skill[] = [
       "Метрики покрытия Kotlin (% модулей/файлов)",
     ],
     difficulty: "hard",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "strong-data-remote",
-    categoryId: "strong-data",
-    name: "RemoteMediator",
+    moduleId: "strong-data",
+    title: "RemoteMediator",
     description: "Реализация сетевой пагинации с локальным кэшированием через Room и Paging 3. Координация загрузки удалённых страниц, обновления базы и выдачи данных в UI.",
-    subtopics: [
+    lessons: [
       "Назначение RemoteMediator",
       "Интеграция RemoteMediator и Pager",
       "RemoteMediator.initialize()",
@@ -2253,15 +2253,15 @@ export const middleSkills: Skill[] = [
       "Тестирование RemoteMediator",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "strong-data-proto",
-    categoryId: "strong-data",
-    name: "Proto DataStore",
+    moduleId: "strong-data",
+    title: "Proto DataStore",
     description: "Использование Proto DataStore для типобезопасного хранения структурированных данных. Управление схемами Protocol Buffers, сериализацией и эволюцией формата.",
-    subtopics: [
+    lessons: [
       "Принцип работы Proto DataStore",
       "Protocol Buffers",
       "Описание схемы .proto",
@@ -2277,15 +2277,15 @@ export const middleSkills: Skill[] = [
       "Тестирование сериализации и миграций",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "strong-data-sync",
-    categoryId: "strong-data",
-    name: "Data Synchronization",
+    moduleId: "strong-data",
+    title: "Data Synchronization",
     description: "Проектирование механизмов синхронизации локального и удалённого состояния. Организация полного и инкрементального обмена данными, очередей операций и повторного выполнения.",
-    subtopics: [
+    lessons: [
       "Архитектура синхронизации данных",
       "Pull и Push synchronization",
       "Full synchronization",
@@ -2302,15 +2302,15 @@ export const middleSkills: Skill[] = [
       "Мониторинг и диагностика процесса синхронизации",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "strong-data-conflict",
-    categoryId: "strong-data",
-    name: "Conflict Resolution",
+    moduleId: "strong-data",
+    title: "Conflict Resolution",
     description: "Проектирование стратегий обнаружения и разрешения конфликтов между локальными и удалёнными изменениями данных. Обеспечение согласованности и предсказуемости синхронизации.",
-    subtopics: [
+    lessons: [
       "Причины возникновения конфликтов",
       "Обнаружение конфликтующих изменений",
       "Last-write-wins",
@@ -2326,15 +2326,15 @@ export const middleSkills: Skill[] = [
       "Тестирование конфликтных сценариев",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "strong-security-keystore",
-    categoryId: "strong-security",
-    name: "Android Keystore",
+    moduleId: "strong-security",
+    title: "Android Keystore",
     description: "Управление криптографическими ключами через Android Keystore System. Генерация, использование и защита ключей с учётом возможностей аппаратного обеспечения.",
-    subtopics: [
+    lessons: [
       "Архитектура Android Keystore System",
       "KeyStore API",
       "Генерация ключей через KeyGenerator",
@@ -2351,15 +2351,15 @@ export const middleSkills: Skill[] = [
       "Ротация и удаление ключей",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "strong-security-encryption",
-    categoryId: "strong-security",
-    name: "Data Encryption",
+    moduleId: "strong-security",
+    title: "Data Encryption",
     description: "Практическое применение криптографии для защиты данных приложения. Выбор алгоритмов, управление ключами и безопасное шифрование данных на устройстве.",
-    subtopics: [
+    lessons: [
       "Симметричное и асимметричное шифрование",
       "AES-GCM",
       "Authenticated Encryption",
@@ -2376,15 +2376,15 @@ export const middleSkills: Skill[] = [
       "EncryptedSharedPreferences и EncryptedFile как legacy API",
     ],
     difficulty: "hard",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "strong-security-ssl",
-    categoryId: "strong-security",
-    name: "TLS и Network Security",
+    moduleId: "strong-security",
+    title: "TLS и Network Security",
     description: "Продвинутая настройка сетевой безопасности Android-приложений. Управление доверенными сертификатами, TLS-конфигурацией, защитой соединений от атак посредника и проверкой целостности через Play Integrity API.",
-    subtopics: [
+    lessons: [
       "Модель доверия TLS",
       "Certificate Chain Validation",
       "Trust Anchors",
@@ -2402,15 +2402,15 @@ export const middleSkills: Skill[] = [
       "Диагностика TLS-ошибок",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "strong-security-biometric",
-    categoryId: "strong-security",
-    name: "BiometricPrompt Advanced",
+    moduleId: "strong-security",
+    title: "BiometricPrompt Advanced",
     description: "Интеграция биометрической аутентификации с криптографическими операциями. Использование аппаратно защищённых ключей и настройка требований к аутентификации пользователя.",
-    subtopics: [
+    lessons: [
       "Архитектура AndroidX Biometric",
       "BiometricPrompt",
       "BiometricManager и проверка доступности",
@@ -2427,15 +2427,15 @@ export const middleSkills: Skill[] = [
       "Безопасное хранение пользовательских секретов",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "strong-perf-jank",
-    categoryId: "strong-perf",
-    name: "Jank и Frame Rendering",
+    moduleId: "strong-perf",
+    title: "Jank и Frame Rendering",
     description: "Диагностика и устранение задержек отрисовки интерфейса. Анализ frame rendering pipeline, времени выполнения UI-операций и причин пропуска кадров.",
-    subtopics: [
+    lessons: [
       "Frame rendering pipeline",
       "VSync и Choreographer",
       "Frame budget и refresh rate",
@@ -2452,15 +2452,15 @@ export const middleSkills: Skill[] = [
       "Оптимизация анимаций и прокрутки",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "strong-perf-startup",
-    categoryId: "strong-perf",
-    name: "App Startup Optimization",
+    moduleId: "strong-perf",
+    title: "App Startup Optimization",
     description: "Оптимизация времени запуска Android-приложений. Анализ холодного, тёплого и горячего запуска, устранение лишней инициализации и измерение startup latency.",
-    subtopics: [
+    lessons: [
       "Cold, Warm и Hot startup",
       "Startup lifecycle",
       "Измерение времени запуска",
@@ -2477,15 +2477,15 @@ export const middleSkills: Skill[] = [
       "Влияние Baseline Profiles на запуск",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "strong-perf-memory",
-    categoryId: "strong-perf",
-    name: "Memory Leaks и Memory Management",
+    moduleId: "strong-perf",
+    title: "Memory Leaks и Memory Management",
     description: "Поиск и устранение утечек памяти и избыточного потребления ресурсов. Анализ жизненного цикла объектов, ссылок, heap dumps и allocation patterns.",
-    subtopics: [
+    lessons: [
       "Модель памяти Android-приложения",
       "Heap и объекты JVM",
       "Garbage Collection",
@@ -2503,15 +2503,15 @@ export const middleSkills: Skill[] = [
       "Оптимизация потребления памяти",
     ],
     difficulty: "hard",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "strong-perf-macro",
-    categoryId: "strong-perf",
-    name: "Macrobenchmark",
+    moduleId: "strong-perf",
+    title: "Macrobenchmark",
     description: "Измерение производительности пользовательских сценариев на уровне приложения. Построение воспроизводимых benchmark-тестов и анализ результатов оптимизации.",
-    subtopics: [
+    lessons: [
       "Назначение Macrobenchmark",
       "Настройка benchmark-модуля",
       "MacrobenchmarkRule",
@@ -2528,15 +2528,15 @@ export const middleSkills: Skill[] = [
       "Анализ и интерпретация результатов",
     ],
     difficulty: "hard",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "strong-perf-baseline",
-    categoryId: "strong-perf",
-    name: "Baseline Profiles",
+    moduleId: "strong-perf",
+    title: "Baseline Profiles",
     description: "Оптимизация выполнения критических пользовательских сценариев с помощью Baseline Profiles. Генерация профилей, интеграция в сборку и измерение влияния на производительность.",
-    subtopics: [
+    lessons: [
       "ART и профильная оптимизация",
       "Назначение Baseline Profiles",
       "Сценарии для генерации профилей",
@@ -2553,7 +2553,7 @@ export const middleSkills: Skill[] = [
       "Ограничения и типичные ошибки генерации",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
 ];

@@ -1,12 +1,12 @@
-import type { Skill } from "./types";
+import type { Topic } from "./types";
 
-export const curriculumGapSkills: Skill[] = [
+export const curriculumGapTopics: Topic[] = [
   {
     id: "junior-data-paging",
-    categoryId: "junior-data",
-    name: "Paging Basics",
+    moduleId: "junior-data",
+    title: "Paging Basics",
     description: "Пагинация ленточных списков: PagingSource, PagingConfig, LoadState и интеграция с RecyclerView и Compose.",
-    subtopics: [
+    lessons: [
       "Зачем нужна пагинация",
       "PagingSource и PagingData",
       "PagingConfig: pageSize и prefetchDistance",
@@ -15,15 +15,15 @@ export const curriculumGapSkills: Skill[] = [
       "Ошибки и retry",
     ],
     difficulty: "medium",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: false,
   },
   {
     id: "junior-tools-communication",
-    categoryId: "junior-tools",
-    name: "Инженерная коммуникация",
+    moduleId: "junior-tools",
+    title: "Инженерная коммуникация",
     description: "Работа с задачей, code review, вопросы команде, оценка и документирование решений.",
-    subtopics: [
+    lessons: [
       "Git-ветки и code review",
       "Работа с задачей и требованиями",
       "Вопросы и уточнения у команды",
@@ -32,15 +32,15 @@ export const curriculumGapSkills: Skill[] = [
       "Разбор инцидентов",
     ],
     difficulty: "easy",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "middle-kotlin-jvm",
-    categoryId: "middle-kotlin",
-    name: "JVM Runtime",
+    moduleId: "middle-kotlin",
+    title: "JVM Runtime",
     description: "JVM memory model, сборка мусора, байткод, JIT и стоимость Java-структур в Kotlin-приложении.",
-    subtopics: [
+    lessons: [
       "JVM memory model: heap и stack",
       "Garbage Collector basics",
       "Байткод и JIT",
@@ -49,15 +49,15 @@ export const curriculumGapSkills: Skill[] = [
       "Профилирование JVM-приложений",
     ],
     difficulty: "hard",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: false,
   },
   {
     id: "middle-arch-algorithms",
-    categoryId: "middle-arch",
-    name: "Алгоритмы и паттерны",
+    moduleId: "middle-arch",
+    title: "Алгоритмы и паттерны",
     description: "Практическая сложность алгоритмов, структуры данных и паттерны проектирования в Android-коде.",
-    subtopics: [
+    lessons: [
       "Сложность O() и выбор структуры",
       "Hash map и коллизии",
       "Деревья и графы на практике",
@@ -66,15 +66,15 @@ export const curriculumGapSkills: Skill[] = [
       "Trade-offs алгоритмических решений",
     ],
     difficulty: "hard",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "middle-components-internals",
-    categoryId: "middle-components",
-    name: "Android Internals",
+    moduleId: "middle-components",
+    title: "Android Internals",
     description: "Процессы приложения, Binder, Main Looper и управление памятью на уровне платформы.",
-    subtopics: [
+    lessons: [
       "Процессы приложения и Zygote",
       "Binder и IPC",
       "Main Looper и MessageQueue",
@@ -83,15 +83,15 @@ export const curriculumGapSkills: Skill[] = [
       "Диагностика через adb и dumpsys",
     ],
     difficulty: "hard",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: false,
   },
   {
     id: "middle-ui-accessibility",
-    categoryId: "middle-ui",
-    name: "Adaptive UI и Accessibility",
+    moduleId: "middle-ui",
+    title: "Adaptive UI и Accessibility",
     description: "Semantics, TalkBack, адаптивные layout, multi-window, foldables, локализация и RTL.",
-    subtopics: [
+    lessons: [
       "Semantics и content description",
       "TalkBack и навигация",
       "Размеры, контраст и touch targets",
@@ -100,15 +100,15 @@ export const curriculumGapSkills: Skill[] = [
       "Локализация и RTL",
     ],
     difficulty: "medium",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: false,
   },
   {
     id: "middle-arch-system-design",
-    categoryId: "middle-arch",
-    name: "System Design",
+    moduleId: "middle-arch",
+    title: "System Design",
     description: "Проектирование мобильной системы: требования, границы компонентов, протоколы, offline и trade-offs.",
-    subtopics: [
+    lessons: [
       "Требования и ограничения системы",
       "Компоненты и границы сервисов",
       "Клиент-серверный протокол и API",
@@ -117,15 +117,15 @@ export const curriculumGapSkills: Skill[] = [
       "Trade-offs и обоснование решения",
     ],
     difficulty: "hard",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: false,
   },
   {
     id: "middle-tools-ownership",
-    categoryId: "middle-tools",
-    name: "Debugging и Ownership",
+    moduleId: "middle-tools",
+    title: "Debugging и Ownership",
     description: "Владение функциональностью от требования до релиза, code review, production-инциденты и метрики.",
-    subtopics: [
+    lessons: [
       "Владение фичей от требования до релиза",
       "Code review и качество кода",
       "Диагностика production-инцидентов",
@@ -134,15 +134,15 @@ export const curriculumGapSkills: Skill[] = [
       "Технический долг и приоритизация",
     ],
     difficulty: "medium",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: false,
   },
   {
     id: "middle-tools-ondevice-ai",
-    categoryId: "middle-tools",
-    name: "On-device AI и ML",
+    moduleId: "middle-tools",
+    title: "On-device AI и ML",
     description: "Локальный инференс, ML Kit, LiteRT, ограничения памяти и приватность AI-фичи.",
-    subtopics: [
+    lessons: [
       "On-device vs cloud inference",
       "ML Kit и готовые модели",
       "LiteRT/TFLite и интеграция модели",
@@ -151,15 +151,15 @@ export const curriculumGapSkills: Skill[] = [
       "AI-фича в архитектуре приложения",
     ],
     difficulty: "hard",
-    sortOrder: 10,
+    order: 10,
     requiredForLevelUp: false,
   },
   {
     id: "senior-platform-background",
-    categoryId: "senior-platform",
-    name: "Background Execution",
+    moduleId: "senior-platform",
+    title: "Background Execution",
     description: "Ограничения фоновой работы ОС, WorkManager, foreground services, Doze и энергопотребление.",
-    subtopics: [
+    lessons: [
       "Ограничения фоновой работы ОС",
       "WorkManager и JobScheduler",
       "Foreground services и уведомления",
@@ -168,15 +168,15 @@ export const curriculumGapSkills: Skill[] = [
       "Надёжность фоновых сценариев",
     ],
     difficulty: "hard",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: true,
   },
   {
     id: "senior-data-pagination",
-    categoryId: "senior-data",
-    name: "Pagination at Scale",
+    moduleId: "senior-data",
+    title: "Pagination at Scale",
     description: "Курсорная и offset-пагинация, согласованность страниц, конкурентные обновления и масштабирование.",
-    subtopics: [
+    lessons: [
       "Курсорная и offset-пагинация",
       "Согласованность страниц",
       "Конкурентные обновления",
@@ -185,15 +185,15 @@ export const curriculumGapSkills: Skill[] = [
       "Тестирование пагинации",
     ],
     difficulty: "hard",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "senior-arch-leadership",
-    categoryId: "senior-arch",
-    name: "Technical Leadership",
+    moduleId: "senior-arch",
+    title: "Technical Leadership",
     description: "Техническое лидерство, менторство, архитектурные решения и развитие инженерной культуры.",
-    subtopics: [
+    lessons: [
       "Техническое лидерство и влияние",
       "Менторство и code review",
       "Принятие архитектурных решений",
@@ -202,15 +202,15 @@ export const curriculumGapSkills: Skill[] = [
       "Развитие инженерной культуры",
     ],
     difficulty: "hard",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "senior-arch-product-evolution",
-    categoryId: "senior-arch",
-    name: "Product Evolution",
+    moduleId: "senior-arch",
+    title: "Product Evolution",
     description: "Эволюция продукта и платформы, обратная совместимость, миграции и стратегия развития API.",
-    subtopics: [
+    lessons: [
       "Эволюция продукта и платформы",
       "Обратная совместимость",
       "Миграции и deprecation",
@@ -219,15 +219,15 @@ export const curriculumGapSkills: Skill[] = [
       "Стратегия развития API",
     ],
     difficulty: "hard",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: true,
   },
   {
     id: "senior-platform-ai-product",
-    categoryId: "senior-platform",
-    name: "AI Product Engineering",
+    moduleId: "senior-platform",
+    title: "AI Product Engineering",
     description: "AI-фичи на клиенте, эксперименты, телеметрия, приватность и гибридный on-device/cloud инференс.",
-    subtopics: [
+    lessons: [
       "AI-фичи и пользовательская ценность",
       "Клиентская AI-архитектура",
       "Эксперименты и feature flags",
@@ -236,7 +236,7 @@ export const curriculumGapSkills: Skill[] = [
       "Гибридные on-device/cloud сценарии",
     ],
     difficulty: "hard",
-    sortOrder: 10,
+    order: 10,
     requiredForLevelUp: true,
   },
 ];

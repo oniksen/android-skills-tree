@@ -1,12 +1,12 @@
-import type { Skill } from "./types";
+import type { Topic } from "./types";
 
-export const enterpriseSkills: Skill[] = [
+export const enterpriseTopics: Topic[] = [
   {
     id: "special-enterprise-junior",
-    categoryId: "enterprise-junior-core",
-    name: "Enterprise Android: основы",
+    moduleId: "enterprise-junior-core",
+    title: "Enterprise Android: основы",
     description: "Managed configuration, корпоративное распространение и базовые ограничения устройства.",
-    subtopics: [
+    lessons: [
       "Чем корпоративная установка приложения отличается от публикации через consume…",
       "Что такое managed device и managed profile",
       "Для чего нужны managed app configurations",
@@ -14,15 +14,15 @@ export const enterpriseSkills: Skill[] = [
       "Что такое kiosk mode на концептуальном уровне",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "special-enterprise-middle",
-    categoryId: "enterprise-middle-core",
-    name: "Device management и enterprise deployment",
+    moduleId: "enterprise-middle-core",
+    title: "Device management и enterprise deployment",
     description: "Android Enterprise management modes, policy application, kiosk, rollout и поддержка парка устройств.",
-    subtopics: [
+    lessons: [
       "Чем Device Owner отличается от Profile Owner",
       "Какие задачи решает Android Management API/EMM и какие ограничения остаются у…",
       "Как получать и применять managed configurations",
@@ -32,15 +32,15 @@ export const enterpriseSkills: Skill[] = [
       "Как обеспечить update и rollback на устройствах с ограниченной доступностью п…",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "special-enterprise-senior",
-    categoryId: "enterprise-senior-core",
-    name: "Enterprise fleet architecture и compliance",
+    moduleId: "enterprise-senior-core",
+    title: "Enterprise fleet architecture и compliance",
     description: "Управление большим парком, политиками, rollout, observability и recovery с учетом compliance/security.",
-    subtopics: [
+    lessons: [
       "Как спроектировать lifecycle приложения на fully managed и corporate-owned pe…",
       "Как организовать staged rollout и rollback для парка устройств с ограниченной…",
       "Как обеспечить удаленную диагностику и observability без чрезмерного сбора да…",
@@ -50,7 +50,7 @@ export const enterpriseSkills: Skill[] = [
       "Как согласовать device management, application security и privacy requirements",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
 ];

@@ -1,12 +1,12 @@
-import type { Skill } from "./types";
+import type { Topic } from "./types";
 
-export const juniorSkills: Skill[] = [
+export const juniorTopics: Topic[] = [
   {
     id: "junior-osnovy-perem",
-    categoryId: "junior-osnovy",
-    name: "Переменные",
+    moduleId: "junior-osnovy",
+    title: "Переменные",
     description: "Объявление и использование переменных и констант. Область видимости, инициализация и правила именования.",
-    subtopics: [
+    lessons: [
       "val vs var",
       "Объявление и инициализация",
       "Константы (const val)",
@@ -15,15 +15,15 @@ export const juniorSkills: Skill[] = [
       "lateinit и lazy (назначение и базовое применение)",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "junior-osnovy-tipy",
-    categoryId: "junior-osnovy",
-    name: "Типы данных",
+    moduleId: "junior-osnovy",
+    title: "Типы данных",
     description: "Система типов Kotlin, числовые и логические типы, строки, массивы и преобразование типов.",
-    subtopics: [
+    lessons: [
       "Number (Byte, Short, Int, Long, Float, Double)",
       "Char и Boolean",
       "String и шаблонные строки",
@@ -33,15 +33,15 @@ export const juniorSkills: Skill[] = [
       "Unit, Any и Nothing (назначение и базовое понимание)",
     ],
     difficulty: "easy",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "junior-osnovy-uslov",
-    categoryId: "junior-osnovy",
-    name: "Условные конструкции",
+    moduleId: "junior-osnovy",
+    title: "Условные конструкции",
     description: "Управление потоком выполнения программы с помощью условных выражений Kotlin.",
-    subtopics: [
+    lessons: [
       "if / else",
       "if как выражение",
       "when как выражение",
@@ -52,15 +52,15 @@ export const juniorSkills: Skill[] = [
       "Short-circuit evaluation",
     ],
     difficulty: "easy",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "junior-osnovy-cikly",
-    categoryId: "junior-osnovy",
-    name: "Циклы",
+    moduleId: "junior-osnovy",
+    title: "Циклы",
     description: "Повторение операций с помощью циклов, диапазонов и итерации по коллекциям.",
-    subtopics: [
+    lessons: [
       "for",
       "while и do-while",
       "Диапазоны (.., until, downTo, step)",
@@ -70,15 +70,15 @@ export const juniorSkills: Skill[] = [
       "Итерация по коллекциям",
     ],
     difficulty: "easy",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "junior-osnovy-funkc",
-    categoryId: "junior-osnovy",
-    name: "Функции",
+    moduleId: "junior-osnovy",
+    title: "Функции",
     description: "Объявление и вызов функций, передача аргументов, возвращаемые значения и базовые возможности функционального синтаксиса Kotlin.",
-    subtopics: [
+    lessons: [
       "Объявление и вызов функций",
       "Параметры и возвращаемые значения",
       "Параметры по умолчанию",
@@ -89,15 +89,15 @@ export const juniorSkills: Skill[] = [
       "Локальные функции",
     ],
     difficulty: "easy",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "junior-osnovy-oop",
-    categoryId: "junior-osnovy",
-    name: "ООП основы",
+    moduleId: "junior-osnovy",
+    title: "ООП основы",
     description: "Объектно-ориентированное программирование: классы, объекты, конструкторы, наследование, интерфейсы и инкапсуляция.",
-    subtopics: [
+    lessons: [
       "Классы и объекты",
       "Первичный и вторичные конструкторы",
       "Инициализаторы (init)",
@@ -109,15 +109,15 @@ export const juniorSkills: Skill[] = [
       "Композиция объектов",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "junior-osnovy-coll",
-    categoryId: "junior-osnovy",
-    name: "Коллекции",
+    moduleId: "junior-osnovy",
+    title: "Коллекции",
     description: "Основные структуры данных Kotlin и операции над ними. Различия между read-only и mutable интерфейсами коллекций.",
-    subtopics: [
+    lessons: [
       "List и MutableList",
       "Set и MutableSet",
       "Map и MutableMap",
@@ -128,15 +128,15 @@ export const juniorSkills: Skill[] = [
       "Выбор коллекции под задачу",
     ],
     difficulty: "medium",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: true,
   },
   {
     id: "junior-osnovy-oshibki",
-    categoryId: "junior-osnovy",
-    name: "Обработка ошибок",
+    moduleId: "junior-osnovy",
+    title: "Обработка ошибок",
     description: "Обработка исключений и ошибок выполнения. Безопасная работа с nullable-значениями и представление результата операции.",
-    subtopics: [
+    lessons: [
       "Иерархия Throwable, Exception и Error",
       "try / catch / finally",
       "throw",
@@ -147,15 +147,15 @@ export const juniorSkills: Skill[] = [
       "Представление результата (Result, sealed class)",
     ],
     difficulty: "medium",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: true,
   },
   {
     id: "junior-osnovy-algo",
-    categoryId: "junior-osnovy",
-    name: "Основы алгоритмов",
+    moduleId: "junior-osnovy",
+    title: "Основы алгоритмов",
     description: "Базовое понимание алгоритмов и структур данных, необходимое для решения типовых задач на технических собеседованиях.",
-    subtopics: [
+    lessons: [
       "Линейный поиск",
       "Базовые операции над массивами и строками",
       "Сортировка и её назначение",
@@ -165,15 +165,15 @@ export const juniorSkills: Skill[] = [
       "Простые задачи на преобразование коллекций",
     ],
     difficulty: "medium",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: false,
   },
   {
     id: "junior-kotlin-sintaks",
-    categoryId: "junior-kotlin",
-    name: "Синтаксис Kotlin",
+    moduleId: "junior-kotlin",
+    title: "Синтаксис Kotlin",
     description: "Основной синтаксис Kotlin: объявления, выражения, строки, шаблоны и особенности языка.",
-    subtopics: [
+    lessons: [
       "Структура Kotlin-файла",
       "Строки и шаблонные строки",
       "Комментарии",
@@ -184,15 +184,15 @@ export const juniorSkills: Skill[] = [
       "Проверка принадлежности диапазону (in, !in)",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "junior-kotlin-null",
-    categoryId: "junior-kotlin",
-    name: "Null Safety",
+    moduleId: "junior-kotlin",
+    title: "Null Safety",
     description: "Система типов Kotlin для безопасной работы с отсутствующими значениями и предотвращения NullPointerException.",
-    subtopics: [
+    lessons: [
       "Nullable и non-null типы",
       "Safe call operator (?.)",
       "Elvis operator (?:)",
@@ -203,15 +203,15 @@ export const juniorSkills: Skill[] = [
       "Платформенные типы при взаимодействии с Java",
     ],
     difficulty: "easy",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "junior-kotlin-data",
-    categoryId: "junior-kotlin",
-    name: "Data Class",
+    moduleId: "junior-kotlin",
+    title: "Data Class",
     description: "Классы данных для представления значений и моделей. Генерируемые компилятором методы и особенности сравнения объектов.",
-    subtopics: [
+    lessons: [
       "Синтаксис data class",
       "copy() и копирование объектов",
       "Деструктуризация (componentN)",
@@ -221,15 +221,15 @@ export const juniorSkills: Skill[] = [
       "Ограничения data class",
     ],
     difficulty: "easy",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "junior-kotlin-properties",
-    categoryId: "junior-kotlin",
-    name: "Properties и Accessors",
+    moduleId: "junior-kotlin",
+    title: "Properties и Accessors",
     description: "Свойства Kotlin, автоматические и пользовательские аксессоры, контроль чтения и изменения значений.",
-    subtopics: [
+    lessons: [
       "Объявление свойств (val и var)",
       "Getter и Setter",
       "Custom accessors",
@@ -238,15 +238,15 @@ export const juniorSkills: Skill[] = [
       "Разница между свойством и полем",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "junior-kotlin-object",
-    categoryId: "junior-kotlin",
-    name: "Object и Companion Object",
+    moduleId: "junior-kotlin",
+    title: "Object и Companion Object",
     description: "Объявление singleton-объектов и членов, связанных с классом, с помощью object и companion object.",
-    subtopics: [
+    lessons: [
       "Object declaration",
       "Singleton в Kotlin",
       "Object expression",
@@ -256,15 +256,15 @@ export const juniorSkills: Skill[] = [
       "Отличие object от обычного класса",
     ],
     difficulty: "easy",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "junior-kotlin-ext",
-    categoryId: "junior-kotlin",
-    name: "Extension Functions",
+    moduleId: "junior-kotlin",
+    title: "Extension Functions",
     description: "Расширение API существующих типов с помощью extension-функций и свойств без изменения исходного класса.",
-    subtopics: [
+    lessons: [
       "Синтаксис extension functions",
       "Receiver и receiver type",
       "Extension properties",
@@ -274,15 +274,15 @@ export const juniorSkills: Skill[] = [
       "Статическое разрешение расширений",
     ],
     difficulty: "easy",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: false,
   },
   {
     id: "junior-kotlin-lambda",
-    categoryId: "junior-kotlin",
-    name: "Lambda",
+    moduleId: "junior-kotlin",
+    title: "Lambda",
     description: "Лямбда-выражения и анонимные функции. Передача поведения в качестве значения, замыкания и возврат из лямбд.",
-    subtopics: [
+    lessons: [
       "Синтаксис lambda expression",
       "Типы функций (Function1, Function2 и др.)",
       "Неявный параметр it",
@@ -293,15 +293,15 @@ export const juniorSkills: Skill[] = [
       "Локальный и нелокальный return",
     ],
     difficulty: "medium",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: false,
   },
   {
     id: "junior-kotlin-hof",
-    categoryId: "junior-kotlin",
-    name: "Higher Order Functions",
+    moduleId: "junior-kotlin",
+    title: "Higher Order Functions",
     description: "Функции высшего порядка: функции, принимающие другие функции в аргументах или возвращающие их как результат.",
-    subtopics: [
+    lessons: [
       "Функция как параметр",
       "Функция как возвращаемое значение",
       "Function types",
@@ -310,15 +310,15 @@ export const juniorSkills: Skill[] = [
       "Lambda with receiver (базовое понимание)",
     ],
     difficulty: "medium",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: false,
   },
   {
     id: "junior-kotlin-scope",
-    categoryId: "junior-kotlin",
-    name: "Scope Functions",
+    moduleId: "junior-kotlin",
+    title: "Scope Functions",
     description: "Стандартные функции области видимости для выполнения операций над объектом в контексте lambda-выражения.",
-    subtopics: [
+    lessons: [
       "let",
       "run",
       "with",
@@ -329,15 +329,15 @@ export const juniorSkills: Skill[] = [
       "Выбор функции под конкретную задачу",
     ],
     difficulty: "medium",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: false,
   },
   {
     id: "junior-kotlin-enum",
-    categoryId: "junior-kotlin",
-    name: "Enum",
+    moduleId: "junior-kotlin",
+    title: "Enum",
     description: "Перечисления для представления ограниченного набора фиксированных значений.",
-    subtopics: [
+    lessons: [
       "Синтаксис enum class",
       "Свойства и конструкторы enum",
       "Методы enum",
@@ -347,15 +347,15 @@ export const juniorSkills: Skill[] = [
       "Сравнение enum с другими способами моделирования состояний",
     ],
     difficulty: "easy",
-    sortOrder: 10,
+    order: 10,
     requiredForLevelUp: false,
   },
   {
     id: "junior-kotlin-sealed",
-    categoryId: "junior-kotlin",
-    name: "Sealed Class и Sealed Interface",
+    moduleId: "junior-kotlin",
+    title: "Sealed Class и Sealed Interface",
     description: "Ограниченные иерархии типов для моделирования состояний и вариантов результата с проверкой полноты when.",
-    subtopics: [
+    lessons: [
       "Синтаксис sealed class",
       "Синтаксис sealed interface",
       "Ограничения наследования",
@@ -364,15 +364,15 @@ export const juniorSkills: Skill[] = [
       "Моделирование состояний и результатов операций",
     ],
     difficulty: "medium",
-    sortOrder: 11,
+    order: 11,
     requiredForLevelUp: false,
   },
   {
     id: "junior-kotlin-packages",
-    categoryId: "junior-kotlin",
-    name: "Packages и Visibility Modifiers",
+    moduleId: "junior-kotlin",
+    title: "Packages и Visibility Modifiers",
     description: "Организация исходного кода по пакетам и управление доступностью классов, функций и свойств.",
-    subtopics: [
+    lessons: [
       "Объявление пакета",
       "Импорты (import)",
       "Алиасы импорта",
@@ -383,15 +383,15 @@ export const juniorSkills: Skill[] = [
       "Видимость на уровне файла и класса",
     ],
     difficulty: "easy",
-    sortOrder: 12,
+    order: 12,
     requiredForLevelUp: false,
   },
   {
     id: "junior-kotlin-generics",
-    categoryId: "junior-kotlin",
-    name: "Generics Basics",
+    moduleId: "junior-kotlin",
+    title: "Generics Basics",
     description: "Базовое обобщённое программирование: использование параметров типов для создания переиспользуемых классов и функций.",
-    subtopics: [
+    lessons: [
       "Параметры типов (T, E, K, V)",
       "Generic-классы",
       "Generic-функции",
@@ -400,15 +400,15 @@ export const juniorSkills: Skill[] = [
       "Преимущества типобезопасности",
     ],
     difficulty: "medium",
-    sortOrder: 13,
+    order: 13,
     requiredForLevelUp: false,
   },
   {
     id: "junior-android-studio",
-    categoryId: "junior-android",
-    name: "Android Studio",
+    moduleId: "junior-android",
+    title: "Android Studio",
     description: "Работа с основной средой разработки Android-приложений: создание проектов, запуск, диагностика и отладка.",
-    subtopics: [
+    lessons: [
       "Установка и настройка Android Studio",
       "Создание Android-проекта",
       "Настройка и запуск эмулятора",
@@ -419,15 +419,15 @@ export const juniorSkills: Skill[] = [
       "Layout Inspector",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "junior-android-project",
-    categoryId: "junior-android",
-    name: "Проект и модули",
+    moduleId: "junior-android",
+    title: "Проект и модули",
     description: "Структура Android-проекта, назначение модулей, исходных наборов, ресурсов и конфигурационных файлов.",
-    subtopics: [
+    lessons: [
       "Структура Android-проекта",
       "Модуль app и library modules",
       "Директории src/main, src/test и src/androidTest",
@@ -437,15 +437,15 @@ export const juniorSkills: Skill[] = [
       "Сборка APK и AAB",
     ],
     difficulty: "easy",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "junior-android-gradle",
-    categoryId: "junior-android",
-    name: "Gradle",
+    moduleId: "junior-android",
+    title: "Gradle",
     description: "Основы системы сборки Gradle и Android Gradle Plugin. Конфигурация проекта, подключение зависимостей и выполнение задач.",
-    subtopics: [
+    lessons: [
       "Роль Gradle и Android Gradle Plugin",
       "build.gradle(.kts): project vs module",
       "Подключение зависимостей",
@@ -457,15 +457,15 @@ export const juniorSkills: Skill[] = [
       "Транзитивные зависимости",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "junior-android-manifest",
-    categoryId: "junior-android",
-    name: "AndroidManifest",
+    moduleId: "junior-android",
+    title: "AndroidManifest",
     description: "Манифест приложения: объявление компонентов, возможностей, разрешений и правил взаимодействия с Android-системой.",
-    subtopics: [
+    lessons: [
       "Структура AndroidManifest.xml",
       "Объявление Activity и других компонентов",
       "uses-permission",
@@ -477,15 +477,15 @@ export const juniorSkills: Skill[] = [
       "Manifest permissions vs runtime permissions",
     ],
     difficulty: "easy",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "junior-android-resources",
-    categoryId: "junior-android",
-    name: "Resources",
+    moduleId: "junior-android",
+    title: "Resources",
     description: "Система ресурсов Android: строки, цвета, размеры, темы, графические ресурсы и варианты для разных конфигураций устройств.",
-    subtopics: [
+    lessons: [
       "strings.xml и локализация",
       "colors.xml и color resources",
       "dimens.xml",
@@ -496,15 +496,15 @@ export const juniorSkills: Skill[] = [
       "Доступ к ресурсам из кода",
     ],
     difficulty: "easy",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "junior-android-context",
-    categoryId: "junior-android",
-    name: "Context и Application",
+    moduleId: "junior-android",
+    title: "Context и Application",
     description: "Назначение Context в Android, доступ к системным сервисам и ресурсам, различия контекстов и связь с жизненным циклом компонентов.",
-    subtopics: [
+    lessons: [
       "Назначение Context",
       "Activity Context",
       "Application Context",
@@ -515,15 +515,15 @@ export const juniorSkills: Skill[] = [
       "Утечки памяти при неправильном хранении Context",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "junior-android-layouts",
-    categoryId: "junior-android",
-    name: "Layouts XML",
+    moduleId: "junior-android",
+    title: "Layouts XML",
     description: "Создание интерфейсов с помощью XML-разметки и контейнеров ViewGroup. Базовые принципы построения иерархии View.",
-    subtopics: [
+    lessons: [
       "XML-разметка интерфейса",
       "View и ViewGroup",
       "FrameLayout",
@@ -534,15 +534,15 @@ export const juniorSkills: Skill[] = [
       "layout_width и layout_height",
     ],
     difficulty: "easy",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: true,
   },
   {
     id: "junior-android-view",
-    categoryId: "junior-android",
-    name: "View и ViewGroup",
+    moduleId: "junior-android",
+    title: "View и ViewGroup",
     description: "Базовая модель классического Android UI: иерархия View, атрибуты компонентов, обработка событий, Edge-to-Edge и управление системными отступами (WindowInsets).",
-    subtopics: [
+    lessons: [
       "View hierarchy",
       "View и ViewGroup",
       "XML attributes",
@@ -556,15 +556,15 @@ export const juniorSkills: Skill[] = [
       "IME insets и отступы клавиатуры",
     ],
     difficulty: "medium",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: true,
   },
   {
     id: "junior-android-lifecycle",
-    categoryId: "junior-android",
-    name: "Activity Lifecycle",
+    moduleId: "junior-android",
+    title: "Activity Lifecycle",
     description: "Жизненный цикл Activity, пересоздание компонентов и базовые механизмы сохранения состояния интерфейса.",
-    subtopics: [
+    lessons: [
       "onCreate и onStart",
       "onResume",
       "onPause и onStop",
@@ -576,15 +576,15 @@ export const juniorSkills: Skill[] = [
       "Разница между Configuration Change и Process Death",
     ],
     difficulty: "medium",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: true,
   },
   {
     id: "junior-android-intent",
-    categoryId: "junior-android",
-    name: "Intent и Activity Result API",
+    moduleId: "junior-android",
+    title: "Intent и Activity Result API",
     description: "Взаимодействие между Android-компонентами, системный Share Sheet, ярлыки приложения, SplashScreen API и получение результатов от внешних Activity.",
-    subtopics: [
+    lessons: [
       "Explicit и implicit Intent",
       "Intent actions и categories",
       "Передача данных через extras",
@@ -598,15 +598,15 @@ export const juniorSkills: Skill[] = [
       "SplashScreen API",
     ],
     difficulty: "medium",
-    sortOrder: 10,
+    order: 10,
     requiredForLevelUp: false,
   },
   {
     id: "junior-android-permissions",
-    categoryId: "junior-android",
-    name: "Permissions",
+    moduleId: "junior-android",
+    title: "Permissions",
     description: "Модель разрешений Android: объявление, запрос во время выполнения и обработка отказа пользователя.",
-    subtopics: [
+    lessons: [
       "Назначение Android permissions",
       "Normal и Dangerous permissions",
       "Объявление разрешений в Manifest",
@@ -617,15 +617,15 @@ export const juniorSkills: Skill[] = [
       "Ограничения разрешений в разных версиях Android",
     ],
     difficulty: "medium",
-    sortOrder: 11,
+    order: 11,
     requiredForLevelUp: false,
   },
   {
     id: "junior-android-task",
-    categoryId: "junior-android",
-    name: "Task и Back Stack",
+    moduleId: "junior-android",
+    title: "Task и Back Stack",
     description: "Модель задач Android и управление стеком Activity при запуске компонентов и навигации пользователя.",
-    subtopics: [
+    lessons: [
       "Понятие Task",
       "Back Stack",
       "Поведение Back и Up",
@@ -635,15 +635,15 @@ export const juniorSkills: Skill[] = [
       "Deep Links (назначение)",
     ],
     difficulty: "medium",
-    sortOrder: 12,
+    order: 12,
     requiredForLevelUp: false,
   },
   {
     id: "junior-android-main-thread",
-    categoryId: "junior-android",
-    name: "Main Thread и ANR",
+    moduleId: "junior-android",
+    title: "Main Thread и ANR",
     description: "Модель выполнения Android-приложения, назначение главного потока и причины блокировки пользовательского интерфейса.",
-    subtopics: [
+    lessons: [
       "Main Thread и UI Thread",
       "Event Loop и обработка UI-событий",
       "Почему нельзя выполнять долгие операции в UI-потоке",
@@ -653,15 +653,15 @@ export const juniorSkills: Skill[] = [
       "Перенос длительных операций в фоновые потоки",
     ],
     difficulty: "medium",
-    sortOrder: 13,
+    order: 13,
     requiredForLevelUp: true,
   },
   {
     id: "junior-android-toast",
-    categoryId: "junior-android",
-    name: "Toast, Dialog и Snackbar",
+    moduleId: "junior-android",
+    title: "Toast, Dialog и Snackbar",
     description: "Стандартные способы отображения кратких сообщений, подтверждений и пользовательских действий.",
-    subtopics: [
+    lessons: [
       "Toast",
       "AlertDialog",
       "DialogFragment",
@@ -671,15 +671,15 @@ export const juniorSkills: Skill[] = [
       "Выбор подходящего способа уведомления",
     ],
     difficulty: "easy",
-    sortOrder: 14,
+    order: 14,
     requiredForLevelUp: false,
   },
   {
     id: "junior-android-notifications",
-    categoryId: "junior-android",
-    name: "Notifications",
+    moduleId: "junior-android",
+    title: "Notifications",
     description: "Системные уведомления Android: каналы и уровни важности, сборка уведомлений через NotificationCompat, разрешение POST_NOTIFICATIONS и обзорная интеграция push-уведомлений.",
-    subtopics: [
+    lessons: [
       "NotificationChannel и importance",
       "NotificationCompat.Builder",
       "POST_NOTIFICATIONS и runtime-запрос (Android 13+)",
@@ -689,15 +689,15 @@ export const juniorSkills: Skill[] = [
       "Firebase Cloud Messaging (обзорно)",
     ],
     difficulty: "medium",
-    sortOrder: 15,
+    order: 15,
     requiredForLevelUp: false,
   },
   {
     id: "junior-android-security",
-    categoryId: "junior-android",
-    name: "Android Security Basics",
+    moduleId: "junior-android",
+    title: "Android Security Basics",
     description: "Базовые принципы безопасности Android-приложений: изоляция приложений, разрешения, безопасное хранение и передача данных.",
-    subtopics: [
+    lessons: [
       "Application Sandbox",
       "Принцип минимально необходимых разрешений",
       "Безопасное хранение пользовательских данных",
@@ -707,15 +707,15 @@ export const juniorSkills: Skill[] = [
       "Риски логирования чувствительных данных",
     ],
     difficulty: "medium",
-    sortOrder: 16,
+    order: 16,
     requiredForLevelUp: false,
   },
   {
     id: "junior-ui-textview",
-    categoryId: "junior-ui",
-    name: "TextView",
+    moduleId: "junior-ui",
+    title: "TextView",
     description: "Отображение текстовой информации и настройка внешнего вида текстовых компонентов.",
-    subtopics: [
+    lessons: [
       "Основные XML-атрибуты",
       "Размер и цвет текста",
       "Typeface и textStyle",
@@ -725,15 +725,15 @@ export const juniorSkills: Skill[] = [
       "Выделение и обработка ссылок",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "junior-ui-button",
-    categoryId: "junior-ui",
-    name: "Button",
+    moduleId: "junior-ui",
+    title: "Button",
     description: "Кнопки Android UI, обработка пользовательских нажатий, состояния и базовая стилизация.",
-    subtopics: [
+    lessons: [
       "Button",
       "ImageButton",
       "MaterialButton",
@@ -743,15 +743,15 @@ export const juniorSkills: Skill[] = [
       "Стилизация кнопок средствами темы",
     ],
     difficulty: "easy",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "junior-ui-imageview",
-    categoryId: "junior-ui",
-    name: "ImageView",
+    moduleId: "junior-ui",
+    title: "ImageView",
     description: "Отображение изображений из ресурсов и сети: масштабирование, доступность, загрузка через Coil и понимание кэширования изображений.",
-    subtopics: [
+    lessons: [
       "Загрузка изображений из drawable",
       "src и srcCompat",
       "scaleType",
@@ -764,15 +764,15 @@ export const juniorSkills: Skill[] = [
       "Кэширование изображений в памяти и на диске",
     ],
     difficulty: "easy",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "junior-ui-edittext",
-    categoryId: "junior-ui",
-    name: "EditText",
+    moduleId: "junior-ui",
+    title: "EditText",
     description: "Поля пользовательского ввода, настройка типа данных, отслеживание изменений и базовая валидация.",
-    subtopics: [
+    lessons: [
       "EditText и основные атрибуты",
       "inputType",
       "TextWatcher и addTextChangedListener",
@@ -782,15 +782,15 @@ export const juniorSkills: Skill[] = [
       "Обработка ошибок ввода",
     ],
     difficulty: "easy",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "junior-ui-linear",
-    categoryId: "junior-ui",
-    name: "LinearLayout",
+    moduleId: "junior-ui",
+    title: "LinearLayout",
     description: "Расположение элементов интерфейса в строку или столбец, управление размерами, отступами и выравниванием.",
-    subtopics: [
+    lessons: [
       "orientation",
       "layout_weight",
       "gravity и layout_gravity",
@@ -800,15 +800,15 @@ export const juniorSkills: Skill[] = [
       "Когда стоит избегать избыточной вложенности",
     ],
     difficulty: "easy",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "junior-ui-constraint",
-    categoryId: "junior-ui",
-    name: "ConstraintLayout",
+    moduleId: "junior-ui",
+    title: "ConstraintLayout",
     description: "Построение адаптивных XML-интерфейсов с помощью ограничений и вспомогательных элементов позиционирования.",
-    subtopics: [
+    lessons: [
       "Базовые constraints",
       "Привязка сторон и центров",
       "Horizontal и vertical bias",
@@ -819,15 +819,15 @@ export const juniorSkills: Skill[] = [
       "Работа с вложенными интерфейсами",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "junior-ui-viewbinding",
-    categoryId: "junior-ui",
-    name: "View Binding",
+    moduleId: "junior-ui",
+    title: "View Binding",
     description: "Безопасный доступ к View из XML-разметки через сгенерированные binding-классы.",
-    subtopics: [
+    lessons: [
       "Включение View Binding в Gradle",
       "Генерация binding-классов",
       "Доступ к View в Activity",
@@ -837,15 +837,15 @@ export const juniorSkills: Skill[] = [
       "Отличие View Binding от Data Binding",
     ],
     difficulty: "easy",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: true,
   },
   {
     id: "junior-ui-recyclerview",
-    categoryId: "junior-ui",
-    name: "RecyclerView Basics",
+    moduleId: "junior-ui",
+    title: "RecyclerView Basics",
     description: "Отображение прокручиваемых списков с переиспользованием View и разделением логики отображения элементов.",
-    subtopics: [
+    lessons: [
       "RecyclerView",
       "Adapter",
       "ViewHolder",
@@ -856,15 +856,15 @@ export const juniorSkills: Skill[] = [
       "ListAdapter и DiffUtil (назначение и базовое применение)",
     ],
     difficulty: "medium",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: true,
   },
   {
     id: "junior-ui-style",
-    categoryId: "junior-ui",
-    name: "Styles, Themes и Material 3",
+    moduleId: "junior-ui",
+    title: "Styles, Themes и Material 3",
     description: "Единообразное оформление Android-интерфейса с использованием тем, стилей, палитры Material 3, динамических цветов и тёмной темы.",
-    subtopics: [
+    lessons: [
       "Styles и Themes",
       "Наследование стилей",
       "Цветовые и типографические ресурсы",
@@ -876,15 +876,15 @@ export const juniorSkills: Skill[] = [
       "Отличие style от theme",
     ],
     difficulty: "medium",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: false,
   },
   {
     id: "junior-ui-dimensions",
-    categoryId: "junior-ui",
-    name: "Размеры и Accessibility",
+    moduleId: "junior-ui",
+    title: "Размеры и Accessibility",
     description: "Основы адаптивного и доступного интерфейса: единицы измерения, масштабирование и поддержка вспомогательных технологий.",
-    subtopics: [
+    lessons: [
       "px, dp и sp",
       "Density и Display Metrics",
       "Использование dimens resources",
@@ -895,15 +895,15 @@ export const juniorSkills: Skill[] = [
       "Поддержка системного масштабирования шрифта",
     ],
     difficulty: "medium",
-    sortOrder: 10,
+    order: 10,
     requiredForLevelUp: false,
   },
   {
     id: "junior-ui-compose-basics",
-    categoryId: "junior-ui",
-    name: "Jetpack Compose Basics",
+    moduleId: "junior-ui",
+    title: "Jetpack Compose Basics",
     description: "Основы декларативного UI на Jetpack Compose: composable-функции, базовые контейнеры, модификаторы, списки, локальное состояние и превью.",
-    subtopics: [
+    lessons: [
       "@Composable и composable-функции",
       "Column, Row, Box",
       "Modifier и порядок модификаторов",
@@ -914,15 +914,15 @@ export const juniorSkills: Skill[] = [
       "ComposeView в XML-экране",
     ],
     difficulty: "medium",
-    sortOrder: 11,
+    order: 11,
     requiredForLevelUp: true,
   },
   {
     id: "junior-data-shared",
-    categoryId: "junior-data",
-    name: "SharedPreferences и DataStore Basics",
+    moduleId: "junior-data",
+    title: "SharedPreferences и DataStore Basics",
     description: "Хранение небольших пользовательских настроек в key-value формате с акцентом на асинхронный Preferences DataStore и понимание SharedPreferences как legacy-механизма.",
-    subtopics: [
+    lessons: [
       "Preferences DataStore как основной современный подход",
       "Preferences.Key, чтение через data Flow и запись через edit",
       "Преимущества DataStore перед SharedPreferences",
@@ -932,15 +932,15 @@ export const juniorSkills: Skill[] = [
       "Поддерживаемые типы данных",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "junior-data-files",
-    categoryId: "junior-data",
-    name: "Files и Storage",
+    moduleId: "junior-data",
+    title: "Files и Storage",
     description: "Работа с файлами приложения, внутренним и общим хранилищем Android, а также базовые механизмы доступа к пользовательским файлам.",
-    subtopics: [
+    lessons: [
       "Internal storage",
       "App-specific external storage",
       "filesDir и cacheDir",
@@ -951,15 +951,15 @@ export const juniorSkills: Skill[] = [
       "Storage Access Framework (базовое понимание)",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "junior-data-sqlite",
-    categoryId: "junior-data",
-    name: "SQLite и SQL Basics",
+    moduleId: "junior-data",
+    title: "SQLite и SQL Basics",
     description: "Основы реляционных баз данных и языка SQL. Понимание таблиц, связей и основных операций над данными.",
-    subtopics: [
+    lessons: [
       "Реляционная модель данных",
       "Таблицы, строки и столбцы",
       "Первичный и внешний ключ",
@@ -970,15 +970,15 @@ export const juniorSkills: Skill[] = [
       "Транзакции (назначение)",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: false,
   },
   {
     id: "junior-data-room",
-    categoryId: "junior-data",
-    name: "Room Basics",
+    moduleId: "junior-data",
+    title: "Room Basics",
     description: "Работа с локальной базой данных через Room: описание сущностей, DAO, запросы и получение данных.",
-    subtopics: [
+    lessons: [
       "@Entity",
       "@PrimaryKey",
       "@Dao",
@@ -990,15 +990,15 @@ export const juniorSkills: Skill[] = [
       "Назначение миграций",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "junior-data-json",
-    categoryId: "junior-data",
-    name: "JSON и Serialization",
+    moduleId: "junior-data",
+    title: "JSON и Serialization",
     description: "Формат JSON, сериализация объектов в JSON и десериализация полученных данных в Kotlin-модели.",
-    subtopics: [
+    lessons: [
       "Структура JSON",
       "JSON Object и JSON Array",
       "Сериализация и десериализация",
@@ -1009,15 +1009,15 @@ export const juniorSkills: Skill[] = [
       "Обработка ошибок парсинга",
     ],
     difficulty: "easy",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "junior-data-http",
-    categoryId: "junior-data",
-    name: "HTTP и REST Basics",
+    moduleId: "junior-data",
+    title: "HTTP и REST Basics",
     description: "Основы клиент-серверного взаимодействия: HTTP-протокол, REST API, структура запросов и ответов.",
-    subtopics: [
+    lessons: [
       "Клиент-серверная модель",
       "HTTP request и response",
       "HTTP methods (GET, POST, PUT, PATCH, DELETE)",
@@ -1029,15 +1029,15 @@ export const juniorSkills: Skill[] = [
       "HTTPS и отличие от HTTP",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "junior-data-retrofit",
-    categoryId: "junior-data",
-    name: "Retrofit Basics",
+    moduleId: "junior-data",
+    title: "Retrofit Basics",
     description: "Выполнение HTTP-запросов через Retrofit и OkHttpClient: описание API-интерфейсов, логирование запросов, настройка таймаутов и получение типизированных ответов сервера.",
-    subtopics: [
+    lessons: [
       "Retrofit builder",
       "Создание API interface",
       "@GET и @POST",
@@ -1052,15 +1052,15 @@ export const juniorSkills: Skill[] = [
       "Таймауты подключения и чтения",
     ],
     difficulty: "medium",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: true,
   },
   {
     id: "junior-data-dto",
-    categoryId: "junior-data",
-    name: "DTO и Data Mapping",
+    moduleId: "junior-data",
+    title: "DTO и Data Mapping",
     description: "Разделение сетевых моделей и моделей приложения. Преобразование данных из формата API в модели, удобные для использования.",
-    subtopics: [
+    lessons: [
       "Назначение DTO",
       "Сетевые модели и Domain-модели",
       "Преобразование DTO в Domain",
@@ -1070,15 +1070,15 @@ export const juniorSkills: Skill[] = [
       "Почему не следует напрямую использовать DTO в UI",
     ],
     difficulty: "medium",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: false,
   },
   {
     id: "junior-async-thread",
-    categoryId: "junior-async",
-    name: "Thread и Concurrency Basics",
+    moduleId: "junior-async",
+    title: "Thread и Concurrency Basics",
     description: "Основы многопоточности в JVM и Android. Различия между потоками, конкурентным и параллельным выполнением.",
-    subtopics: [
+    lessons: [
       "Понятие Thread",
       "Создание потока и Runnable",
       "Запуск и завершение потока",
@@ -1088,15 +1088,15 @@ export const juniorSkills: Skill[] = [
       "Blocking vs Non-blocking operations",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: false,
   },
   {
     id: "junior-async-handler",
-    categoryId: "junior-async",
-    name: "Handler",
+    moduleId: "junior-async",
+    title: "Handler",
     description: "Механизм отправки и обработки сообщений и задач в потоке. Базовое понимание взаимодействия фоновых потоков с UI.",
-    subtopics: [
+    lessons: [
       "Handler и его назначение",
       "Handler.post()",
       "Handler.postDelayed()",
@@ -1106,15 +1106,15 @@ export const juniorSkills: Skill[] = [
       "Типичные сценарии использования",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "junior-async-looper",
-    categoryId: "junior-async",
-    name: "Looper и MessageQueue",
+    moduleId: "junior-async",
+    title: "Looper и MessageQueue",
     description: "Базовый механизм обработки очереди сообщений в потоке и связь Looper с event loop Android.",
-    subtopics: [
+    lessons: [
       "Назначение Looper",
       "MessageQueue",
       "Main Looper",
@@ -1123,15 +1123,15 @@ export const juniorSkills: Skill[] = [
       "Почему не требуется вручную создавать Looper для обычной разработки",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: false,
   },
   {
     id: "junior-async-coroutines",
-    categoryId: "junior-async",
-    name: "Coroutines Basics",
+    moduleId: "junior-async",
+    title: "Coroutines Basics",
     description: "Основы Kotlin Coroutines: запуск асинхронных задач, ожидание результата и управление временем жизни корутин.",
-    subtopics: [
+    lessons: [
       "Назначение Kotlin Coroutines",
       "launch",
       "async и await",
@@ -1142,15 +1142,15 @@ export const juniorSkills: Skill[] = [
       "Structured Concurrency (базовый принцип)",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: true,
   },
   {
     id: "junior-async-dispatchers",
-    categoryId: "junior-async",
-    name: "Dispatchers",
+    moduleId: "junior-async",
+    title: "Dispatchers",
     description: "Управление потоком выполнения корутин с помощью диспетчеров. Выбор подходящего контекста для разных типов операций.",
-    subtopics: [
+    lessons: [
       "Dispatchers.Main",
       "Dispatchers.IO",
       "Dispatchers.Default",
@@ -1160,15 +1160,15 @@ export const juniorSkills: Skill[] = [
       "Почему suspend-функция сама по себе не переключает поток",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "junior-async-suspend",
-    categoryId: "junior-async",
-    name: "Suspend Functions и Cancellation",
+    moduleId: "junior-async",
+    title: "Suspend Functions и Cancellation",
     description: "Приостанавливаемые функции, кооперативная отмена корутин и различие между приостановкой и блокировкой потока.",
-    subtopics: [
+    lessons: [
       "Ключевое слово suspend",
       "Вызов suspend-функций",
       "Suspension vs Blocking",
@@ -1179,15 +1179,15 @@ export const juniorSkills: Skill[] = [
       "Базовое распространение ошибок между дочерними корутинами",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "junior-async-flow",
-    categoryId: "junior-async",
-    name: "Flow Basics",
+    moduleId: "junior-async",
+    title: "Flow Basics",
     description: "Основы реактивных потоков данных в Kotlin Coroutines: создание холодных потоков, сбор значений, базовые операторы и передача состояния через StateFlow.",
-    subtopics: [
+    lessons: [
       "Реактивный поток данных",
       "flow { emit() }",
       "Оператор collect",
@@ -1198,15 +1198,15 @@ export const juniorSkills: Skill[] = [
       "Сбор во ViewModel",
     ],
     difficulty: "medium",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: true,
   },
   {
     id: "junior-arch-mvc",
-    categoryId: "junior-arch",
-    name: "MVC",
+    moduleId: "junior-arch",
+    title: "MVC",
     description: "Паттерн Model-View-Controller и разделение ответственности между данными, интерфейсом и управляющей логикой.",
-    subtopics: [
+    lessons: [
       "Model",
       "View",
       "Controller",
@@ -1216,15 +1216,15 @@ export const juniorSkills: Skill[] = [
       "Ограничения MVC в Android-приложениях",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: false,
   },
   {
     id: "junior-arch-mvp",
-    categoryId: "junior-arch",
-    name: "MVP",
+    moduleId: "junior-arch",
+    title: "MVP",
     description: "Паттерн Model-View-Presenter и отделение логики представления от Android UI-компонентов.",
-    subtopics: [
+    lessons: [
       "Model",
       "View и её интерфейс",
       "Presenter",
@@ -1234,15 +1234,15 @@ export const juniorSkills: Skill[] = [
       "Недостатки и ограничения MVP",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "junior-arch-mvvm",
-    categoryId: "junior-arch",
-    name: "MVVM",
+    moduleId: "junior-arch",
+    title: "MVVM",
     description: "Паттерн Model-View-ViewModel. Разделение UI и логики представления, реактивное управление состоянием через StateFlow и взаимодействие с источниками данных.",
-    subtopics: [
+    lessons: [
       "Model",
       "View",
       "ViewModel",
@@ -1254,15 +1254,15 @@ export const juniorSkills: Skill[] = [
       "LiveData как legacy-механизм в существующих проектах",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: true,
   },
   {
     id: "junior-arch-livedata",
-    categoryId: "junior-arch",
-    name: "LiveData Basics",
+    moduleId: "junior-arch",
+    title: "LiveData Basics",
     description: "Lifecycle-aware контейнер наблюдаемых данных. Основы работы с LiveData и понимание её роли в существующих Android-проектах.",
-    subtopics: [
+    lessons: [
       "LiveData и MutableLiveData",
       "observe()",
       "setValue() и postValue()",
@@ -1272,15 +1272,15 @@ export const juniorSkills: Skill[] = [
       "LiveData как технология, встречающаяся в legacy-проектах",
     ],
     difficulty: "easy",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "junior-arch-viewmodel",
-    categoryId: "junior-arch",
-    name: "ViewModel",
+    moduleId: "junior-arch",
+    title: "ViewModel",
     description: "Компонент AndroidX для хранения UI-состояния и логики представления с сохранением при пересоздании Activity или Fragment.",
-    subtopics: [
+    lessons: [
       "Создание ViewModel",
       "Получение ViewModel в Activity и Fragment",
       "Переживание Configuration Changes",
@@ -1292,15 +1292,15 @@ export const juniorSkills: Skill[] = [
       "SavedStateHandle (назначение)",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: true,
   },
   {
     id: "junior-arch-repository",
-    categoryId: "junior-arch",
-    name: "Repository",
+    moduleId: "junior-arch",
+    title: "Repository",
     description: "Паттерн доступа к данным, скрывающий детали источников данных и предоставляющий единый интерфейс для ViewModel.",
-    subtopics: [
+    lessons: [
       "Назначение Repository",
       "Разделение data source и бизнес-логики",
       "Работа с сетью и локальной БД",
@@ -1310,15 +1310,15 @@ export const juniorSkills: Skill[] = [
       "Базовое понимание единого источника данных",
     ],
     difficulty: "medium",
-    sortOrder: 6,
+    order: 6,
     requiredForLevelUp: true,
   },
   {
     id: "junior-arch-uistate",
-    categoryId: "junior-arch",
-    name: "UI State",
+    moduleId: "junior-arch",
+    title: "UI State",
     description: "Моделирование состояния экрана и представление результатов асинхронных операций в UI.",
-    subtopics: [
+    lessons: [
       "Понятие UI State",
       "Loading, Success и Error",
       "Data class для состояния экрана",
@@ -1328,15 +1328,15 @@ export const juniorSkills: Skill[] = [
       "Отображение состояния в Activity и Fragment",
     ],
     difficulty: "medium",
-    sortOrder: 7,
+    order: 7,
     requiredForLevelUp: true,
   },
   {
     id: "junior-arch-udf",
-    categoryId: "junior-arch",
-    name: "Односторонний поток данных",
+    moduleId: "junior-arch",
+    title: "Односторонний поток данных",
     description: "Принцип Unidirectional Data Flow: состояние передаётся к UI, пользовательские события направляются обратно в логику представления.",
-    subtopics: [
+    lessons: [
       "State вниз",
       "Events вверх",
       "Single Source of Truth",
@@ -1346,15 +1346,15 @@ export const juniorSkills: Skill[] = [
       "Преимущества предсказуемого потока данных",
     ],
     difficulty: "medium",
-    sortOrder: 8,
+    order: 8,
     requiredForLevelUp: false,
   },
   {
     id: "junior-arch-di",
-    categoryId: "junior-arch",
-    name: "Dependency Injection Basics",
+    moduleId: "junior-arch",
+    title: "Dependency Injection Basics",
     description: "Принципы внедрения зависимостей, инверсия управления, базовые паттерны проектирования и создание объектов без жёсткой связанности между реализациями.",
-    subtopics: [
+    lessons: [
       "Понятие зависимости",
       "Dependency Injection",
       "Constructor Injection",
@@ -1365,15 +1365,15 @@ export const juniorSkills: Skill[] = [
       "Паттерны проектирования: Factory, Builder, Observer, Singleton (обзорно)",
     ],
     difficulty: "medium",
-    sortOrder: 9,
+    order: 9,
     requiredForLevelUp: false,
   },
   {
     id: "junior-nav-fragment",
-    categoryId: "junior-nav",
-    name: "Fragment",
+    moduleId: "junior-nav",
+    title: "Fragment",
     description: "Переиспользуемые UI-компоненты Android с собственным жизненным циклом и возможностью размещения внутри Activity.",
-    subtopics: [
+    lessons: [
       "Создание Fragment",
       "Fragment lifecycle",
       "FragmentManager",
@@ -1384,15 +1384,15 @@ export const juniorSkills: Skill[] = [
       "Основы взаимодействия Activity и Fragment",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "junior-nav-navigation",
-    categoryId: "junior-nav",
-    name: "Navigation Component",
+    moduleId: "junior-nav",
+    title: "Navigation Component",
     description: "Навигация между экранами приложения с помощью Navigation Component и декларативного графа навигации.",
-    subtopics: [
+    lessons: [
       "Navigation Graph XML",
       "NavController",
       "NavHostFragment",
@@ -1404,15 +1404,15 @@ export const juniorSkills: Skill[] = [
       "Bottom Navigation",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "junior-nav-service",
-    categoryId: "junior-nav",
-    name: "Service",
+    moduleId: "junior-nav",
+    title: "Service",
     description: "Android-компонент для выполнения операций без непосредственного пользовательского интерфейса. Типы Foreground Service в Android 14+ и выбор между Service и WorkManager.",
-    subtopics: [
+    lessons: [
       "Назначение Service",
       "Started Service",
       "Bound Service (базовое понимание)",
@@ -1424,15 +1424,15 @@ export const juniorSkills: Skill[] = [
       "WorkManager vs Service",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: false,
   },
   {
     id: "junior-nav-broadcast",
-    categoryId: "junior-nav",
-    name: "BroadcastReceiver",
+    moduleId: "junior-nav",
+    title: "BroadcastReceiver",
     description: "Получение широковещательных сообщений от Android-системы и других компонентов приложения.",
-    subtopics: [
+    lessons: [
       "Назначение BroadcastReceiver",
       "onReceive()",
       "Регистрация в Manifest",
@@ -1443,15 +1443,15 @@ export const juniorSkills: Skill[] = [
       "Время выполнения onReceive и ограничения длительных операций",
     ],
     difficulty: "medium",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "junior-nav-content-provider",
-    categoryId: "junior-nav",
-    name: "ContentProvider Basics",
+    moduleId: "junior-nav",
+    title: "ContentProvider Basics",
     description: "Доступ к разделяемым и системным данным Android через ContentResolver и URI, использование Photo Picker и безопасная работа с медиафайлами.",
-    subtopics: [
+    lessons: [
       "Назначение ContentProvider",
       "ContentResolver и URI",
       "Системные провайдеры (контакты, медиа)",
@@ -1460,15 +1460,15 @@ export const juniorSkills: Skill[] = [
       "Безопасность exported-провайдеров",
     ],
     difficulty: "medium",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
   {
     id: "junior-test-junit",
-    categoryId: "junior-test",
-    name: "JUnit и Unit Testing Basics",
+    moduleId: "junior-test",
+    title: "JUnit и Unit Testing Basics",
     description: "Основы модульного тестирования: структура тестов, проверки результатов, граничные случаи, запуск suspend-функций через runTest и базовое тестирование ViewModel.",
-    subtopics: [
+    lessons: [
       "Назначение Unit Testing",
       "Unit vs Integration vs UI Tests",
       "@Test",
@@ -1482,15 +1482,15 @@ export const juniorSkills: Skill[] = [
       "Базовое тестирование ViewModel",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "junior-test-espresso",
-    categoryId: "junior-test",
-    name: "Espresso Basics",
+    moduleId: "junior-test",
+    title: "Espresso Basics",
     description: "Базовое UI-тестирование Android-приложений на классических View: поиск элементов, выполнение действий и проверка результата.",
-    subtopics: [
+    lessons: [
       "Назначение Espresso",
       "onView()",
       "ViewMatchers",
@@ -1501,15 +1501,15 @@ export const juniorSkills: Skill[] = [
       "Idling Resources (назначение)",
     ],
     difficulty: "medium",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: false,
   },
   {
     id: "junior-test-mockk",
-    categoryId: "junior-test",
-    name: "Test Doubles и MockK Basics",
+    moduleId: "junior-test",
+    title: "Test Doubles и MockK Basics",
     description: "Изоляция тестируемой логики с помощью тестовых замен зависимостей и базовое использование MockK.",
-    subtopics: [
+    lessons: [
       "Назначение Test Doubles",
       "Fake, Stub, Mock и Spy",
       "Создание mock-объектов",
@@ -1520,15 +1520,15 @@ export const juniorSkills: Skill[] = [
       "Когда предпочтительнее Fake вместо Mock",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: false,
   },
   {
     id: "junior-tools-git",
-    categoryId: "junior-tools",
-    name: "Git",
+    moduleId: "junior-tools",
+    title: "Git",
     description: "Система контроля версий: базовые операции, работа с ветками, удалённым репозиторием и разрешение конфликтов.",
-    subtopics: [
+    lessons: [
       "git init и clone",
       "git status и diff",
       "git add и commit",
@@ -1541,15 +1541,15 @@ export const juniorSkills: Skill[] = [
       "Pull Request и Code Review (базовое понимание)",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "junior-tools-logcat",
-    categoryId: "junior-tools",
-    name: "Logcat и Debugging",
+    moduleId: "junior-tools",
+    title: "Logcat и Debugging",
     description: "Диагностика приложения в Android Studio: анализ логов, структурированное логирование с Timber, инспекция базы и сети, пошаговое выполнение кода.",
-    subtopics: [
+    lessons: [
       "Уровни логирования",
       "Log.d, Log.i, Log.w и Log.e",
       "Timber для удобного и безопасного логирования",
@@ -1562,15 +1562,15 @@ export const juniorSkills: Skill[] = [
       "App Inspection и Network Inspector",
     ],
     difficulty: "easy",
-    sortOrder: 2,
+    order: 2,
     requiredForLevelUp: true,
   },
   {
     id: "junior-tools-build",
-    categoryId: "junior-tools",
-    name: "Build Variants и APK/AAB",
+    moduleId: "junior-tools",
+    title: "Build Variants и APK/AAB",
     description: "Конфигурация вариантов сборки приложения и понимание форматов установочных и публикуемых Android-артефактов.",
-    subtopics: [
+    lessons: [
       "Build Types (debug и release)",
       "Product Flavors",
       "Build Variants",
@@ -1581,15 +1581,15 @@ export const juniorSkills: Skill[] = [
       "R8 и ProGuard (назначение)",
     ],
     difficulty: "medium",
-    sortOrder: 3,
+    order: 3,
     requiredForLevelUp: false,
   },
   {
     id: "junior-tools-adb",
-    categoryId: "junior-tools",
-    name: "ADB Basics",
+    moduleId: "junior-tools",
+    title: "ADB Basics",
     description: "Использование Android Debug Bridge для взаимодействия с эмулятором и физическими устройствами.",
-    subtopics: [
+    lessons: [
       "Назначение ADB",
       "adb devices",
       "adb install и adb uninstall",
@@ -1600,15 +1600,15 @@ export const juniorSkills: Skill[] = [
       "Базовая диагностика подключения устройства",
     ],
     difficulty: "easy",
-    sortOrder: 4,
+    order: 4,
     requiredForLevelUp: false,
   },
   {
     id: "junior-tools-dependencies",
-    categoryId: "junior-tools",
-    name: "Dependencies и Version Catalogs",
+    moduleId: "junior-tools",
+    title: "Dependencies и Version Catalogs",
     description: "Управление библиотеками проекта, разрешение зависимостей в Gradle и понимание инструментов статического анализа кода.",
-    subtopics: [
+    lessons: [
       "Подключение Android-библиотек",
       "Поиск библиотек в Maven Central и Google Maven",
       "Version Catalogs",
@@ -1619,7 +1619,7 @@ export const juniorSkills: Skill[] = [
       "Назначение Android Lint, Ktlint и Detekt",
     ],
     difficulty: "easy",
-    sortOrder: 5,
+    order: 5,
     requiredForLevelUp: false,
   },
 ];

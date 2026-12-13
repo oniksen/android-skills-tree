@@ -29,6 +29,15 @@ export {
 } from "./skills";
 export type { Skill, Difficulty } from "./skills";
 
+export {
+  topics,
+  getTopicsByModuleId,
+  getTopicById,
+  getTopicsByLevelId,
+  getTopicsByTrackId,
+} from "./topics";
+export type { Topic } from "./topics";
+
 export { projects, getProjectsByLevelId, getProjectById } from "./projects";
 export type { Project } from "./projects";
 

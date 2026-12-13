@@ -1,60 +1,49 @@
-import { categories } from "../categories";
-import { levels } from "../levels";
-
-import { juniorSkills } from "./junior";
-import { middleSkills } from "./middle";
-import { seniorSkills } from "./senior";
-import { curriculumGapSkills } from "./curriculum-gaps";
-import { kmpSkills } from "./kmp";
-import { graphicsSkills } from "./graphics";
-import { hardwareSkills } from "./hardware";
-import { enterpriseSkills } from "./enterprise";
-import { form_factorsSkills } from "./form_factors";
-
+/** @deprecated Use `../topics` (Topic) instead. */
+import {
+  topics,
+  getTopicById,
+  getTopicsByModuleId,
+  getTopicsByLevelId,
+  getTopicsByTrackId,
+} from "../topics";
+import type { Topic } from "../topics";
 import type { Skill } from "./types";
 
 export type { Skill, Difficulty } from "./types";
 
-export const skills: Skill[] = [
-  ...juniorSkills,
-  ...middleSkills,
-  ...seniorSkills,
-  ...curriculumGapSkills,
-  ...kmpSkills,
-  ...graphicsSkills,
-  ...hardwareSkills,
-  ...enterpriseSkills,
-  ...form_factorsSkills,
-];
+function toSkill(t: Topic): Skill {
+  return {
+    id: t.id,
+    categoryId: t.moduleId,
+    name: t.title,
+    description: t.description,
+    subtopics: t.lessons,
+    difficulty: t.difficulty,
+    sortOrder: t.order,
+    requiredForLevelUp: t.requiredForLevelUp,
+  };
+}
 
+/** @deprecated Use topics. */
+export const skills: Skill[] = topics.map(toSkill);
+
+/** @deprecated Use getTopicsByModuleId. */
 export function getSkillsByCategoryId(categoryId: string): Skill[] {
-  return skills
-    .filter((skill) => skill.categoryId === categoryId)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
+  return getTopicsByModuleId(categoryId).map(toSkill);
 }
 
+/** @deprecated Use getTopicById. */
 export function getSkillById(id: string): Skill | undefined {
-  return skills.find((skill) => skill.id === id);
+  const t = getTopicById(id);
+  return t ? toSkill(t) : undefined;
 }
 
+/** @deprecated Use getTopicsByLevelId. */
 export function getSkillsByLevelId(levelId: string): Skill[] {
-  const levelCategoryIds = categories
-    .filter((category) => category.levelId === levelId)
-    .map((category) => category.id);
-  return skills.filter((skill) => levelCategoryIds.includes(skill.categoryId));
+  return getTopicsByLevelId(levelId).map(toSkill);
 }
 
+/** @deprecated Use getTopicsByTrackId. */
 export function getSkillsByDirectionId(directionId: string): Skill[] {
-  const levelIds = new Set(
-    categories
-      .filter((category) => {
-        const level = levels.find((item) => item.id === category.levelId);
-        return (level?.directionId ?? "android") === directionId;
-      })
-      .map((category) => category.levelId),
-  );
-  return skills.filter((skill) => {
-    const category = categories.find((item) => item.id === skill.categoryId);
-    return category ? levelIds.has(category.levelId) : false;
-  });
+  return getTopicsByTrackId(directionId).map(toSkill);
 }

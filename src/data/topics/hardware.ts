@@ -1,12 +1,12 @@
-import type { Skill } from "./types";
+import type { Topic } from "./types";
 
-export const hardwareSkills: Skill[] = [
+export const hardwareTopics: Topic[] = [
   {
     id: "special-hardware-junior",
-    categoryId: "hardware-junior-core",
-    name: "Hardware APIs: основы",
+    moduleId: "hardware-junior-core",
+    title: "Hardware APIs: основы",
     description: "Базовые разрешения, callbacks и понимание асинхронного характера hardware API.",
-    subtopics: [
+    lessons: [
       "Как запросить runtime permission для камеры или геолокации",
       "Почему доступ к hardware capability может отсутствовать на конкретном устройс…",
       "Что такое sensor event и почему частота событий важна для батареи",
@@ -14,15 +14,15 @@ export const hardwareSkills: Skill[] = [
       "Какие базовые сценарии поддерживают NFC, Bluetooth и camera APIs",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "special-hardware-middle",
-    categoryId: "hardware-middle-core",
-    name: "Hardware integration и lifecycle",
+    moduleId: "hardware-middle-core",
+    title: "Hardware integration и lifecycle",
     description: "Подключение/отключение, permission flows, lifecycle cleanup, foreground requirements и vendor variance.",
-    subtopics: [
+    lessons: [
       "Как организовать scan/connect/disconnect lifecycle для BLE устройства",
       "Чем BLE GATT client отличается от GATT server и какие ограничения есть у GATT…",
       "Как управлять runtime permissions и Bluetooth/location prerequisites на разны…",
@@ -33,15 +33,15 @@ export const hardwareSkills: Skill[] = [
       "Как обрабатывать разные capability sets и нестабильное поведение OEM firmware",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "special-hardware-senior",
-    categoryId: "hardware-senior-core",
-    name: "Hardware platform architecture и reliability",
+    moduleId: "hardware-senior-core",
+    title: "Hardware platform architecture и reliability",
     description: "Надежные hardware workflows, protocol boundaries, recovery и безопасность данных.",
-    subtopics: [
+    lessons: [
       "Как спроектировать абстракцию устройства для разных моделей и версий firmware",
       "Как определить retry/recovery policy при частичных BLE/GATT failures",
       "Как обеспечить корректность операций при reconnect и дублирующих hardware eve…",
@@ -52,7 +52,7 @@ export const hardwareSkills: Skill[] = [
       "Как оценить безопасность pairing, key storage и обмена данными с внешним устр…",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
 ];

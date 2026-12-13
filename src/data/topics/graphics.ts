@@ -1,12 +1,12 @@
-import type { Skill } from "./types";
+import type { Topic } from "./types";
 
-export const graphicsSkills: Skill[] = [
+export const graphicsTopics: Topic[] = [
   {
     id: "special-graphics-junior",
-    categoryId: "graphics-junior-core",
-    name: "Graphics и multimedia: основы",
+    moduleId: "graphics-junior-core",
+    title: "Graphics и multimedia: основы",
     description: "Базовые понятия изображения, координат, кадров и media pipeline.",
-    subtopics: [
+    lessons: [
       "Чем Canvas отличается от Paint в Android View drawing",
       "Что такое bitmap, pixel density и color space",
       "Чем frame rate отличается от refresh rate",
@@ -15,15 +15,15 @@ export const graphicsSkills: Skill[] = [
       "Почему декодирование большого изображения может вызвать memory pressure",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "special-graphics-middle",
-    categoryId: "graphics-middle-core",
-    name: "Rendering pipeline, GPU и Media APIs",
+    moduleId: "graphics-middle-core",
+    title: "Rendering pipeline, GPU и Media APIs",
     description: "Buffers, surfaces, frame timing, hardware acceleration, codec pipeline и диагностика.",
-    subtopics: [
+    lessons: [
       "Чем CPU rendering отличается от GPU rendering",
       "Что такое OpenGL ES context, shader и texture",
       "Как Surface/SurfaceTexture и buffer queue участвуют в передаче кадров",
@@ -34,15 +34,15 @@ export const graphicsSkills: Skill[] = [
       "Как MediaCodec связывает input/output buffers и что такое codec backpressure",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "special-graphics-senior",
-    categoryId: "graphics-senior-core",
-    name: "Realtime graphics и multimedia architecture",
+    moduleId: "graphics-senior-core",
+    title: "Realtime graphics и multimedia architecture",
     description: "Low-latency pipeline, ресурсное управление и GPU/media scheduling с учетом аппаратных ограничений.",
-    subtopics: [
+    lessons: [
       "Как спроектировать rendering pipeline с минимизацией frame latency и копирова…",
       "Как диагностировать GPU stalls, texture upload bottlenecks и synchronization…",
       "Как управлять EGL/Vulkan resources при потере и восстановлении surface",
@@ -53,7 +53,7 @@ export const graphicsSkills: Skill[] = [
       "Как оценить battery/thermal impact непрерывного GPU/media workload",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
 ];

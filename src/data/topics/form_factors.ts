@@ -1,12 +1,12 @@
-import type { Skill } from "./types";
+import type { Topic } from "./types";
 
-export const form_factorsSkills: Skill[] = [
+export const form_factorsTopics: Topic[] = [
   {
     id: "special-form_factors-junior",
-    categoryId: "form_factors-junior-core",
-    name: "Форм-факторы: основы Wear OS, TV и Car",
+    moduleId: "form_factors-junior-core",
+    title: "Форм-факторы: основы Wear OS, TV и Car",
     description: "Назначение платформ и базовые отличия UX/input моделей. Платформенные API, качество релиза и сложные ограничения — Middle/Senior.",
-    subtopics: [
+    lessons: [
       "Чем отличаются сценарии использования Android-приложения на телефоне, планшет…",
       "Почему Android TV UI должен учитывать D-pad navigation, focus и управление с…",
       "Какие ограничения экрана, энергопотребления и времени взаимодействия характер…",
@@ -14,15 +14,15 @@ export const form_factorsSkills: Skill[] = [
       "Почему для автомобильных приложений действуют отдельные требования безопаснос…",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "special-form_factors-middle",
-    categoryId: "form_factors-middle-core",
-    name: "Реализация приложений для Wear OS, TV и автомобилей",
+    moduleId: "form_factors-middle-core",
+    title: "Реализация приложений для Wear OS, TV и автомобилей",
     description: "Практическое проектирование UI/input, интеграций, синхронизации, тестирования и соблюдения platform quality guidelines на выбранных форм-факторах.",
-    subtopics: [
+    lessons: [
       "Как проектировать адаптивную навигацию и layout для разных размеров и форм эк…",
       "Как реализовать корректную focus navigation и обработку D-pad input в Android…",
       "Какие поверхности Wear OS (app, tile, complication, notification) подходят дл…",
@@ -33,15 +33,15 @@ export const form_factorsSkills: Skill[] = [
       "Как проверять platform quality requirements и driver-distraction ограничения…",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "special-form_factors-senior",
-    categoryId: "form_factors-senior-core",
-    name: "Архитектура продуктов для нескольких форм-факторов",
+    moduleId: "form_factors-senior-core",
+    title: "Архитектура продуктов для нескольких форм-факторов",
     description: "Стратегия общей платформы, различий UX, device capability boundaries, reliability, rollout и compliance для нескольких категорий устройств.",
-    subtopics: [
+    lessons: [
       "Как определить границы общего кода и платформенных UI/interaction layers для…",
       "Как спроектировать единое domain/data ядро при принципиально разных input, se…",
       "Как управлять capability detection и graceful degradation на устройствах с ра…",
@@ -52,7 +52,7 @@ export const form_factorsSkills: Skill[] = [
       "Как включать driver-distraction, parked-only flows и OEM differences в requir…",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
 ];

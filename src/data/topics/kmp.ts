@@ -1,12 +1,12 @@
-import type { Skill } from "./types";
+import type { Topic } from "./types";
 
-export const kmpSkills: Skill[] = [
+export const kmpTopics: Topic[] = [
   {
     id: "special-kmp-junior",
-    categoryId: "kmp-junior-core",
-    name: "KMP: базовые понятия",
+    moduleId: "kmp-junior-core",
+    title: "KMP: базовые понятия",
     description: "Назначение KMP, targets, source sets и простейшее разделение общего и платформенного кода.",
-    subtopics: [
+    lessons: [
       "Что такое Kotlin Multiplatform и какую часть кода он позволяет разделять",
       "Что такое target и source set в KMP",
       "Что размещают в commonMain, а что — в platform-specific source set",
@@ -16,15 +16,15 @@ export const kmpSkills: Skill[] = [
       "Какие ограничения и компромиссы следует обсудить перед выбором KMP для сущест…",
     ],
     difficulty: "easy",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "special-kmp-middle",
-    categoryId: "kmp-middle-core",
-    name: "KMP architecture, source sets и platform interop",
+    moduleId: "kmp-middle-core",
+    title: "KMP architecture, source sets и platform interop",
     description: "Настройка multi-target проекта, boundaries, tests и платформенных реализаций.",
-    subtopics: [
+    lessons: [
       "Как формируется default source set hierarchy и когда нужен дополнительный int…",
       "Как избежать размещения API, доступного только на одном target, в общем sourc…",
       "Когда использовать expect/actual, а когда абстракцию с платформенной реализац…",
@@ -35,15 +35,15 @@ export const kmpSkills: Skill[] = [
       "Как проектировать storage, networking и concurrency abstractions для нескольк…",
     ],
     difficulty: "medium",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
   {
     id: "special-kmp-senior",
-    categoryId: "kmp-senior-core",
-    name: "KMP platform strategy, library design и эксплуатация",
+    moduleId: "kmp-senior-core",
+    title: "KMP platform strategy, library design и эксплуатация",
     description: "Архитектурные решения для shared code, public APIs, платформенных ограничений, релизов и поддержки targets.",
-    subtopics: [
+    lessons: [
       "Как определить оптимальную границу shared code между бизнес-логикой, persiste…",
       "Как оценить стоимость KMP с учетом команд, CI, debugging, test matrix и платф…",
       "Как спроектировать публичный multiplatform library API для Kotlin/Native и Sw…",
@@ -54,7 +54,7 @@ export const kmpSkills: Skill[] = [
       "Как мигрировать существующую Android/iOS codebase к KMP постепенно",
     ],
     difficulty: "hard",
-    sortOrder: 1,
+    order: 1,
     requiredForLevelUp: true,
   },
 ];
