@@ -19,8 +19,9 @@
     "promote": "node scripts/promote.mjs",
     "upload:study": "node scripts/upload-study-materials.mjs",
     "generate:materials": "node scripts/generate-study-materials-registry.mjs",
+    "generate:course": "tsx scripts/generate-course-manifest.ts",
     "study:golden": "node scripts/update-study-golden.mjs",
-    "prebuild": "npm run generate:materials"
+    "prebuild": "npm run generate:materials && npm run generate:course"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.105.0",
@@ -54,6 +55,7 @@
     "firebase-admin": "^14.5.0",
     "html-validate": "^11.21.1",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^4.1.11"
   }
