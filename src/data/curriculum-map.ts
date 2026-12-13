@@ -1,8 +1,8 @@
-// Generated once from android_kotlin_interview_roadmap_v1.3.0_tagged.json.
-// The map binds curriculum themes to the platform skills that cover them.
-// Do not regenerate casually: skill ids and question ids depend on it.
+// Generated once from content/curriculum/v1.3.0.json.
+// The map binds curriculum nodes to the topics that cover them.
+// Do not regenerate casually: topic ids and question ids depend on it.
 
-export const THEME_TO_SKILL_IDS: Record<string, string[]> = {
+export const NODE_TO_TOPIC_IDS: Record<string, string[]> = {
   "junior.cs_oop": ["junior-osnovy-perem", "junior-osnovy-tipy", "junior-osnovy-uslov", "junior-osnovy-cikly", "junior-osnovy-funkc", "junior-osnovy-oop"],
   "junior.cs_structures": ["junior-osnovy-coll", "junior-osnovy-oshibki", "junior-osnovy-algo"],
   "junior.kotlin_core": ["junior-kotlin-sintaks", "junior-kotlin-null", "junior-kotlin-data", "junior-kotlin-properties", "junior-kotlin-object", "junior-kotlin-ext", "junior-kotlin-lambda", "junior-kotlin-hof", "junior-kotlin-scope", "junior-kotlin-enum", "junior-kotlin-sealed", "junior-kotlin-packages", "junior-kotlin-generics"],
@@ -76,7 +76,7 @@ export const THEME_TO_SKILL_IDS: Record<string, string[]> = {
   "special.form_factors.senior": ["special-form_factors-senior"],
 };
 
-export const SKILL_TO_THEME_ID: Record<string, string> = {
+export const TOPIC_TO_NODE_ID: Record<string, string> = {
   "junior-android-context": "junior.android_components",
   "junior-android-gradle": "junior.build_git",
   "junior-android-intent": "junior.android_components",
@@ -367,15 +367,26 @@ export const SKILL_TO_THEME_ID: Record<string, string> = {
   "strong-security-ssl": "middle.security",
 };
 
-export function getSkillIdsForTheme(themeId: string): string[] {
-  return THEME_TO_SKILL_IDS[themeId] ?? [];
+export function getTopicIdsForNode(nodeId: string): string[] {
+  return NODE_TO_TOPIC_IDS[nodeId] ?? [];
 }
 
-export function getThemeForSkill(skillId: string): string | undefined {
-  return SKILL_TO_THEME_ID[skillId];
+export function getNodeForTopic(topicId: string): string | undefined {
+  return TOPIC_TO_NODE_ID[topicId];
 }
 
-/** Anchor skill of a theme: the first mapped skill. Roadmap edges use it. */
-export function getAnchorSkillForTheme(themeId: string): string | undefined {
-  return THEME_TO_SKILL_IDS[themeId]?.[0];
+/** Anchor topic of a node: the first mapped topic. Roadmap edges use it. */
+export function getAnchorTopicForNode(nodeId: string): string | undefined {
+  return NODE_TO_TOPIC_IDS[nodeId]?.[0];
 }
+
+/** @deprecated Use NODE_TO_TOPIC_IDS. */
+export const THEME_TO_SKILL_IDS = NODE_TO_TOPIC_IDS;
+/** @deprecated Use TOPIC_TO_NODE_ID. */
+export const SKILL_TO_THEME_ID = TOPIC_TO_NODE_ID;
+/** @deprecated Use getTopicIdsForNode. */
+export const getSkillIdsForTheme = getTopicIdsForNode;
+/** @deprecated Use getNodeForTopic. */
+export const getThemeForSkill = getNodeForTopic;
+/** @deprecated Use getAnchorTopicForNode. */
+export const getAnchorSkillForTheme = getAnchorTopicForNode;

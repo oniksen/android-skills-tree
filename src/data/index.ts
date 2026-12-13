@@ -38,6 +38,14 @@ export {
 } from "./topics";
 export type { Topic } from "./topics";
 
+export {
+  curriculumNodes,
+  getCurriculumNodeById,
+  getCurriculumNodesByTopicId,
+  getCurriculumNodesByTrackId,
+} from "./curriculum-nodes";
+export type { CurriculumNode } from "./curriculum-nodes";
+
 export { projects, getProjectsByLevelId, getProjectById } from "./projects";
 export type { Project } from "./projects";
 
