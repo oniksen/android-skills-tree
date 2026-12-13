@@ -11,6 +11,9 @@ export type { Level } from "./levels";
 export { directions, getDirectionById, DEFAULT_DIRECTION_ID } from "./directions";
 export type { Direction } from "./directions";
 
+export { tracks, getTrackById, DEFAULT_TRACK_ID } from "./tracks";
+export type { Track } from "./tracks";
+
 export { categories, getCategoriesByLevelId, getCategoryById } from "./categories";
 export type { Category } from "./categories";
 
