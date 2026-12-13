@@ -17,6 +17,9 @@ export type { Track } from "./tracks";
 export { categories, getCategoriesByLevelId, getCategoryById } from "./categories";
 export type { Category } from "./categories";
 
+export { modules, getModulesByLevelId, getModuleById } from "./modules";
+export type { Module } from "./modules";
+
 export {
   skills,
   getSkillsByCategoryId,
