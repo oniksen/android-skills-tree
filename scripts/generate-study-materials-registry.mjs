@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { generateStudySections } from "./generate-study-sections.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content", "study-materials");
@@ -45,3 +46,4 @@ lines.push("");
 
 fs.writeFileSync(outPath, lines.join("\n"), "utf8");
 console.log(`generated ${entries.length} materials -> ${outPath}`);
+generateStudySections(root);
