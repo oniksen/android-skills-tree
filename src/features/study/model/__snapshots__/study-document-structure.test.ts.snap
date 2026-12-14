@@ -921,9 +921,9 @@ exports[`navigaciya-i-komponenty: структура документа стаб
       "anchor": "fragment",
       "blocks": [
         "markdown",
-        "cards",
         "note",
         "markdown",
+        "note",
       ],
       "sources": false,
       "title": "1. Fragment",
@@ -932,9 +932,7 @@ exports[`navigaciya-i-komponenty: структура документа стаб
       "anchor": "navigation-component",
       "blocks": [
         "markdown",
-        "cards",
         "note",
-        "markdown",
       ],
       "sources": false,
       "title": "2. Navigation Component",
@@ -943,9 +941,9 @@ exports[`navigaciya-i-komponenty: структура документа стаб
       "anchor": "service",
       "blocks": [
         "markdown",
-        "cards",
         "note",
         "markdown",
+        "note",
       ],
       "sources": false,
       "title": "3. Service",
@@ -954,9 +952,9 @@ exports[`navigaciya-i-komponenty: структура документа стаб
       "anchor": "broadcastreceiver",
       "blocks": [
         "markdown",
-        "cards",
         "note",
         "markdown",
+        "note",
       ],
       "sources": false,
       "title": "4. BroadcastReceiver",
@@ -965,9 +963,7 @@ exports[`navigaciya-i-komponenty: структура документа стаб
       "anchor": "contentprovider-basics",
       "blocks": [
         "markdown",
-        "cards",
         "note",
-        "markdown",
       ],
       "sources": false,
       "title": "5. ContentProvider Basics",
@@ -975,6 +971,7 @@ exports[`navigaciya-i-komponenty: структура документа стаб
     {
       "anchor": "itogovaya-samoproverka",
       "blocks": [
+        "cards",
         "markdown",
       ],
       "sources": false,

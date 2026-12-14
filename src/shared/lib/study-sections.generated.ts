@@ -2284,10 +2284,10 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Создание Fragment",
-          "anchor": "fragment-create"
+          "anchor": "sozdanie-fragment"
         },
         {
-          "title": "Жизненный цикл Fragment",
+          "title": "Fragment lifecycle",
           "anchor": "fragment-lifecycle"
         },
         {
@@ -2300,19 +2300,27 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "add, replace и remove",
-          "anchor": "fragment-add-replace-remove"
+          "anchor": "add-replace-i-remove"
         },
         {
           "title": "Передача аргументов через Bundle",
-          "anchor": "fragment-arguments-bundle"
+          "anchor": "peredacha-argumentov-cherez-bundle"
         },
         {
           "title": "View Lifecycle и его отличие от Fragment Lifecycle",
-          "anchor": "fragment-view-lifecycle"
+          "anchor": "view-lifecycle-i-ego-otlichie-ot-fragment-lifecycle"
         },
         {
-          "title": "Взаимодействие Activity и Fragment",
-          "anchor": "fragment-activity-interaction"
+          "title": "Основы взаимодействия Activity и Fragment",
+          "anchor": "osnovy-vzaimodeystviya-activity-i-fragment"
+        },
+        {
+          "title": "Практика",
+          "anchor": "praktika-fragment"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "samoproverka-fragment"
         }
       ]
     },
@@ -2323,39 +2331,47 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Navigation Graph XML",
-          "anchor": "nav-graph-xml"
+          "anchor": "navigation-graph-xml"
         },
         {
           "title": "NavController",
-          "anchor": "nav-controller"
+          "anchor": "navcontroller"
         },
         {
           "title": "NavHostFragment",
-          "anchor": "nav-host-fragment"
+          "anchor": "navhostfragment"
         },
         {
           "title": "Переходы между destinations",
-          "anchor": "nav-transitions"
+          "anchor": "perehody-mezhdu-destinations"
         },
         {
           "title": "Передача аргументов",
-          "anchor": "nav-arguments"
+          "anchor": "peredacha-argumentov"
         },
         {
           "title": "Safe Args",
-          "anchor": "nav-safe-args"
+          "anchor": "safe-args"
         },
         {
           "title": "Back Stack в Navigation Component",
-          "anchor": "nav-back-stack"
+          "anchor": "back-stack-v-navigation-component"
         },
         {
           "title": "Deep Links",
-          "anchor": "nav-deep-links"
+          "anchor": "deep-links"
         },
         {
           "title": "Bottom Navigation",
-          "anchor": "nav-bottom-navigation"
+          "anchor": "bottom-navigation"
+        },
+        {
+          "title": "Практика",
+          "anchor": "praktika-navigation-component"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "samoproverka-navigation-component"
         }
       ]
     },
@@ -2366,39 +2382,47 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Назначение Service",
-          "anchor": "service-purpose"
+          "anchor": "naznachenie-service"
         },
         {
           "title": "Started Service",
-          "anchor": "service-started"
+          "anchor": "started-service"
         },
         {
-          "title": "Bound Service",
-          "anchor": "service-bound"
+          "title": "Bound Service (базовое понимание)",
+          "anchor": "bound-service-bazovoe-ponimanie"
         },
         {
           "title": "Жизненный цикл Service",
-          "anchor": "service-lifecycle"
+          "anchor": "zhiznennyy-cikl-service"
         },
         {
           "title": "Foreground Service",
-          "anchor": "service-foreground"
+          "anchor": "foreground-service"
         },
         {
           "title": "Foreground Service types (Android 14+)",
-          "anchor": "service-foreground-types"
+          "anchor": "foreground-service-types-android-14"
         },
         {
           "title": "Уведомление для Foreground Service",
-          "anchor": "service-notification"
+          "anchor": "uvedomlenie-dlya-foreground-service"
         },
         {
           "title": "Ограничения фонового выполнения Android",
-          "anchor": "service-background-limits"
+          "anchor": "ogranicheniya-fonovogo-vypolneniya-android"
         },
         {
           "title": "WorkManager vs Service",
-          "anchor": "service-vs-workmanager"
+          "anchor": "workmanager-vs-service"
+        },
+        {
+          "title": "Практика",
+          "anchor": "praktika-service"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "samoproverka-service"
         }
       ]
     },
@@ -2409,47 +2433,43 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Назначение BroadcastReceiver",
-          "anchor": "broadcast-purpose"
+          "anchor": "naznachenie-broadcastreceiver"
         },
         {
           "title": "onReceive()",
-          "anchor": "broadcast-onreceive"
+          "anchor": "onreceive"
         },
         {
           "title": "Регистрация в Manifest",
-          "anchor": "broadcast-manifest"
+          "anchor": "registraciya-v-manifest"
         },
         {
           "title": "Динамическая регистрация",
-          "anchor": "broadcast-dynamic"
+          "anchor": "dinamicheskaya-registraciya"
         },
         {
           "title": "Системные Broadcast",
-          "anchor": "broadcast-system"
+          "anchor": "sistemnye-broadcast"
         },
         {
           "title": "Экспортируемые и неэкспортируемые receiver",
-          "anchor": "broadcast-exported"
+          "anchor": "eksportiruemye-i-neeksportiruemye-receiver"
         },
         {
           "title": "Ограничения implicit broadcasts",
-          "anchor": "broadcast-implicit-limits"
+          "anchor": "ogranicheniya-implicit-broadcasts"
         },
         {
           "title": "Время выполнения onReceive и ограничения длительных операций",
-          "anchor": "broadcast-onreceive-time"
+          "anchor": "vremya-vypolneniya-onreceive-i-ogranicheniya-dlitelnyh-operaciy"
         },
         {
-          "title": "Упорядоченные broadcasts",
-          "anchor": "broadcast-ordered"
+          "title": "Практика",
+          "anchor": "praktika-broadcastreceiver"
         },
         {
-          "title": "Локальные broadcasts внутри приложения",
-          "anchor": "broadcast-local"
-        },
-        {
-          "title": "Типичные ошибки",
-          "anchor": "broadcast-errors"
+          "title": "Самопроверка",
+          "anchor": "samoproverka-broadcastreceiver"
         }
       ]
     },
@@ -2460,39 +2480,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Назначение ContentProvider",
-          "anchor": "contentprovider-purpose"
+          "anchor": "naznachenie-contentprovider"
         },
         {
           "title": "ContentResolver и URI",
-          "anchor": "contentresolver-uri"
+          "anchor": "contentresolver-i-uri"
         },
         {
-          "title": "Системные провайдеры",
-          "anchor": "contentprovider-system"
+          "title": "Системные провайдеры (контакты, медиа)",
+          "anchor": "sistemnye-provaydery-kontakty-media"
         },
         {
           "title": "Photo Picker",
-          "anchor": "contentprovider-photo-picker"
+          "anchor": "photo-picker"
         },
         {
           "title": "Разрешения на чтение медиа",
-          "anchor": "contentprovider-media-permissions"
+          "anchor": "razresheniya-na-chtenie-media"
         },
         {
           "title": "Безопасность exported-провайдеров",
-          "anchor": "contentprovider-exported-security"
+          "anchor": "bezopasnost-exported-provayderov"
         },
         {
-          "title": "MIME-типы и множественные результаты",
-          "anchor": "contentprovider-mime"
+          "title": "Практика",
+          "anchor": "praktika-contentprovider"
         },
         {
-          "title": "Batch-операции и транзакции",
-          "anchor": "contentprovider-batch"
-        },
-        {
-          "title": "Типичные ошибки",
-          "anchor": "contentprovider-errors"
+          "title": "Самопроверка",
+          "anchor": "samoproverka-contentprovider"
         }
       ]
     },

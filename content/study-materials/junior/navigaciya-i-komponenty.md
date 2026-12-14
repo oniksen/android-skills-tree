@@ -1,233 +1,242 @@
 # Навигация и компоненты Android
 
-**Уровень:** Junior  
-**Категория:** Навигация и компоненты  
-**Язык:** Kotlin  
-**Кратко:** Четыре базовых компонента приложения, навигация между экранами и выбор между Service и WorkManager.
+**Уровень:** Junior
+**Категория:** Навигация и компоненты
+**Язык:** Kotlin
+**Кратко:** Практическое руководство по навигации между экранами, управлению жизненным циклом компонентов и безопасному обмену данными в Android на Kotlin.
 
 ## 1. Fragment {#fragment}
 
-Fragment — переиспользуемый UI-компонент Android, у которого есть собственный жизненный цикл и который размещается внутри Activity. Идея в том, что один экран приложения можно разбить на независимые части: список, детали, форму ввода, панель фильтров. Каждая часть живёт в своём Fragment и может переиспользоваться в других Activity или на других экранах. Fragment не является самостоятельным компонентом приложения: он всегда привязан к Activity-хосту и не может существовать сам по себе. Именно поэтому все системные события (поворот экрана, уход в фон, уничтожение процесса) приходят сначала в Activity, а уже оттуда — во Fragment.
+### Создание Fragment {#sozdanie-fragment}
 
-Fragment решает три задачи. Первая — модульность: один экран собирается из нескольких независимых блоков. Вторая — адаптивность: на телефоне список и детали показываются на отдельных экранах, на планшете — рядом. Третья — управление стеком экранов: FragmentManager хранит back stack, позволяя пользователю возвращаться кнопкой «Назад». Понимание Fragment необходимо, даже если вы пишете на Compose: многие библиотеки и старый код до сих пор используют View-систему.
+Фрагмент представляет собой модульную часть пользовательского интерфейса и логики, которая живёт внутри `Activity` и позволяет переиспользовать элементы экрана на разных размерах устройств. В современном Kotlin-разработке чаще всего наследуются от `androidx.fragment.app.Fragment` или его специализированных подклассов, например `DialogFragment` или `BottomSheetDialogFragment`. Конструктор фрагмента при создании экземпляра вручную должен оставаться пустым, чтобы система могла корректно пересоздать его при смене конфигурации или восстановлении процесса.
 
-:::cards
-- **Модульность** — экран собирается из независимых блоков, каждый со своим состоянием.
-- **Адаптивность** — один и тот же Fragment показывается по-разному на телефонах и планшетах.
-- **Back stack** — FragmentManager хранит стек переходов и поддерживает кнопку «Назад».
-- **Хост** — Fragment всегда живёт внутри Activity и не запускается сам по себе.
-:::
+Если вы передаёте идентификатор разметки в конструктор `Fragment(R.layout.fragment_profile)`, вам не нужно вручную вызывать `LayoutInflater.inflate()` в `onCreateView()`. Это сокращает шаблонный код и снижает риск ошибки при инфляции макета. При этом всю логику привязки к элементам интерфейса и подписку на потоки данных следует выполнять только после создания `View`.
 
-> **Ключевая идея:** Fragment — это не «маленькая Activity», а часть экрана со своим жизненным циклом и собственным View. Путать эти две сущности — частая причина утечек памяти и багов при повороте.
-
-### Создание Fragment {#fragment-create}
-
-Чтобы создать Fragment, наследуются от `androidx.fragment.app.Fragment` и переопределяют `onCreateView`, где раздувают layout. Современный и рекомендованный подход — использовать ViewBinding и создавать разметку в `onCreateView`, а инициализировать View — в `onViewCreated`. Это разделяет создание разметки и её настройку.
+Частая ошибка новичков — передача параметров через кастомные конструкторы фрагмента с последующим падением приложения при повороте экрана. Android при пересоздании фрагмента вызывает именно конструктор по умолчанию без аргументов, поэтому пользовательские параметры теряются или вызывают `InstantiationException`. Для передачи данных при создании используйте фабричный метод `newInstance()` и `Bundle`.
 
 ```kotlin
 class ProfileFragment : Fragment(R.layout.fragment_profile) {
-    private var _binding: FragmentProfileBinding? = null
-    private val binding get() = _binding!!
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        _binding = FragmentProfileBinding.bind(view)
-        binding.titleText.text = "Профиль"
-    }
+    companion object {
+        private const val ARG_USER_ID = "user_id"
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
+        fun newInstance(userId: String): ProfileFragment =
+            ProfileFragment().apply {
+                arguments = bundleOf(ARG_USER_ID to userId)
+            }
     }
 }
 ```
 
-Fragment без UI (headless) создаётся без разметки и используется для хранения логики, которая должна переживать поворот экрана: например, загрузка данных. В современном коде эту роль чаще выполняет ViewModel, но headless Fragment всё ещё встречается в старых проектах.
+### Fragment lifecycle {#fragment-lifecycle}
 
-Типичные ошибки: хранить ссылку на View после `onDestroyView`, обращаться к `binding` из фонового потока, выполнять тяжёлую работу прямо в `onCreateView`. Правило: `onCreateView` должен только раздувать разметку, а вся логика — в `onViewCreated` или во ViewModel.
+Жизненный цикл `Fragment` тесно связан с жизненным циклом родительской `Activity` и жизненным циклом его собственного `View`. Фрагмент проходит через состояния `INITIALIZED`, `CREATED`, `STARTED`, `RESUMED` и при сворачивании или уничтожении возвращается обратно вплоть до `DESTROYED`. Понимание последовательности коллбэков помогает вовремя запускать подписки, освобождать ресурсы и не обращаться к неинициализированным элементам экрана.
 
-### Жизненный цикл Fragment {#fragment-lifecycle}
+На практике важно различать этапы, когда создан сам объект фрагмента (`onCreate`), когда создан и уничтожен его `View` (`onCreateView` и `onDestroyView`), и когда фрагмент виден пользователю (`onStart` и `onResume`). Например, тяжелую инициализацию не зависящую от `View` можно выполнить один раз, а работу с `RecyclerView`, адаптерами и слушателями кликов нужно привязывать к жизненному циклу представления.
 
-Жизненный цикл Fragment сложнее, чем у Activity, потому что у него есть два уровня: сам Fragment и его View. Основные коллбэки:
+Распространённая ошибка — держать ссылки на `View` или запускать бесконечные корутины в `lifecycleScope` фрагмента без учёта состояния `STARTED` или `RESUMED`. Если корутина обновляет интерфейс, когда `View` уже уничтожен, легко получить утечку памяти или обращение к `null`-ссылке. Используйте `viewLifecycleOwner.lifecycleScope` и `repeatOnLifecycle(Lifecycle.State.STARTED)`.
 
-- `onAttach(context)` — Fragment привязан к Activity-хосту.
-- `onCreate(savedInstanceState)` — Fragment создан, но View ещё нет. Здесь инициализируют не-UI данные.
-- `onCreateView` — создаётся View (раздувается layout).
-- `onViewCreated` — View готов, можно настраивать слушатели и наблюдатели.
-- `onStart`, `onResume` — Fragment становится видимым и активным.
-- `onPause`, `onStop` — Fragment уходит в фон.
-- `onDestroyView` — View уничтожается, но сам Fragment может ещё жить.
-- `onDestroy` — Fragment уничтожается.
-- `onDetach` — Fragment отвязывается от Activity.
-
-Важно: Fragment может пережить уничтожение своего View. Например, при помещении в back stack вызывается `onDestroyView`, но `onDestroy` — нет. Поэтому данные, которые должны пережить смену экрана, хранят не в View, а в ViewModel или в arguments.
+```kotlin
+override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+    viewLifecycleOwner.lifecycleScope.launch {
+        viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            // Безопасное чтение UI state во время видимости экрана
+        }
+    }
+}
+```
 
 ### FragmentManager {#fragment-manager}
 
-`FragmentManager` — это движок, который управляет Fragment'ами внутри контейнера: добавляет, удаляет, заменяет, держит back stack. В Activity используют `supportFragmentManager`, во Fragment — `childFragmentManager` для вложенных Fragment'ов и `parentFragmentManager` для обращения к родителю.
+`FragmentManager` отвечает за добавление, замену, скрытие, показ фрагментов и управление стеком возврата (`back stack`) внутри конкретной `Activity` или родительского фрагмента. Внутри `Activity` вы обращаетесь к `supportFragmentManager`, а внутри фрагмента для вложенных экранов используете `childFragmentManager`. Если нужно передать результат от дочернего фрагмента родителю или соседнему фрагменту, применяется механизм `setFragmentResult` и `setFragmentResultListener`.
+
+Граница применимости `FragmentManager` — ручное управление фрагментами в экранах без `Navigation Component`, работа с дочерними фрагментами внутри вкладок или кастомных контейнеров. Когда в приложении появляется сложная линейная или ветвящаяся навигация между экранами, ручные транзакции быстро усложняются, поэтому предпочтительнее использовать `Navigation Component`.
+
+Типичная ошибка — вызов `supportFragmentManager` из `Fragment` вместо `childFragmentManager` при работе с внутренними блоками экрана, либо попытка выполнить транзакцию после сохранения состояния `Activity`. При работе после `onSaveInstanceState` вызовы вроде `commit()` могут привести к `IllegalStateException`.
 
 ```kotlin
-val fragmentManager = supportFragmentManager
-val current = fragmentManager.findFragmentById(R.id.container)
+childFragmentManager.setFragmentResultListener(
+    "filter_request",
+    viewLifecycleOwner
+) { _, bundle ->
+    val selectedCategory = bundle.getString("category").orEmpty()
+    // Обработка результата от дочернего фрагмента
+}
 ```
-
-Никогда не создавайте Fragment напрямую через конструктор с аргументами — используйте фабричный метод или arguments. FragmentManager восстанавливает Fragment при повороте экрана через рефлексию, вызывая пустой конструктор, поэтому конструктор с параметрами приведёт к краху при восстановлении.
 
 ### FragmentTransaction {#fragment-transaction}
 
-`FragmentTransaction` описывает набор операций над Fragment'ами. Транзакция создаётся через `beginTransaction()`, в неё добавляют операции, затем вызывают `commit()` или `commitNow()`.
+`FragmentTransaction` описывает атомарный набор операций над фрагментами, которые применяются вызовом `commit()`, `commitAllowingStateLoss()` или `commitNow()`. Через транзакцию можно задать анимации перехода, добавить операцию в `back stack` методом `addToBackStack()` и сгруппировать несколько изменений экрана в один шаг. Пока вы не вызовете завершающий метод, транзакция остаётся лишь набором запланированных действий.
+
+На практике транзакции удобно использовать, когда нужно одновременно заменить основной контент и добавить переход в стек возврата, чтобы кнопка «Назад» вернула пользователя на предыдущий фрагмент. Вызов `addToBackStack(null)` сохраняет транзакцию в истории, благодаря чему откат отменяет выполненные действия над фрагментами.
+
+Ошибка многих разработчиков — вызывать `commitNow()` там, где требуется работа с `back stack`, поскольку `commitNow()` не поддерживает добавление транзакции в стек возврата. Также опасно бездумно применять `commitAllowingStateLoss()`, скрывая реальные ошибки жизненного цикла вместо исправления порядка вызовов.
 
 ```kotlin
-supportFragmentManager.beginTransaction()
-    .replace(R.id.container, DetailsFragment())
-    .addToBackStack("details")
+parentFragmentManager.beginTransaction()
+    .setReorderingAllowed(true)
+    .replace(R.id.container, SettingsFragment())
+    .addToBackStack("settings")
     .commit()
 ```
 
-`commit()` ставит транзакцию в очередь главного потока и выполняет асинхронно. `commitNow()` выполняет синхронно и не позволяет добавить в back stack. `commitAllowingStateLoss()` выполняет даже после сохранения состояния — использовать только в крайних случаях, иначе потеряются данные пользователя.
+### add, replace и remove {#add-replace-i-remove}
 
-### add, replace и remove {#fragment-add-replace-remove}
+Методы `add()`, `replace()` и `remove()` определяют, как именно изменяются фрагменты внутри контейнера `FragmentContainerView`. Метод `add()` добавляет новый фрагмент поверх уже существующих в контейнере, поэтому старые фрагменты остаются в дереве представлений. Метод `replace()` удаляет текущие фрагменты в контейнере и добавляет новый, а `remove()` явно убирает указанный экземпляр фрагмента.
 
-Три базовые операции:
+Выбор между `add()` и `replace()` зависит от задачи: `replace()` подходит для переключения полноэкранных разделов, чтобы не держать лишние `View` в памяти, тогда как `add()` полезен при наложении временных слоёв или сохранении состояния без пересоздания. Вызов `remove()` применяется, когда фрагмент больше не нужен и его следует убрать из контейнера.
 
-- `add(containerId, fragment)` — добавляет Fragment в контейнер, не удаляя другие. Используется для нескольких Fragment в одном контейнере.
-- `replace(containerId, fragment)` — удаляет все Fragment'ы из контейнера и добавляет новый. Это самая частая операция для навигации.
-- `remove(fragment)` — удаляет конкретный Fragment.
-
-`replace` удобен для переключения экранов, но он уничтожает View предыдущего Fragment (вызывает `onDestroyView`). Если нужно сохранить состояние View, используют `add` + `hide`/`show`, но это усложняет управление памятью.
-
-### Передача аргументов через Bundle {#fragment-arguments-bundle}
-
-Аргументы передают через `Bundle`, устанавливая свойство `arguments` до добавления Fragment в менеджер. Данные должны быть примитивами или Parcelable.
+Частая ошибка — использовать `add()` в цикле при переключении вкладок или экранов, из-за чего фрагменты наслаиваются друг на друга, перехватывают клики и расходуют память. Другая ошибка — забывать про `setReorderingAllowed(true)`, из-за чего анимации и переходы фрагментов могут работать некорректно.
 
 ```kotlin
-class DetailsFragment : Fragment(R.layout.fragment_details) {
+fun showDetail(containerId: Int, fragment: Fragment) {
+    supportFragmentManager.beginTransaction()
+        .setReorderingAllowed(true)
+        .replace(containerId, fragment)
+        .addToBackStack(null)
+        .commit()
+}
+```
+
+### Передача аргументов через Bundle {#peredacha-argumentov-cherez-bundle}
+
+Передача небольших аргументов между экранами через `Bundle` позволяет сохранить примитивы, строки, перечисления и небольшие идентификаторы при пересоздании компонента системой. В фрагмент аргументы кладутся в свойство `arguments` и читаются в `onCreate()` или `onViewCreated()`. Система автоматически сохраняет `Bundle` в состоянии экземпляра при повороте экрана и килле процесса в фоне.
+
+Для передачи небольшого аргумента между экранами, например идентификатора товара или строки поиска, используйте `Bundle` или аргументы маршрута навигации вместо глобальных переменных или синглтонов. Передавать нужно именно ключ или идентификатор (`itemId: Long`), а сами данные загружать из репозитория или `ViewModel` по этому идентификатору.
+
+Передавать между экранами целые объекты доменной модели не стоит по нескольким причинам: сериализация через `Parcelable` или `Serializable` увеличивает нагрузку на память и процессор, размер `Bundle` в Binder ограничен (около 1 МБ на транзакцию и может привести к `TransactionTooLargeException`), а переданный объект легко устаревает относительно актуальных данных в хранилище. Кроме того, передача доменных моделей связывает экраны жёсткими зависимостями вместо работы через единый источник истины.
+
+```kotlin
+class ArticleFragment : Fragment(R.layout.fragment_article) {
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val itemId = arguments?.getLong("item_id") ?: return
-        // загрузить данные по itemId
+        val articleId = arguments?.getLong(ARG_ARTICLE_ID) ?: return
+        // Загружаем статью по articleId через ViewModel
+    }
+
+    companion object {
+        private const val ARG_ARTICLE_ID = "article_id"
+
+        fun create(articleId: Long): ArticleFragment =
+            ArticleFragment().apply {
+                arguments = bundleOf(ARG_ARTICLE_ID to articleId)
+            }
     }
 }
-
-// при создании
-val fragment = DetailsFragment().apply {
-    arguments = bundleOf("item_id" to 42L)
-}
 ```
 
-Лучше обернуть создание в фабричный метод `newInstance(...)`, чтобы не забыть аргументы:
+### View Lifecycle и его отличие от Fragment Lifecycle {#view-lifecycle-i-ego-otlichie-ot-fragment-lifecycle}
+
+У фрагмента есть два связанных, но не идентичных жизненных цикла: жизненный цикл самого объекта `Fragment` и жизненный цикл его корневого `View` (`viewLifecycleOwner`). Экземпляр `Fragment` может существовать в памяти и находиться в `back stack` дольше, чем его `View`: например, при переходе на другой фрагмент представление уничтожается (`onDestroyView`), а сам фрагмент остаётся в памяти.
+
+Разница критична при подписке на потоки и работе с `LiveData` или `StateFlow`. Если подписаться на обновление интерфейса через `this` (`Fragment` как `LifecycleOwner`), наблюдатель может остаться активным, когда `View` уже разрушен, что приведёт к обращению к несуществующим элементам экрана. Использование `viewLifecycleOwner` гарантирует, что наблюдатели отвяжутся ровно в момент уничтожения `View`.
+
+Частая ошибка — сохранять `binding` в свойстве фрагмента без обнуления в `onDestroyView()` или использовать `lifecycleScope` фрагмента вместо `viewLifecycleOwner.lifecycleScope` для обновления виджетов. При возврате на экран через кнопку «Назад» создаётся новый `View`, и старые ссылки на элементы интерфейса становятся невалидными.
+
+> [!WARNING]
+> Не обращайтесь к элементам `View` и не обновляйте интерфейс после `onDestroyView()`. Всегда привязывайте подписки на UI к `viewLifecycleOwner`, а не к самому `Fragment`.
+
+### Основы взаимодействия Activity и Fragment {#osnovy-vzaimodeystviya-activity-i-fragment}
+
+Взаимодействие между `Activity` и `Fragment` должно строиться на слабой связности: `Activity` координирует контейнер и общие элементы вроде панели навигации, а `Fragment` отвечает за свой участок экрана и делегирует события наружу. Надёжный подход — использовать общую `ViewModel` с областью видимости `Activity` (`activityViewModels()`) или `Fragment Result API` для передачи событий и данных.
+
+UI state — это неизменяемый снимок состояния экрана в конкретный момент времени (например, список товаров, флаг загрузки и текст ошибки), который описывает, как должен выглядеть интерфейс. UI event — это одноразовое событие, которое происходит в системе или от действия пользователя (например, нажатие кнопки «Купить», показ snackbar или переход на другой экран), и должно быть обработано без повторного срабатывания при пересоздании экрана.
+
+Временное состояние интерфейса (например, текущая позиция прокрутки или раскрытый аккордеон в памяти `ViewModel`) может потеряться при убийстве процесса системой в фоне, тогда как данные, которые должны пережить перезапуск процесса, сохраняются в `SavedStateHandle`, `Bundle`, локальной базе данных или `DataStore`. На практике для идентификатора выбранной вкладки или строки фильтра удобно использовать `SavedStateHandle` внутри `ViewModel`.
 
 ```kotlin
-companion object {
-    fun newInstance(itemId: Long): DetailsFragment =
-        DetailsFragment().apply {
-            arguments = bundleOf("item_id" to itemId)
-        }
+class CheckoutViewModel(
+    private val savedStateHandle: SavedStateHandle
+) : ViewModel() {
+
+    val selectedPromo: StateFlow<String> =
+        savedStateHandle.getStateFlow("promo_code", "")
+
+    fun onPromoChanged(code: String) {
+        savedStateHandle["promo_code"] = code
+    }
 }
 ```
 
-### View Lifecycle и его отличие от Fragment Lifecycle {#fragment-view-lifecycle}
+### Практика {#praktika-fragment}
 
-У Fragment есть два жизненных цикла: `lifecycle` самого Fragment и `viewLifecycleOwner.lifecycle` его View. View живёт от `onCreateView` до `onDestroyView`, а Fragment может жить дольше (например, в back stack). Поэтому наблюдатели LiveData и Flow нужно привязывать к `viewLifecycleOwner`, а не к самому Fragment — иначе они продолжат работать после уничтожения View и вызовут утечку или крах.
+1. Создайте `InfoFragment` с фабричным методом `newInstance(title: String)` и безопасным чтением параметра через `Bundle`.
+2. Реализуйте подписку на поток состояния внутри `onViewCreated()` с использованием `viewLifecycleOwner.lifecycleScope` и `repeatOnLifecycle()`.
+3. Переключите два фрагмента внутри `FragmentContainerView` с помощью `replace()` и `addToBackStack()`.
+4. Настройте передачу выбранного значения из дочернего фрагмента в родительский через `setFragmentResult` и `setFragmentResultListener`.
+5. Сохраните текстовый фильтр экрана в `SavedStateHandle` и проверьте его сохранение при смене конфигурации.
 
-```kotlin
-viewLifecycleOwner.lifecycleScope.launch {
-    viewModel.uiState.collect { state -> render(state) }
-}
-```
+### Самопроверка {#samoproverka-fragment}
 
-Типичная ошибка — использовать `lifecycleScope` Fragment вместо `viewLifecycleOwner.lifecycleScope` для UI-обновлений. Это приводит к обращению к уничтоженному View.
+- \[ \] Я знаю, почему у `Fragment` должен быть пустой конструктор по умолчанию.
+- \[ \] Я понимаю разницу между жизненным циклом `Fragment` и `viewLifecycleOwner`.
+- \[ \] Я умею выбирать между `add()`, `replace()` и `remove()` для конкретного сценария.
+- \[ \] Я понимаю, почему не стоит передавать целые доменные объекты через `Bundle`.
+- \[ \] Я различаю UI state и одноразовый UI event.
+- \[ \] Я понимаю разницу между временным состоянием в памяти и данными, переживающими перезапуск процесса.
+- \[ \] Я использую `SavedStateHandle` для восстановления параметров состояния.
+- \[ \] Я избегаю утечек `View` при уничтожении представления фрагмента.
 
-### Взаимодействие Activity и Fragment {#fragment-activity-interaction}
+#### Мини-шпаргалка {#mini-shpargalka-fragment}
 
-Activity — хост Fragment. Общие варианты взаимодействия:
+- **Когда нужно передать аргумент при создании** — `Fragment().apply { arguments = bundleOf("id" to id) }`
+- **Когда нужно подписаться на поток для UI** — `viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED)`
+- **Когда нужно заменить экран с возвратом** — `commit()` после `replace()` и `addToBackStack(null)`
+- **Когда нужно вернуть результат родителю** — `setFragmentResult(key, bundleOf("value" to value))`
+- **Когда нужно пережить перезапуск процесса** — `savedStateHandle.getStateFlow("key", defaultValue)`
 
-- Activity вызывает методы Fragment через `findFragmentById` / `findFragmentByTag`.
-- Fragment обращается к Activity через `requireActivity()` или интерфейс обратного вызова.
-- Современный способ — Fragment Result API: Fragment отправляет результат, другой Fragment или Activity его получает.
-
-```kotlin
-// отправка результата
-setFragmentResult("request_key", bundleOf("result" to "ok"))
-
-// получение
-setFragmentResultListener("request_key") { _, bundle ->
-    val result = bundle.getString("result")
-}
-```
-
-Ещё один способ — общая ViewModel, привязанная к Activity: `by activityViewModels()`. Это удобно для обмена данными между Fragment'ами без прямых ссылок.
-
-Типичные ошибки взаимодействия: хранить ссылку на Activity в поле Fragment (утечка), вызывать `requireActivity()` до `onAttach`, передавать данные через конструктор Fragment.
-
-**Самопроверка:**
-- [ ] Какие коллбэки вызываются при повороте экрана?
-- [ ] Чем `viewLifecycleOwner` отличается от `lifecycle` Fragment?
-- [ ] Почему нельзя передавать аргументы через конструктор Fragment?
-- [ ] Когда использовать `commit()` и когда `commitNow()`?
-
+> **Запомнить:** Управляйте жизненным циклом `View` через `viewLifecycleOwner` и передавайте между фрагментами только идентификаторы или примитивные параметры, а не тяжёлые доменные модели.
 
 ## 2. Navigation Component {#navigation-component}
 
-Navigation Component — библиотека Jetpack для навигации между экранами (destinations) по декларативному графу. Она заменяет ручное управление FragmentTransaction и back stack, давая единый способ навигации, передачи аргументов, deep links и интеграции с Bottom Navigation. Компонент состоит из трёх частей: Navigation Graph (XML), NavHost (контейнер) и NavController (движок навигации).
+### Navigation Graph XML {#navigation-graph-xml}
 
-Navigation Component не отменяет Fragment — он управляет ими под капотом. Destinations могут быть Fragment, Activity или кастомными. Граф описывает, куда можно перейти и какие аргументы передать, а NavController выполняет переходы и ведёт back stack.
+`Navigation Graph` — это декларативная схема навигации приложения, описывающая все экраны (`destinations`), пути перехода между ними (`actions`), аргументы и стартовую точку. Navigation graph или navigation controller — это ключевые части `Navigation Component`: граф задаёт карту переходов и их параметры, а контроллер управляет текущим экраном и стеком переходов во время выполнения. Такой подход делает структуру экранов наглядной и централизует правила навигации.
 
-:::cards
-- **Граф** — XML-описание экранов и переходов между ними.
-- **NavHost** — контейнер, в котором отображается текущий destination.
-- **NavController** — движок: выполняет навигацию, хранит back stack.
-- **Safe Args** — генерация типобезопасных классов для аргументов.
-:::
+Граф навигации подходит для приложений с понятной иерархией экранов и фрагментов, где важно видеть весь маршрут пользователя в одном месте. Если экраны динамически добавляются из разных модулей или требуют сложной кастомной логики стека, граф можно дополнять вложенными графами и программными переходами.
 
-> **Ключевая идея:** Navigation Component переносит навигацию из кода в декларативный граф. Это уменьшает баги с back stack и делает переходы предсказуемыми.
-
-### Navigation Graph XML {#nav-graph-xml}
-
-Граф навигации — XML-файл в `res/navigation/`, корневой элемент `<navigation>`. Каждый экран — `<fragment>` или `<activity>` с `android:id` и `android:name`. Переходы описываются тегом `<action>`.
+Частая ошибка — дублировать одинаковые destination в разных графах без необходимости или забывать задать `app:startDestination`, что приводит к ошибке при инициализации графа. Также не стоит смешивать навигацию через `NavController` и хаотичные ручные транзакции `FragmentManager` внутри одного контейнера.
 
 ```xml
-<?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/homeFragment">
+    app:startDestination="@id/catalogFragment">
 
     <fragment
-        android:id="@+id/homeFragment"
-        android:name="com.example.app.HomeFragment"
-        android:label="Home">
-        <action
-            android:id="@+id/action_home_to_details"
-            app:destination="@id/detailsFragment" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/detailsFragment"
-        android:name="com.example.app.DetailsFragment"
-        android:label="Details" />
+        android:id="@+id/catalogFragment"
+        android:name="com.example.app.CatalogFragment"
+        android:label="Catalog" />
 </navigation>
 ```
 
-Граф можно редактировать визуально в Android Studio. Рекомендуется держать один граф на фичу или один корневой граф с вложенными.
+### NavController {#navcontroller}
 
-### NavController {#nav-controller}
+`NavController` — это объект, который координирует навигацию внутри `NavHost`, отслеживает текущий `NavDestination`, управляет `back stack` и выполняет переходы по действиям, маршрутам или глубоким ссылкам. Когда вы вызываете переход, контроллер обновляет стек, создаёт целевой экран и передаёт ему аргументы.
 
-`NavController` — объект, который выполняет навигацию. Получают его через `findNavController()` в Fragment или Activity, либо через `NavHostFragment.findNavController(fragment)`.
+Контроллер используется во всех точках, где нужно перейти на другой экран, вернуться назад или очистить часть истории переходов. Для получения `NavController` из фрагмента обычно вызывают `findNavController()`, а в Compose-навигации используют `rememberNavController()`.
+
+Распространённая ошибка — вызывать `findNavController()` в `onCreate()` фрагмента до привязки к `NavHostFragment`, что вызывает `IllegalStateException`. Также частая проблема — повторный вызов `navigate()` по одному и тому же действию при быстром двойном нажатии на кнопку.
 
 ```kotlin
-val navController = findNavController()
-navController.navigate(R.id.action_home_to_details)
+binding.openDetailsButton.setOnClickListener {
+    findNavController().navigate(R.id.action_catalog_to_details)
+}
 ```
 
-NavController хранит back stack destination'ов и предоставляет `navigateUp()` и `popBackStack()`. Навигацию лучше вызывать из ViewModel через события, а не напрямую из View, чтобы не дублировать логику.
+### NavHostFragment {#navhostfragment}
 
-### NavHostFragment {#nav-host-fragment}
+`NavHostFragment` — это специальный контейнерный фрагмент, который размещается в разметке `Activity` и выступает хостом для экранов из `Navigation Graph`. Он связывает граф навигации с `NavController` и отвечает за подмену текущего экрана внутри выделенной области.
 
-`NavHostFragment` — Fragment-контейнер, который отображает текущий destination из графа. Объявляется в layout Activity:
+Применяйте `NavHostFragment` в `Activity` с XML-разметкой, когда хотите использовать стандартные фрагменты в связке с `Navigation Component`. Обязательно указывайте `app:defaultNavHost="true"`, чтобы хост корректно перехватывал системную кнопку «Назад».
+
+Типичная ошибка — забыть атрибут `app:defaultNavHost="true"` или разместить несколько `NavHostFragment` без понимания, какой из них владеет системной кнопкой «Назад». Это приводит к тому, что нажатие «Назад» закрывает всю `Activity` вместо возврата на предыдущий экран графа.
 
 ```xml
-<fragment
+<androidx.fragment.app.FragmentContainerView
     android:id="@+id/nav_host_fragment"
     android:name="androidx.navigation.fragment.NavHostFragment"
     android:layout_width="match_parent"
@@ -236,151 +245,157 @@ NavController хранит back stack destination'ов и предоставля
     app:navGraph="@navigation/nav_graph" />
 ```
 
-`app:defaultNavHost="true"` делает NavHost обработчиком системной кнопки «Назад». Без этого back stack будет управляться вручную.
+### Переходы между destinations {#perehody-mezhdu-destinations}
 
-### Переходы между destinations {#nav-transitions}
+Переходы между `destinations` позволяют перемещаться от одного экрана к другому по идентификатору действия (`action`), маршруту или объекту маршрута. В XML-графе через `action` можно удобно задать анимации входа и выхода, поведение `popUpTo` и параметры конкретного перехода.
 
-Переходы выполняются через `navigate()` с id action или destination. Можно передавать `NavOptions` для настройки анимаций и поведения back stack.
+Переходы по `action` хорошо подходят для типовых маршрутов внутри графа, где параметры и анимации определены заранее. Если же вам нужна гибкая параметризация или типобезопасные маршруты в Kotlin, удобнее использовать маршруты (`route` или `@Serializable`-маршруты).
+
+Ошибка новичков — вызывать переход с текущим `currentDestination`, когда пользователь успел нажать кнопку дважды до завершения анимации перехода. Это приводит к падению с `IllegalArgumentException` из-за того, что действие не найдено на текущем экране.
 
 ```kotlin
-val options = NavOptions.Builder()
-    .setEnterAnim(R.anim.slide_in_right)
-    .setExitAnim(R.anim.slide_out_left)
-    .setPopEnterAnim(R.anim.slide_in_left)
-    .setPopExitAnim(R.anim.slide_out_right)
-    .build()
-
-findNavController().navigate(R.id.detailsFragment, null, options)
+val navController = findNavController()
+if (navController.currentDestination?.id == R.id.catalogFragment) {
+    navController.navigate(R.id.action_catalog_to_details)
+}
 ```
 
-Анимации переходов задаются также в XML через `<action app:enterAnim=.../>`. Рекомендуется держать анимации в графе, чтобы не дублировать.
+### Передача аргументов {#peredacha-argumentov}
 
-### Передача аргументов {#nav-arguments}
+Передача аргументов в `Navigation Component` позволяет снабдить целевой `destination` входными данными, такими как идентификатор записи, режим экрана или флаг фильтрации. Аргументы могут иметь значение по умолчанию, быть обязательными или необязательными и автоматически попадать в `arguments` целевого фрагмента или `SavedStateHandle` его `ViewModel`.
 
-Аргументы объявляются в графе через `<argument>` с типом и значением по умолчанию. Значения передаются в Bundle при навигации.
+Для передачи небольшого аргумента между экранами в `Navigation Component` задайте аргумент в графе или маршруте (например, `productId: String`), передайте его при вызове `navigate(...)` и прочитайте в целевом экране или `ViewModel`. По аналогии с `Bundle`, передавайте именно идентификаторы или простые параметры, а не целые доменные объекты.
+
+Частая ошибка — забыть указать тип аргумента или значение по умолчанию при необязательном параметре, что вызывает ошибку при чтении или падение при отсутствии ключа. Также не стоит передавать большие списки или сложные сущности напрямую в аргументах навигации.
 
 ```xml
 <fragment
     android:id="@+id/detailsFragment"
     android:name="com.example.app.DetailsFragment">
     <argument
-        android:name="itemId"
-        app:argType="long" />
+        android:name="productId"
+        app:argType="string" />
 </fragment>
 ```
 
-```kotlin
-val args = DetailsFragmentArgs.fromBundle(requireArguments())
-val itemId = args.itemId
-```
+### Safe Args {#safe-args}
 
-Типы аргументов: integer, long, float, boolean, string, reference, enum, Parcelable, Serializable. Обязательные аргументы не имеют defaultValue.
+`Safe Args` — это плагин Gradle, который генерирует типобезопасные классы направлений (`Directions`) и аргументов (`Args`) на основе XML-графа навигации. Вместо ручных строковых ключей и небезопасного приведения типов вы получаете проверку аргументов на этапе компиляции.
 
-### Safe Args {#nav-safe-args}
+Используйте `Safe Args` в проектах с XML-графами навигации, где между экранами передаются параметры и хочется исключить опечатки в именах ключей и типов. В современных проектах с Kotlin-маршрутами аналогичную типобезопасность обеспечивают type-safe routes.
 
-Safe Args — плагин Gradle, генерирующий типобезопасные классы `*Args` и `*Directions`. Включается в `build.gradle`:
-
-```gradle
-plugins {
-    id "androidx.navigation.safeargs.kotlin"
-}
-```
-
-Сгенерированные классы избавляют от ручной работы с Bundle и ключами, предотвращая опечатки. Навигация с аргументами:
+Зачем использовать type-safe routes вместо ручной конкатенации строк при передаче аргументов навигации? Ручная сборка строк вроде `"details/$id?filter=$filter"` легко ломается из-за опечаток в именах параметров, неэкранированных символов (например, `/` или `?` внутри значения) и отсутствия проверки типов на этапе компиляции, тогда как type-safe routes проверяют структуру маршрута и типы аргументов компилятором и безопасно кодируют значения. Например, при переходе на экран карточки заказа с `orderId = "ORD-42"` типобезопасный маршрут гарантирует передачу строки нужного типа без ручного склеивания URL.
 
 ```kotlin
-val action = HomeFragmentDirections.actionHomeToDetails(itemId = 42L)
+val action = CatalogFragmentDirections.actionCatalogToDetails(productId = "p-101")
 findNavController().navigate(action)
 ```
 
-Safe Args рекомендуется использовать всегда, когда есть аргументы: ошибки типов ловятся на этапе компиляции.
+### Back Stack в Navigation Component {#back-stack-v-navigation-component}
 
-### Back Stack в Navigation Component {#nav-back-stack}
+`Back Stack` в `Navigation Component` хранит историю посещённых экранов и определяет, какой экран откроется при возврате назад. Вы можете управлять им через `popBackStack()`, `navigateUp()` и атрибуты `app:popUpTo` и `app:popUpToInclusive` в действиях перехода.
 
-NavController ведёт back stack destination'ов. `popBackStack()` возвращает на предыдущий экран, `navigateUp()` учитывает иерархию (up vs back). Отдельного `addToBackStack` в графе нет: NavController кладёт destination в стек при каждом переходе.
+Правильная настройка `back stack` нужна, чтобы после авторизации или оформления заказа пользователь не возвращался на экран логина или корзину при нажатии «Назад». Комбинация `popUpTo` и `popUpToInclusive="true"` позволяет удалить промежуточные экраны из стека.
 
-Важные нюансы: `app:popUpTo`/`app:popUpToInclusive` на action, наоборот, удаляют destinations из back stack перед переходом. Поведение «Назад» на стартовом destination завершает Activity. Глубокие стеки лучше ограничивать через `popUpTo` до корня, иначе накапливаются дубликаты.
-
-### Deep Links {#nav-deep-links}
-
-Deep links позволяют открывать конкретный экран по URI. Объявляются в графе:
-
-```xml
-<deepLink app:uri="https://example.com/items/{itemId}" />
-```
-
-И в манифесте Activity:
-
-```xml
-<intent-filter>
-    <action android:name="android.intent.action.VIEW" />
-    <category android:name="android.intent.category.DEFAULT" />
-    <category android:name="android.intent.category.BROWSABLE" />
-    <data android:scheme="https" android:host="example.com" />
-</intent-filter>
-```
-
-NavController автоматически разбирает URI и переходит на нужный destination с аргументами. Поддерживаются и явные deep links (explicit), например через `PendingIntent` из уведомления.
-
-### Bottom Navigation {#nav-bottom-navigation}
-
-Navigation Component интегрируется с `BottomNavigationView`: `NavigationUI.setupWithNavController(bottomNav, navController)` связывает пункты меню с destination'ами графа по id. Пункты меню должны иметь те же id, что и destination'ы.
+Чтобы обработать системную кнопку Back, в фрагменте или `Activity` используйте `OnBackPressedDispatcher` (или `BackHandler` в Compose) с `OnBackPressedCallback`, который вызывается, когда пользователь нажимает системную кнопку «Назад». Например, на экране редактирования черновика можно зарегистрировать коллбэк, который при наличии несохранённых изменений показывает диалог подтверждения выхода, а при их отсутствии отключает перехват и делегирует возврат стандартному поведению или `NavController.popBackStack()`.
 
 ```kotlin
-val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_nav)
-NavigationUI.setupWithNavController(bottomNav, navController)
+requireActivity().onBackPressedDispatcher.addCallback(
+    viewLifecycleOwner,
+    object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            // Проверяем несохранённые изменения перед выходом
+        }
+    }
+)
 ```
 
-Это даёт автоматическое переключение экранов и сохранение back stack для каждой вкладки (с Navigation 2.4+).
+### Deep Links {#deep-links}
 
-**Мостик к Middle:** В Jetpack Compose навигация строится через `NavHost` из `androidx.navigation:navigation-compose`, где destinations — composable-функции, а не Fragment'ы. Маршруты задаются строками или, в новых версиях, type-safe маршрутами (сериализуемые классы/объекты) — это убирает строковые ключи и делает навигацию проверяемой компилятором. Принципы (граф, NavController, back stack, deep links, Safe Args) остаются теми же; меняется только способ описания экранов.
+`Deep Links` позволяют открыть конкретный экран приложения по внешней ссылке (`URI`), уведомлению или виджету, минуя ручной проход через главные экраны. В `Navigation Component` глубокая ссылка описывается элементом `<deepLink app:uri="..." />` внутри нужного `destination` или передаётся в `NavDeepLinkRequest`.
 
-**Самопроверка:**
-- [ ] Из чего состоит Navigation Component?
-- [ ] Зачем нужен `app:defaultNavHost="true"`?
-- [ ] Как Safe Args предотвращает ошибки?
-- [ ] Чем `navigateUp()` отличается от `popBackStack()`?
+Применяйте `Deep Links`, когда нужно вести пользователя из пуш-уведомления, письма или внешнего сайта сразу в карточку товара, диалог чата или раздел настроек. При этом важно продумать состояние экрана на случай, если приложение было закрыто и данные ещё не загружены.
 
+Частая ошибка — не учесть, что при открытии по `deep link` пользователь может нажать «Назад» и ожидать попадания на главный экран приложения, а не выхода из него. Также нужно следить за совпадением схемы, хоста и пути `URI` с манифестом и ссылками из уведомлений.
+
+```xml
+<fragment
+    android:id="@+id/detailsFragment"
+    android:name="com.example.app.DetailsFragment">
+    <deepLink app:uri="https://example.com/products/{productId}" />
+</fragment>
+```
+
+### Bottom Navigation {#bottom-navigation}
+
+`BottomNavigationView` или `NavigationBar` предоставляет нижнюю панель переключения между основными разделами приложения. При связывании нижней панели с `NavController` пункты меню сопоставляются с идентификаторами корневых экранов в графе навигации.
+
+Нижняя навигация подходит для 3–5 равнозначных основных разделов приложения, к которым пользователю нужен быстрый доступ с любого главного экрана. Не стоит делать на нижней панели более пяти пунктов или скрывать её на каждом втором подэкране без веской причины.
+
+Типичная ошибка — несовпадение `id` пунктов меню в файле `menu/*.xml` с `id` соответствующих `destinations` в графе навигации, из-за чего нажатие по вкладке не открывает нужный экран. Также важно помнить, что при переключении разделов нужно корректно сохранять и восстанавливать состояние вкладок.
+
+```kotlin
+val navHostFragment = supportFragmentManager
+    .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+binding.bottomNav.setupWithNavController(navHostFragment.navController)
+```
+
+### Практика {#praktika-navigation-component}
+
+1. Создайте граф навигации с двумя фрагментами и настройте переход между ними с анимацией.
+2. Добавьте строковый аргумент в целевой экран и передайте его через `Safe Args` или типобезопасный маршрут.
+3. Настройте `app:popUpTo` и `app:popUpToInclusive="true"`, чтобы после экрана подтверждения пользователь возвращался на главный экран.
+4. Перехватите системную кнопку «Назад» через `OnBackPressedDispatcher` для показа диалога при несохранённых изменениях.
+5. Добавьте `deepLink` с параметром в один из экранов графа и проверьте переход по ссылке.
+6. Свяжите нижнюю панель навигации с `NavController` и проверьте переключение между основными разделами.
+
+### Самопроверка {#samoproverka-navigation-component}
+
+- [ ] Я понимаю роль `NavHostFragment`, `Navigation Graph` и `NavController`.
+- [ ] Я умею выполнять безопасные переходы между `destinations`.
+- [ ] Я знаю преимущества `Safe Args` и типобезопасных маршрутов перед ручной конкатенацией строк.
+- [ ] Я умею управлять `back stack` с помощью `popBackStack()` и `popUpTo`.
+- [ ] Я знаю, как обрабатывать системную кнопку «Назад» через `OnBackPressedDispatcher`.
+- [ ] Я умею настраивать `Deep Links` для перехода на конкретный экран.
+- [ ] Я умею подключать нижнюю навигацию к `NavController`.
+- [ ] Я проверяю текущий `destination` перед переходом, чтобы избежать повторных срабатываний.
+- [ ] Я передаю в аргументы маршрута только компактные параметры и идентификаторы.
+
+#### Мини-шпаргалка {#mini-shpargalka-navigation-component}
+
+* **Когда нужно перейти к экрану с аргументом** — `findNavController().navigate(directions)`
+* **Когда нужно вернуться на шаг назад** — `findNavController().popBackStack()`
+* **Когда нужно перехватить кнопку «Назад»** — `onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)`
+* **Когда нужно связать нижнее меню** — `bottomNavigationView.setupWithNavController(navController)`
+* **Когда нужно открыть экран по ссылке** — `<deepLink app:uri="https://example.com/item/{id}" />`
+
+> **Запомнить:** Держите логику переходов и параметров навигации типобезопасной, а управление стеком возврата — предсказуемым для пользователя.
 
 ## 3. Service {#service}
 
-Service — компонент приложения для выполнения операций без пользовательского интерфейса: воспроизведение музыки, синхронизация данных, отслеживание местоположения, загрузка файлов. Service работает в главном потоке процесса (если не создать отдельный поток), поэтому тяжёлую работу нужно выносить в корутины или фоновые потоки. Service не создаёт окна и не взаимодействует с пользователем напрямую — для этого нужен Foreground Service с уведомлением.
+### Назначение Service {#naznachenie-service}
 
-Service бывает двух видов: Started (запускается через `startService`/`startForegroundService`) и Bound (привязывается через `bindService`). Started Service работает до тех пор, пока сам не вызовет `stopSelf()` или его не остановят. Bound Service живёт, пока есть хотя бы один клиент.
+`Service` — это компонент приложения, предназначенный для выполнения операций в фоне без собственного пользовательского интерфейса. Важно помнить, что сам по себе `Service` запускается в основном (`main`) потоке процесса приложения, поэтому долгие или блокирующие задачи внутри него всё равно нужно переносить в фоновые потоки или корутины.
 
-:::cards
-- **Без UI** — Service выполняет работу в фоне без экрана.
-- **Started** — запускается явно и работает до остановки.
-- **Bound** — привязывается к клиенту и живёт пока клиент подключён.
-- **Foreground** — видимый пользователю через уведомление, не убивается системой.
-:::
+Сервис применяют, когда задача логически не привязана к конкретному экрану и должна продолжаться, даже если пользователь перешёл на другой экран или свернул приложение. Примерами служат воспроизведение музыки, активная навигация по маршруту или передача данных по соединению с устройством.
 
-> **Ключевая идея:** Service — это не «фоновый поток», а компонент с собственным жизненным циклом. Тяжёлую работу всё равно нужно выполнять в отдельном потоке или корутине.
+Частая ошибка — считать, что `Service` автоматически создаёт отдельный фоновый поток для вычислений. Выполнение сетевых запросов или тяжёлой работы на главном потоке сервиса приведёт к `ANR` (Application Not Responding) точно так же, как и в `Activity`.
 
-### Назначение Service {#service-purpose}
+### Started Service {#started-service}
 
-Service нужен, когда операция должна выполняться независимо от видимости экрана: воспроизведение аудио в фоне, загрузка файла, периодическая синхронизация. Если операция привязана к экрану — используйте ViewModel и корутины. Если нужно выполнить разовую отложенную работу с гарантией выполнения — WorkManager (см. ниже).
+`Started Service` запускается вызовом `startService()` или `startForegroundService()` и работает до тех пор, пока не остановит сам себя через `stopSelf()` или не будет остановлен извне вызовом `stopService()`. Такой сервис подходит для задач типа «запустил и передал команду», когда вызывающему компоненту не нужен постоянный канал двустороннего обмена методами.
 
-Service объявляется в манифесте:
+На практике `Started Service` используют для запуска автономной задачи или передачи команды в уже работающий сервис через `onStartCommand()`. После завершения работы сервис должен самостоятельно вызвать `stopSelf(startId)`, чтобы не расходовать ресурсы системы впустую.
 
-```xml
-<service
-    android:name=".PlaybackService"
-    android:exported="false" />
-```
-
-### Started Service {#service-started}
-
-Started Service запускается через `startService()` (или `startForegroundService()` для foreground). Система вызывает `onStartCommand()`, где запускается работа. Service должен сам остановиться через `stopSelf()` или быть остановлен через `stopService()`.
+Ошибка новичков — запустить сервис и забыть вызвать `stopSelf()`, оставляя компонент активным дольше необходимого. Также важно корректно обрабатывать `Intent`, передаваемый в `onStartCommand()`, и учитывать флаги возврата вроде `START_NOT_STICKY` или `START_REDELIVER_INTENT`.
 
 ```kotlin
-class DownloadService : Service() {
-    override fun onStartCommand(
-        intent: Intent?,
-        flags: Int,
-        startId: Int
-    ): Int {
-        // запуск загрузки в корутине
+class SyncCommandService : Service() {
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val taskName = intent?.getStringExtra("task_name").orEmpty()
+        // Запускаем фоновую работу и по завершении вызываем stopSelf(startId)
+        stopSelf(startId)
         return START_NOT_STICKY
     }
 
@@ -388,391 +403,404 @@ class DownloadService : Service() {
 }
 ```
 
-Возвращаемое значение `onStartCommand` определяет поведение при убийстве процесса:
-- `START_STICKY` — Service перезапустится с null intent.
-- `START_NOT_STICKY` — не перезапускать.
-- `START_REDELIVER_INTENT` — перезапустить с тем же intent.
+### Bound Service (базовое понимание) {#bound-service-bazovoe-ponimanie}
 
-### Bound Service {#service-bound}
+`Bound Service` позволяет компонентам приложения (например, `Activity` или `Fragment`) подключаться к сервису через `bindService()`, получать `IBinder` и взаимодействовать с ним по модели клиент-сервер. Сервис живёт, пока к нему привязан хотя бы один клиент, а при отключении всех клиентов может быть уничтожен системой.
 
-Bound Service предоставляет интерфейс для взаимодействия через `IBinder`. Клиент (Activity) привязывается через `bindService()` и получает binder. Service живёт, пока есть привязанные клиенты.
+Подключаемый сервис полезен, когда экран хочет получать текущее состояние процесса, вызывать методы управления или подписаться на обновления от работающего сервиса. После завершения работы с ним нужно обязательно вызвать `unbindService()`.
 
-```kotlin
-class LocalService : Service() {
-    private val binder = LocalBinder()
+Типичная ошибка — забыть вызвать `unbindService()` при уничтожении `Activity` или `Fragment`, что приводит к утечке контекста и предупреждениям или исключениям при завершении компонента. Всегда отслеживайте состояние привязки (`isBound`), прежде чем вызывать `unbindService()`.
 
-    inner class LocalBinder : Binder() {
-        fun getService(): LocalService = this@LocalService
-    }
+### Жизненный цикл Service {#zhiznennyy-cikl-service}
 
-    override fun onBind(intent: Intent): IBinder = binder
-}
-```
+Жизненный цикл `Service` включает методы создания `onCreate()`, обработки команд `onStartCommand()` (для запущенных сервисов), привязки `onBind()` / `onUnbind()` (для подключаемых сервисов) и освобождения ресурсов `onDestroy()`. Метод `onCreate()` вызывается только один раз при создании экземпляра сервиса, а `onStartCommand()` может вызываться многократно при каждом новом `startService()`.
 
-Bound Service удобен для локального взаимодействия в рамках одного процесса. Для межпроцессного взаимодействия используют AIDL или Messenger.
+Понимание этого цикла помогает разделять одноразовую инициализацию ресурсов и обработку повторных запросов. Например, в `onCreate()` можно подготовить базовые структуры, в `onStartCommand()` — принять параметры конкретной команды, а в `onDestroy()` — отменить корутины и освободить ресурсы.
 
-### Жизненный цикл Service {#service-lifecycle}
+Распространённая ошибка — размещать всю логику запуска в `onCreate()`, ожидая, что она выполнится при каждом повторном вызове `startService()`. Если сервис уже создан, `onCreate()` повторно не вызывается, и новый `Intent` придёт только в `onStartCommand()`.
 
-- `onCreate()` — Service создан (один раз).
-- `onStartCommand()` — при каждом вызове `startService`.
-- `onBind()` — при привязке клиента.
-- `onUnbind()` — при отключении последнего клиента.
-- `onDestroy()` — Service уничтожается.
+### Foreground Service {#foreground-service}
 
-Если Service и started, и bound, он уничтожается только когда остановлен (`stopSelf`/`stopService`) И нет привязанных клиентов.
+`Foreground Service` — это сервис, который выполняет заметную для пользователя задачу и обязан показывать постоянное уведомление в строке состояния. Благодаря этому система придаёт процессу более высокий приоритет и реже завершает его при нехватке памяти по сравнению с обычным фоновым сервисом.
 
-### Foreground Service {#service-foreground}
+`Foreground Service` применяют для задач, которые пользователь осознанно запустил и видит их прогресс или состояние, например аудиоплеер, запись тренировки по GPS или активный звонок. Нельзя использовать его для скрытых фоновых задач без явной пользы и видимости для пользователя.
 
-Foreground Service выполняет работу, заметную пользователю, и показывает уведомление. Система не убивает его при нехватке памяти (в отличие от обычного). Запускается через `startForegroundService()` и в течение 5 секунд должен вызвать `startForeground()`.
+Если запускать foreground service без своевременного вызова `startForeground()` или без соответствующих разрешений, система выбросит исключение (`ForegroundServiceStartNotAllowedException` или аналогичную ошибку). Также нельзя скрывать уведомление foreground service, пытаясь обойти системные требования прозрачности.
 
 ```kotlin
-class PlaybackService : Service() {
-    override fun onStartCommand(
-        intent: Intent?,
-        flags: Int,
-        startId: Int
-    ): Int {
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Воспроизведение")
-            .setSmallIcon(R.drawable.ic_play)
-            .build()
-        startForeground(1, notification)
-        // запуск воспроизведения
-        return START_STICKY
+class AudioPlaybackService : Service() {
+
+    override fun onCreate() {
+        super.onCreate()
+        val notification = buildPlaybackNotification()
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            notification,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+        )
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun buildPlaybackNotification(): Notification =
+        NotificationCompat.Builder(this, "playback_channel")
+            .setContentTitle("Воспроизведение")
+            .setSmallIcon(android.R.drawable.ic_media_play)
+            .build()
+
+    companion object {
+        private const val NOTIFICATION_ID = 1001
+    }
 }
 ```
 
-Foreground Service обязателен для длительных операций в фоне начиная с Android 8.0 (Oreo): обычный Service убивается через несколько минут после ухода приложения в фон.
+### Foreground Service types (Android 14+) {#foreground-service-types-android-14}
 
-### Foreground Service types (Android 14+) {#service-foreground-types}
+Начиная с Android 14 (и с постепенным ужесточением в более ранних версиях), каждый `Foreground Service` должен явно указывать свой тип (`foregroundServiceType`) в манифесте и при вызове `startForeground()`. Тип определяет категорию заметной пользователю работы, например `mediaPlayback`, `location`, `dataSync` или `camera`, и требует соответствующих разрешений.
 
-Начиная с Android 14 (API 34), Foreground Service должен указывать тип работы через атрибут `android:foregroundServiceType` в манифесте и matching-разрешение. Типы: `camera`, `connectedDevice`, `dataSync`, `health`, `location`, `mediaPlayback`, `mediaProjection`, `microphone`, `phoneCall`, `remoteMessaging`, `shortService`, `specialUse`, `systemExempted`.
+Указание конкретного типа помогает системе проверять, действительно ли приложение имеет право выполнять данный вид работы в текущий момент (например, доступ к геолокации в фоне). Если тип не указан или не соответствует текущим разрешениям и состоянию приложения, запуск завершится ошибкой.
+
+Частая ошибка при обновлении `targetSdk` — забыть объявить `android:foregroundServiceType` в теге `<service>` в `AndroidManifest.xml` и нужное разрешение `FOREGROUND_SERVICE_<TYPE>`. Из-за этого сервис падает при запуске на новых версиях Android.
 
 ```xml
-<service
-    android:name=".PlaybackService"
-    android:foregroundServiceType="mediaPlayback"
-    android:exported="false" />
-
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-<uses-permission
-    android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+<service
+    android:name=".AudioPlaybackService"
+    android:exported="false"
+    android:foregroundServiceType="mediaPlayback" />
 ```
 
-В коде тип передаётся в `startForeground()`:
+### Уведомление для Foreground Service {#uvedomlenie-dlya-foreground-service}
 
-```kotlin
-startForeground(
-    1,
-    notification,
-    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-)
-```
+Для работы `Foreground Service` необходимо создать канал уведомлений (`NotificationChannel` на Android 8.0+) и передать валидный объект `Notification` в `startForeground()`. Уведомление информирует пользователя о том, что приложение активно работает в фоне, и может содержать элементы управления, например кнопку паузы или остановки.
 
-Несоответствие типа и разрешения приводит к `SecurityException`, а отсутствие типа в манифесте — к `MissingForegroundServiceTypeException`. Тип `shortService` ограничен 3 минутами и не требует специального разрешения — подходит для коротких задач.
+Позаботьтесь о понятном тексте уведомления, корректной иконке и возможности остановить работу, если это уместно для сценария. Уведомление должно оставаться активным всё время, пока сервис находится в foreground-режиме.
 
-### Уведомление для Foreground Service {#service-notification}
+Распространённая ошибка — не создать `NotificationChannel` перед показом уведомления на Android 8.0 и выше, из-за чего уведомление не отображается или возникает сбой. Также частая ошибка — передать `null` или пустую конфигурацию вместо корректного уведомления.
 
-Уведомление создаётся через `NotificationCompat.Builder` и канал уведомлений (NotificationChannel, обязателен с Android 8.0). Уведомление должно быть информативным и позволять пользователю остановить работу (например, кнопка «Стоп»). Плохая практика — уведомление без возможности остановки или с вводящим в заблуждение текстом.
+### Ограничения фонового выполнения Android {#ogranicheniya-fonovogo-vypolneniya-android}
 
-### Ограничения фонового выполнения Android {#service-background-limits}
+Современные версии Android жёстко ограничивают фоновую работу приложений ради экономии заряда батареи и оперативной памяти. Фоновые сервисы имеют строгие ограничения по запуску из фона, а при бездействии устройства или переходе в режимы энергосбережения фоновая активность может откладываться или останавливаться.
 
-С Android 8.0 background execution limits: приложение в фоне не может запускать обычный Service (`startService` бросит `IllegalStateException`). Разрешены: Foreground Service (с уведомлением), WorkManager, JobScheduler, AlarmManager. Также действуют ограничения на фоновый доступ к местоположению, камере, микрофону. Нарушение приводит к краху или отзыву разрешения системой.
+При проектировании фоновых задач учитывайте жизненный цикл процесса, ограничения запуска `Foreground Service` из фонового состояния и разрешение пользователей на уведомления. Если задача не требует немедленного foreground-статуса и видимого уведомления, обычный фоновый сервис может быть остановлен системой.
 
-### WorkManager vs Service {#service-vs-workmanager}
+Типичная ошибка — пытаться запустить `Foreground Service` напрямую из фонового потока или приёмника без учёта ограничений запуска из фона, что приводит к исключениям на новых версиях Android. Всегда проверяйте сценарий запуска и выбирайте инструмент, подходящий под требования системы.
 
-WorkManager — рекомендованный API для отложенной и гарантированной фоновой работы. Сравнение:
+> [!CAUTION]
+> Не запускайте фоновые операции без учёта ограничений системы на запуск из фона и разрешений для `Foreground Service` types. Нарушение правил приводит к падениям приложения и блокировке фоновой активности системой.
 
-- Service: немедленное выполнение, контроль потока, подходит для длительных операций в реальном времени (музыка, навигация). Требует Foreground Service для работы в фоне.
-- WorkManager: отложенная работа с гарантией выполнения, переживает перезагрузку, учитывает ограничения (зарядка, сеть). Не подходит для длительной работы в реальном времени.
+### WorkManager vs Service {#workmanager-vs-service}
 
-Правило выбора: нужна длительная работа с UI-индикацией → Foreground Service. Нужна надёжная отложенная задача → WorkManager. Нужна немедленная короткая задача в фоне → корутина в ViewModel или `lifecycleScope`.
+Выбор между `WorkManager` и `Service` зависит от того, нужна ли гарантированная отложенная/периодическая работа с учётом условий системы или непрерывная работа в реальном времени с уведомлением пользователю. `WorkManager` предназначен для надёжных фоновых задач (синхронизация, загрузка логов, отложенная обработка), которые должны выполниться даже при перезапуске устройства или выходе из приложения и умеют ждать нужных условий (наличие сети, заряд батареи).
 
-**Самопроверка:**
-- [ ] Чем Started отличается от Bound Service?
-- [ ] Зачем Foreground Service показывает уведомление?
-- [ ] Какие типы Foreground Service есть в Android 14+?
-- [ ] Когда выбрать WorkManager вместо Service?
+| Критерий | Service | WorkManager |
+| --- | --- | --- |
+| Основное назначение | Непрерывная или командная работа без UI | Надёжные отложенные, повторяемые и гарантированные задачи |
+| Поведение при перезапуске устройства | Не перезапускается автоматически сам по себе | Восстанавливает и планирует задачи после перезагрузки |
+| Учёт условий (сеть, зарядка) | Требует ручной реализации | Встроенные ограничения (`Constraints`) и повторы |
+| Видимость пользователю | Для `Foreground Service` обязательно уведомление | Для обычных задач уведомление не требуется |
 
+Частая ошибка — использовать `Service` для периодической синхронизации данных или отложенной отправки аналитики, теряя задачи при остановке процесса системой. И наоборот, не стоит применять `WorkManager` для задач вроде потокового воспроизведения музыки или трекинга маршрута в реальном времени, где нужен `Foreground Service`.
+
+### Практика {#praktika-service}
+
+1. Создайте простой `Service`, который принимает параметр из `Intent`, выполняет короткую задачу и останавливает себя через `stopSelf(startId)`.
+2. Опишите в манифесте `Foreground Service` с указанием `foregroundServiceType` и соответствующего разрешения.
+3. Реализуйте создание `NotificationChannel` и запуск foreground-сервиса через `ServiceCompat.startForeground()`.
+4. Продумайте подключение компонента к сервису через `bindService()` и безопасное отключение в `unbindService()`.
+5. Сравните два сценария (фоновая синхронизация раз в час и воспроизведение аудио) и выберите для каждого `WorkManager` или `Service`.
+
+### Самопроверка {#samoproverka-service}
+
+- \[ \] Я знаю, что `Service` не создаёт фоновый поток автоматически.
+- \[ \] Я понимаю разницу между `Started Service` и `Bound Service`.
+- \[ \] Я знаю назначение методов `onCreate()`, `onStartCommand()`, `onBind()` и `onDestroy()`.
+- \[ \] Я понимаю, зачем нужен `Foreground Service` и когда он уместен.
+- \[ \] Я знаю требования к `foregroundServiceType` в современных версиях Android.
+- \[ \] Я умею создавать `NotificationChannel` и передавать уведомление в `startForeground()`.
+- \[ \] Я учитываю ограничения фонового выполнения в Android.
+- \[ \] Я понимаю разницу между `Service` и `WorkManager`.
+
+#### Мини-шпаргалка {#mini-shpargalka-service}
+
+- **Когда нужно запустить foreground-сервис** — `ServiceCompat.startForeground(this, id, notification, type)`
+- **Когда нужно остановить запущенный сервис** — `stopSelf(startId)`
+- **Когда нужно подключиться к сервису** — `bindService(intent, connection, Context.BIND_AUTO_CREATE)`
+- **Когда нужно отключиться от сервиса** — `unbindService(connection)`
+- **Когда нужна гарантированная фоновая задача** — `WorkManager.getInstance(context).enqueue(request)`
+
+> **Запомнить:** Используйте `Service` для активных задач без UI с учётом ограничений фона и типов `Foreground Service`, а надёжные отложенные задачи доверяйте `WorkManager`.
 
 ## 4. BroadcastReceiver {#broadcastreceiver}
 
-BroadcastReceiver — компонент для приёма широковещательных сообщений (broadcasts) от системы или других приложений. Используется для реакции на системные события: загрузка завершена, изменение сети, низкий заряд батареи, подключение наушников. BroadcastReceiver не имеет UI и живёт только на время обработки сообщения.
+### Назначение BroadcastReceiver {#naznachenie-broadcastreceiver}
 
-Broadcasts бывают явные (адресованы конкретному компоненту) и неявные (по action). С Android 8.0 неявные broadcasts ограничены для приложений в фоне — это важное ограничение, о котором часто забывают.
+`BroadcastReceiver` — это компонент Android, который позволяет приложению получать широковещательные сообщения (`Broadcast`) от операционной системы или других приложений. Сообщения передаются в виде объектов `Intent` с определённым действием (`action`) и опциональными дополнительными данными (`extras`).
 
-:::cards
-- **Приёмник** — получает сообщения по action.
-- **onReceive** — единственный коллбэк, выполняется в главном потоке.
-- **Manifest** — регистрация для статических receiver'ов.
-- **Dynamic** — регистрация во время работы приложения.
-:::
+Компонент применяют, когда приложению нужно реагировать на события уровня системы или приложения, например изменение состояния сети, завершение загрузки или внутреннее оповещение между модулями. Сам по себе приёмник не отображает интерфейс и работает как кратковременный обработчик события.
 
-> **Ключевая идея:** BroadcastReceiver — это «слушатель событий», а не место для длительной работы. Весь код в `onReceive` должен выполняться быстро.
+Частая ошибка — использовать `BroadcastReceiver` для выполнения тяжёлых вычислений или длительного ожидания ответа сети. Приёмник создан для быстрой реакции на событие и передачи задачи подходящему компоненту или корутине.
 
-### Назначение BroadcastReceiver {#broadcast-purpose}
+### onReceive() {#onreceive}
 
-BroadcastReceiver нужен для реакции на события системы или приложения без постоянного опроса. Примеры: показать уведомление при завершении загрузки, обновить UI при появлении сети, запустить синхронизацию при зарядке. Для периодических задач лучше использовать WorkManager, а для событий в рамках приложения — Flow/SharedFlow.
+Единственный обязательный метод `BroadcastReceiver` — `onReceive(context: Context, intent: Intent)`, который вызывается при получении подходящего `Intent`. Внутри этого метода вы читаете `intent.action`, извлекаете нужные данные и запускаете дальнейшую реакцию приложения.
 
-### onReceive() {#broadcast-onreceive}
+На практике в `onReceive()` проверяют действие (`action`), сверяют данные и при необходимости планируют работу через `WorkManager` или обновляют состояние. После возврата из `onReceive()` система считает обработку завершённой и может понизить приоритет процесса.
 
-`onReceive(context, intent)` — единственный метод, который вызывается при получении broadcast. Он выполняется в главном потоке процесса (UI thread), поэтому должен завершиться быстро (система даёт около 10 секунд, но рекомендуется миллисекунды). Длительные операции нужно передавать в Service или WorkManager.
+Распространённая ошибка — запускать внутри `onReceive()` асинхронную работу на собственном потоке и надеяться, что процесс останется живым до её окончания. Как только `onReceive()` завершается, система вправе остановить процесс приложения.
 
 ```kotlin
-class BootReceiver : BroadcastReceiver() {
+class NetworkChangeReceiver : BroadcastReceiver() {
+
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            // запустить фоновую работу
-            // через WorkManager
-            val work = OneTimeWorkRequestBuilder<SyncWorker>().build()
-            WorkManager.getInstance(context).enqueue(work)
+        if (intent.action == ConnectivityManager.CONNECTIVITY_ACTION) {
+            // Быстрая реакция на изменение состояния сети
         }
     }
 }
 ```
 
-### Регистрация в Manifest {#broadcast-manifest}
+### Регистрация в Manifest {#registraciya-v-manifest}
 
-Статическая регистрация в манифесте позволяет получать broadcasts даже когда приложение не запущено (для разрешённых implicit broadcasts).
+Регистрация в `AndroidManifest.xml` (статическая регистрация) позволяет системе доставлять разрешённые `broadcast`-сообщения приложению, даже если оно в этот момент не запущено. В манифесте указываются `<receiver>`, атрибут `android:exported` и при необходимости `<intent-filter>`.
+
+Статическую регистрацию используют для отдельных системных событий, которые разрешены манифестом, либо для явных (`explicit`) широковещательных намерений. Для многих неявных (`implicit`) системных событий статическая регистрация в манифесте больше не работает из-за ограничений безопасности и энергосбережения.
+
+Частая ошибка — забыть явно указать `android:exported="true"` или `android:exported="false"` в теге `<receiver>` при заданном `intent-filter`. На современных версиях Android отсутствие явного `exported` приводит к ошибке сборки или установки.
 
 ```xml
 <receiver
-    android:name=".BootReceiver"
-    android:exported="true">
+    android:name=".BootCompletedReceiver"
+    android:exported="false">
     <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED" />
     </intent-filter>
 </receiver>
-
-<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 ```
 
-С Android 8.0 многие implicit broadcasts не доставляются manifest-registered receiver'ам (например, `ACTION_PACKAGE_ADDED` для чужих пакетов). Исключения: `BOOT_COMPLETED`, `ACTION_LOCALE_CHANGED` и некоторые другие.
+### Динамическая регистрация {#dinamicheskaya-registraciya}
 
-### Динамическая регистрация {#broadcast-dynamic}
+Динамическая регистрация выполняется в коде с помощью `registerReceiver()` и отменяется вызовом `unregisterReceiver()`. Такой приёмник активен только пока жив компонент, который его зарегистрировал (например, `Activity`, `Fragment` или `Service`), и не получает события после отписки.
 
-Динамическая регистрация через `registerReceiver()` работает только пока приложение запущено и компонент (Activity/Service) активен. Используется для событий, актуальных только во время работы приложения (например, `ACTION_BATTERY_CHANGED`).
+Динамическую регистрацию применяют, когда реакция на событие нужна только во время работы конкретного экрана или активного состояния компонента. Например, обновление индикатора зарядки или статуса подключения нужно только тогда, когда экран открыт.
+
+Ошибка новичков — забыть вызвать `unregisterReceiver()` в `onDestroy()` или `onStop()`, что приводит к утечке контекста и `IllegalArgumentException` при повторной регистрации. На Android 13+ при вызове `registerReceiver()` для несистемных широковещательных сообщений необходимо явно указывать флаг `RECEIVER_EXPORTED` или `RECEIVER_NOT_EXPORTED`.
 
 ```kotlin
-val connectivity = getSystemService(ConnectivityManager::class.java)
-
-val callback = object : ConnectivityManager.NetworkCallback() {
-    override fun onAvailable(network: Network) {
-        // сеть доступна
-    }
-}
-
-connectivity.registerDefaultNetworkCallback(callback)
-
-// при уничтожении
-connectivity.unregisterNetworkCallback(callback)
+val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+ContextCompat.registerReceiver(
+    context,
+    batteryReceiver,
+    filter,
+    ContextCompat.RECEIVER_NOT_EXPORTED
+)
 ```
 
-Не забывайте вызывать `unregisterReceiver` в `onDestroy`/`onStop`, иначе утечка. Начиная с Android 14 (targetSdk 34) для динамической регистрации нужно указывать флаг экспорта: `RECEIVER_EXPORTED` или `RECEIVER_NOT_EXPORTED`.
+### Системные Broadcast {#sistemnye-broadcast}
 
-### Системные Broadcast {#broadcast-system}
+Системные `broadcast`-сообщения рассылает сама операционная система при наступлении значимых событий: завершение загрузки устройства (`ACTION_BOOT_COMPLETED`), изменение уровня батареи (`ACTION_BATTERY_CHANGED`), переключение часового пояса или включение авиарежима. Каждое такое событие имеет стандартное имя действия и набор `extras`.
 
-Система рассылает broadcasts при изменении состояния: `ACTION_BOOT_COMPLETED`, `ACTION_BATTERY_LOW`, `ACTION_POWER_CONNECTED`, `CONNECTIVITY_CHANGE`, `ACTION_AIRPLANE_MODE_CHANGED`. Слушать их можно только если они разрешены для вашего сценария и вы запросили нужные разрешения. Некоторые требуют специальных разрешений (например, `RECEIVE_BOOT_COMPLETED`).
+Системные сообщения помогают приложению адаптироваться к состоянию устройства, например перепланировать задачи после перезагрузки или приостановить активность при низком заряде. Перед использованием конкретного системного `action` обязательно проверьте требования к разрешениям и поведению на целевых версиях Android.
 
-### Экспортируемые и неэкспортируемые receiver {#broadcast-exported}
+Типичная ошибка — полагаться на системный `broadcast` как на единственный способ узнать о событии, не учитывая, что некоторые события доставляются только динамически зарегистрированным приёмникам. Всегда сверяйте актуальные правила доставки конкретного системного `Intent`.
 
-`android:exported` определяет, могут ли другие приложения отправлять broadcast вашему receiver. Если receiver имеет intent-filter, `exported` по умолчанию `true` (на старых версиях) — это опасно. Явно указывайте `exported="false"` для внутренних receiver'ов. С Android 12 (API 31) `exported` обязателен при наличии intent-filter.
+### Экспортируемые и неэкспортируемые receiver {#eksportiruemye-i-neeksportiruemye-receiver}
 
-### Ограничения implicit broadcasts {#broadcast-implicit-limits}
+Атрибут `android:exported` определяет, могут ли другие приложения и компоненты системы отправлять `broadcast` этому `BroadcastReceiver`. Значение `false` разрешает приём сообщений только от вашего собственного приложения или системы в рамках разрешённых случаев, а значение `true` открывает приёмник для внешних отправителей.
 
-С Android 8.0 (Oreo) приложение в фоне не получает большинство implicit broadcasts через manifest-registered receivers. Это сделано для экономии батареи. Разрешённые исключения перечислены в документации. Обход: использовать явные broadcasts, WorkManager, JobScheduler или foreground Service.
+По умолчанию делайте приёмники неэкспортируемыми (`exported="false"`), если вам не требуется принимать сообщения от других приложений. Если приёмник всё же должен быть экспортируемым, защищайте его правами доступа (`android:permission`) и тщательно проверяйте входящие данные из `Intent`.
 
-Для периодических задач используйте `WorkManager` с `Constraints` (сеть, зарядка), а не `BroadcastReceiver`.
+Главная ошибка при работе с экспортируемыми приёмниками — доверие непроверенным данным из `intent.extras` и отсутствие защиты разрешением. Злоумышленник может отправить поддельный `Intent` и вызвать нежелательные действия или утечку данных.
 
-### Время выполнения onReceive и ограничения длительных операций {#broadcast-onreceive-time}
+### Ограничения implicit broadcasts {#ogranicheniya-implicit-broadcasts}
 
-`onReceive` выполняется в главном потоке и должен завершиться за миллисекунды. Если нужно выполнить длительную работу, используйте `goAsync()`, который даёт дополнительное время (около 30 секунд) на фоновом потоке, или передайте работу в Service/WorkManager. Не вызывайте сетевые запросы или тяжёлые вычисления прямо в `onReceive`.
+Неявным (`implicit`) называют `broadcast`, в котором указано действие (`action`), но не задан конкретный компонент или пакет получателя. Начиная с Android 8.0, система запретила доставку большинства неявных широковещательных сообщений приёмникам, зарегистрированным статически в манифесте.
 
-```kotlin
-override fun onReceive(context: Context, intent: Intent) {
-    val pendingResult = goAsync()
-    CoroutineScope(Dispatchers.IO).launch {
-        try {
-            doWork(context)
-        } finally {
-            pendingResult.finish()
-        }
-    }
-}
-```
+Это ограничение введено, чтобы приложения массово не пробуждались в фоне при каждом системном событии и не тратили батарею и память. Для большинства задач вместо статического перехвата неявных системных `broadcast` используют динамическую регистрацию на время жизни экрана или `JobScheduler` / `WorkManager`.
 
-### Упорядоченные broadcasts {#broadcast-ordered}
+Частая ошибка — добавить `<intent-filter>` с неявным системным действием в `AndroidManifest.xml` и удивляться, почему `onReceive()` не вызывается при закрытом приложении. Проверяйте для каждого `action`, допускается ли статическая регистрация.
 
-Упорядоченный broadcast (`sendOrderedBroadcast`) доставляется receiver'ам по приоритету. Каждый receiver может прервать цепочку через `abortBroadcast()` или передать результат следующему через `setResultData()`. Используется системой (например, для SMS) и редко в обычных приложениях. Требует аккуратного управления приоритетами, иначе возникают конфликты между приложениями.
+### Время выполнения onReceive и ограничения длительных операций {#vremya-vypolneniya-onreceive-i-ogranicheniya-dlitelnyh-operaciy}
 
-### Локальные broadcasts внутри приложения {#broadcast-local}
+Метод `onReceive()` должен завершаться максимально быстро (обычно в пределах нескольких миллисекунд) и не предназначен для сетевых запросов, работы с базой данных или тяжёлых вычислений. Если приёмник задерживается слишком долго, система может признать его зависшим и завершить процесс приложения с `ANR`.
 
-Для событий внутри одного приложения системные broadcasts избыточны и ограничены. Современный подход — использовать `SharedFlow`/`StateFlow` или `Channel` в общем репозитории/ViewModel. Это быстрее, типобезопасно и не зависит от ограничений ОС. `LocalBroadcastManager` устарел и не рекомендуется для нового кода.
+Если по сигналу из `onReceive()` нужно выполнить долгую или надёжную фоновую задачу, поставьте её в очередь через `WorkManager`. Для очень коротких синхронных проверок или обновления состояния в памяти достаточно быстрого кода внутри `onReceive()`.
 
-### Типичные ошибки {#broadcast-errors}
+Ошибка новичков — запускать `Thread.sleep()`, сетевые вызовы или блокирующие операции прямо внутри `onReceive()`. Это создаёт риск `ANR` и потере работы при завершении процесса.
 
-Частые ошибки при работе с BroadcastReceiver:
+> [!WARNING]
+> Не выполняйте сетевые запросы, работу с базой данных или долгие вычисления внутри `onReceive()`. Для фоновой обработки ставьте задачу в `WorkManager`.
 
-- Выполнять сетевые запросы или тяжёлые вычисления в `onReceive` — ANR или убийство процесса.
-- Забывать вызывать `unregisterReceiver` — утечка receiver'а.
-- Не указывать `exported` на Android 12+ — ошибка сборки.
-- Регистрировать manifest-receiver для запрещённых implicit broadcasts и ожидать их доставку.
-- Использовать `goAsync()` без вызова `finish()` — утечка pending result.
-- Делать receiver exported без необходимости — другие приложения могут отправлять ему сообщения.
+### Практика {#praktika-broadcastreceiver}
 
-**Самопроверка:**
-- [ ] Почему onReceive должен быть быстрым?
-- [ ] Когда использовать manifest, а когда динамическую регистрацию?
-- [ ] Что изменилось с implicit broadcasts в Android 8.0?
-- [ ] Зачем указывать exported?
+1. Реализуйте `BroadcastReceiver`, который проверяет `intent.action` и реагирует на событие.
+2. Зарегистрируйте приёмник динамически с помощью `ContextCompat.registerReceiver()` и снимите регистрацию при уничтожении компонента.
+3. Опишите приёмник в манифесте с явным `android:exported="false"`.
+4. Проверьте работу с флагами `RECEIVER_EXPORTED` и `RECEIVER_NOT_EXPORTED` при динамической регистрации.
+5. Организуйте передачу длительной задачи из приёмника в фоновый обработчик через `WorkManager`.
 
+### Самопроверка {#samoproverka-broadcastreceiver}
+
+- [ ] Я понимаю назначение `BroadcastReceiver` и роль метода `onReceive()`.
+- [ ] Я знаю разницу между статической регистрацией в манифесте и динамической в коде.
+- [ ] Я умею корректно снимать динамическую регистрацию, чтобы избежать утечек.
+- [ ] Я понимаю значение `android:exported` и риски открытых приёмников.
+- [ ] Я знаю об ограничениях на неявные (`implicit`) широковещательные сообщения в манифесте.
+- [ ] Я понимаю, почему нельзя выполнять длительные операции внутри `onReceive()`.
+- [ ] Я передаю долгие задачи из приёмника в `WorkManager`.
+- [ ] Я учитываю флаги экспорта при динамической регистрации приёмников.
+
+#### Мини-шпаргалка {#mini-shpargalka-broadcastreceiver}
+
+* **Когда нужна реакция только во время работы экрана** — `ContextCompat.registerReceiver(ctx, receiver, filter, flags)`
+* **Когда нужно снять динамическую регистрацию** — `context.unregisterReceiver(receiver)`
+* **Когда нужно закрыть приёмник от внешних приложений** — `android:exported="false"`
+* **Когда нужно прочитать действие сообщения** — `val action = intent.action`
+* **Когда нужна долгая работа после события** — `WorkManager.getInstance(context).enqueue(workRequest)`
+
+> **Запомнить:** Держите `onReceive()` быстрым и легковесным, явно задавайте `exported` и делегируйте длительные задачи в `WorkManager`.
 
 ## 5. ContentProvider Basics {#contentprovider-basics}
 
-ContentProvider — компонент для предоставления доступа к структурированным данным приложения другим приложениям или внутри своего. Это абстракция над хранилищем (БД, файлы) с единым интерфейсом через URI. Системные провайдеры (контакты, медиа, календарь) доступны через ContentResolver без написания собственного провайдера. В современных приложениях собственные ContentProvider создаются редко; чаще используют Room и делятся данными через FileProvider или Photo Picker.
+### Назначение ContentProvider {#naznachenie-contentprovider}
 
-:::cards
-- **Провайдер** — абстракция над хранилищем данных.
-- **ContentResolver** — клиент для обращения к провайдеру.
-- **URI** — адрес данных в формате content://authority/path.
-- **Photo Picker** — современный способ выбора медиа без разрешений.
-:::
+`ContentProvider` — это компонент Android, который предоставляет структурированный доступ к набору данных одного приложения другим приложениям или системным компонентам по единому интерфейсу. Он скрывает внутреннее устройство хранилища (например, SQLite, файлы или другой источник) и контролирует операции чтения, записи, обновления и удаления.
 
-> **Ключевая идея:** ContentProvider — это контракт доступа к данным. В современной разработке чаще используют готовые системные провайдеры и FileProvider, а не пишут свои.
+На практике `ContentProvider` нужен, когда вы отдаёте свои данные наружу (например, делитесь файлом через `FileProvider`) либо работаете с данными, которые предоставляет система или другое приложение. Для внутреннего хранения данных вашего приложения отдельный `ContentProvider` обычно не требуется — достаточно репозитория и локальной базы данных.
 
-### Назначение ContentProvider {#contentprovider-purpose}
+Частая ошибка — создавать собственный `ContentProvider` для внутренних данных приложения, когда к ним обращается только ваш собственный код. Это добавляет лишний слой абстракции и усложняет архитектуру без практической выгоды.
 
-ContentProvider нужен для безопасного шаринга данных между приложениями: контакты, медиафайлы, документы. Внутри одного приложения данные обычно хранят в Room/SQLite, а ContentProvider используют только когда нужно отдать данные наружу (например, через FileProvider для отправки файла в другое приложение). Создание собственного провайдера требует реализации методов `query`, `insert`, `update`, `delete`, `getType`.
+### ContentResolver и URI {#contentresolver-i-uri}
 
-### ContentResolver и URI {#contentresolver-uri}
+Чтобы обратиться к данным провайдера, клиентский код использует `ContentResolver` (доступен через `context.contentResolver`) и `Uri`, задающий адрес ресурса и конкретной записи. Через `ContentResolver` вызываются методы `query()`, `insert()`, `update()` и `delete()`, возвращающие курсоры, `Uri` созданных записей или количество затронутых строк.
 
-Доступ к данным идёт через `ContentResolver`, получаемый из Context. Адрес данных — URI вида `content://authority/path/id`.
+На практике `ContentResolver` используется для чтения системных коллекций, открытия потоков по `Uri` (`openInputStream(uri)`) и работы с выбранными пользователем элементами. Всегда проверяйте возвращаемые `Cursor` и потоки на `null` и закрывайте ресурсы после использования.
+
+Распространённая ошибка — забывать закрывать `Cursor` или входной поток после чтения данных, что ведёт к утечке ресурсов и предупреждениям системы. Используйте блок `use {}` в Kotlin для автоматического закрытия `Cursor` и потоков.
 
 ```kotlin
-val cursor = contentResolver.query(
-    ContactsContract.Contacts.CONTENT_URI,
-    arrayOf(ContactsContract.Contacts.DISPLAY_NAME),
-    null, null, null
-)
-cursor?.use {
-    while (it.moveToNext()) {
-        val name = it.getString(0)
-        Log.d("Contacts", name)
+fun readDisplayName(context: Context, uri: Uri): String? {
+    val projection = arrayOf(OpenableColumns.DISPLAY_NAME)
+    context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+        if (cursor.moveToFirst()) {
+            val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (index >= 0) {
+                return cursor.getString(index)
+            }
+        }
     }
+    return null
 }
 ```
 
-URI состоит из схемы `content://`, authority (имя провайдера) и пути. `ContentUris.withAppendedId()` добавляет id. Всегда закрывайте Cursor через `use` или `close()`.
+### Системные провайдеры (контакты, медиа) {#sistemnye-provaydery-kontakty-media}
 
-### Системные провайдеры {#contentprovider-system}
+Android предоставляет готовые системные провайдеры, например `ContactsContract` для контактов и `MediaStore` для изображений, видео и аудиофайлов. Они позволяют приложению безопасно взаимодействовать с общими пользовательскими данными через стандартные `Uri` и колонки вместо прямого доступа к файловой системе других приложений.
 
-Android предоставляет системные провайдеры:
-- Контакты: `ContactsContract` (разрешение `READ_CONTACTS`).
-- Медиа: `MediaStore` (фото, видео, аудио).
-- Календарь: `CalendarContract`.
-- Документы: Storage Access Framework (`ACTION_OPEN_DOCUMENT`).
+При работе с `MediaStore` вы обращаетесь к таблицам вроде `MediaStore.Images.Media.EXTERNAL_CONTENT_URI`, указываете нужные колонки в `projection` и читаете результат через `ContentResolver`. Такой подход соответствует модели scoped storage и избавляет от хрупких путей к файлам.
 
-Для чтения контактов нужно разрешение `READ_CONTACTS`; для записи — `WRITE_CONTACTS`.
+Частая ошибка — запрашивать все колонки (`projection = null`) вместо явного списка нужных полей и не проверять индекс колонки перед чтением значения. Явная проекция уменьшает объём передаваемых данных и делает запрос быстрее и предсказуемее.
 
-### Photo Picker {#contentprovider-photo-picker}
+### Photo Picker {#photo-picker}
 
-Photo Picker (Android 13+; на Android 11+ доступен через Google Play Services, ниже — fallback на `ACTION_OPEN_DOCUMENT`) — современный способ выбора фото/видео без запроса разрешений на медиа. Пользователь выбирает файлы в системном UI, а приложение получает URI с временным доступом.
+`Photo Picker` — это встроенный системный инструмент выбора фотографий и видео, который позволяет пользователю выбрать конкретные медиафайлы без предоставления приложению широкого доступа ко всей галерее. Он вызывается через стандартные контракты активности (`PickVisualMedia` или `PickMultipleVisualMedia`) и возвращает безопасные `Uri` выбранных элементов.
+
+Выбирайте `Photo Picker` в первую очередь, когда пользователю нужно выбрать одно или несколько фото или видео для профиля, поста или сообщения. Это улучшает приватность, снижает необходимость запрашивать широкие разрешения на медиафайлы и даёт единообразный системный интерфейс.
+
+Ошибка разработчиков — по привычке запрашивать разрешение на чтение всей галереи для простого выбора аватара там, где достаточно `Photo Picker`. В результате приложение запрашивает лишние права и сталкивается с отказами пользователей.
 
 ```kotlin
 val pickMedia = registerForActivityResult(
     ActivityResultContracts.PickVisualMedia()
-) { uri ->
-    uri?.let { showImage(it) }
+) { uri: Uri? ->
+    if (uri != null) {
+        // Используем выбранный uri для отображения или загрузки файла
+    }
 }
 
-// запуск
-pickMedia.launch(
-    PickVisualMediaRequest(
-        ActivityResultContracts.PickVisualMedia.ImageOnly
+fun launchPhotoPicker() {
+    pickMedia.launch(
+        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
     )
-)
+}
 ```
 
-Photo Picker не требует `READ_EXTERNAL_STORAGE`/`READ_MEDIA_*`, что упрощает работу с разрешениями и повышает приватность. Рекомендуется использовать его вместо прямого доступа к MediaStore.
+### Разрешения на чтение медиа {#razresheniya-na-chtenie-media}
 
-### Разрешения на чтение медиа {#contentprovider-media-permissions}
+Доступ к медиафайлам через системные провайдеры зависит от версии Android и сценария работы: для самостоятельного сканирования или чтения чужих медиафайлов в галерее могут потребоваться соответствующие разрешения на чтение медиа, тогда как для `Uri`, выбранного пользователем через системный пикер, доступ выдаётся точечно на выбранный объект.
 
-С Android 13 (API 33) введены гранулярные разрешения: `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO` вместо общего `READ_EXTERNAL_STORAGE`. На Android 14+ добавлен `READ_MEDIA_VISUAL_USER_SELECTED` для частичного доступа. Рекомендуется использовать Photo Picker, чтобы избежать запросов разрешений вообще. Если нужен прямой доступ, запрашивайте только нужные типы и обрабатывайте отказ.
+Начиная с Android 13, доступ к медиафайлам разделён по типам (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`), а в новых версиях система дополнительно вводит частичный доступ к выбранным медиафайлам. Всегда проверяйте текущее состояние разрешения через `ContextCompat.checkSelfPermission()` и запрашивайте его только в нужный момент.
 
-### Безопасность exported-провайдеров {#contentprovider-exported-security}
+Частая ошибка — использовать устаревшее разрешение `READ_EXTERNAL_STORAGE` без учёта изменений в новых версиях Android или запрашивать доступ к видео, когда приложение работает только с изображениями. Запрашивайте только те разрешения, которые действительно нужны вашей задаче.
 
-Если ContentProvider объявлен с `android:exported="true"`, другие приложения могут обращаться к нему. Это опасно: утечка данных, SQL-инъекции через selection, обход проверок. Правила:
-- По умолчанию `exported="false"` для внутренних провайдеров.
-- Для FileProvider (шаринг файлов) используйте `android:exported="false"` и `android:grantUriPermissions="true"`.
-- Валидируйте входные URI и selection, не конкатенируйте пользовательский ввод в SQL.
-- Ограничивайте доступ через permissions: `android:readPermission`/`android:writePermission`.
+### Безопасность exported-провайдеров {#bezopasnost-exported-provayderov}
 
-```xml
-<provider
-    android:name="androidx.core.content.FileProvider"
-    android:authorities="${applicationId}.fileprovider"
-    android:exported="false"
-    android:grantUriPermissions="true">
-    <meta-data
-        android:name="android.support.FILE_PROVIDER_PATHS"
-        android:resource="@xml/file_paths" />
-</provider>
-```
+Если провайдер имеет `android:exported="true"`, другие приложения могут обращаться к его `Uri` напрямую, поэтому важно строго контролировать права доступа и проверять входящие аргументы. Для передачи временного доступа к конкретному файлу без открытия всего провайдера лучше использовать `FileProvider` с флагом `Intent.FLAG_GRANT_READ_URI_PERMISSION`.
 
-### MIME-типы и множественные результаты {#contentprovider-mime}
+Внутри собственного `ContentProvider` проверяйте параметры запросов, избегайте небезопасной конкатенации строк в SQL-запросах (используйте параметризованные выборки) и не раскрывайте чувствительные данные без соответствующих разрешений. Если внешний доступ не нужен, оставляйте `android:exported="false"`.
 
-Провайдер сообщает тип возвращаемых данных через `getType(uri)`. Для одиночной записи тип начинается с `vnd.android.cursor.item/`, для множества — `vnd.android.cursor.dir/`. Это позволяет клиентам (например, другим приложениям) понять, как отображать данные. При запросе через ContentResolver можно указать сортировку, проекцию (какие колонки нужны) и фильтр selection с аргументами selectionArgs — это защищает от SQL-инъекций, если использовать параметризованные запросы.
+Главная ошибка безопасности — сделать `ContentProvider` экспортируемым без защиты разрешений и без валидации входных параметров `selection` или `Uri`. Это может привести к утечке данных или внедрению SQL-инъекций в хранилище приложения.
 
-### Batch-операции и транзакции {#contentprovider-batch}
+### Практика {#praktika-contentprovider}
 
-Для массовых изменений используют `ContentResolver.applyBatch()` с массивом `ContentProviderOperation`. Это позволяет выполнить несколько операций атомарно (в одной транзакции) и получить результаты всех. Удобно для синхронизации данных: вставить новые записи, обновить изменённые, удалить устаревшие — всё за один вызов.
+1. Подключите выбор изображения через `ActivityResultContracts.PickVisualMedia()` и выведите полученный `Uri` на экран.
+2. Напишите функцию чтения имени файла (`OpenableColumns.DISPLAY_NAME`) через `ContentResolver.query()` с использованием `use {}`.
+3. Проверьте разрешение на чтение изображений перед обращением к `MediaStore` и корректно обработайте отказ пользователя.
+4. Настройте передачу временного доступа к файлу через `FileProvider` с флагом `FLAG_GRANT_READ_URI_PERMISSION`.
+5. Проверьте, чтобы внутренние провайдеры имели `android:exported="false"`, если внешний доступ не требуется.
 
-### Типичные ошибки {#contentprovider-errors}
+### Самопроверка {#samoproverka-contentprovider}
 
-Частые ошибки при работе с ContentProvider:
+- [ ] Я понимаю назначение `ContentProvider` и роль `ContentResolver` с `Uri`.
+- [ ] Я закрываю `Cursor` и потоки с помощью `use {}`.
+- [ ] Я знаю, как работать с системными провайдерами вроде `MediaStore`.
+- [ ] Я предпочитаю `Photo Picker` для выбора медиафайлов пользователем.
+- [ ] Я понимаю принципы разрешений на чтение медиа в современных версиях Android.
+- [ ] Я знаю, чем опасны незащищённые `exported`-провайдеры и как выдавать временный доступ по `Uri`.
+- [ ] Я запрашиваю только нужные колонки в `projection`.
+- [ ] Я не создаю `ContentProvider` без необходимости для чисто внутренних данных приложения.
 
-- Забыть закрыть Cursor — утечка ресурсов и крах при большом числе запросов.
-- Конкатенировать пользовательский ввод в SQL-запрос — SQL-инъекция.
-- Открывать exported-провайдер без необходимости — утечка данных.
-- Использовать `READ_EXTERNAL_STORAGE` на Android 13+ вместо гранулярных разрешений.
-- Не обрабатывать отсутствие разрешения и падать с SecurityException.
-- Путать URI разных провайдеров и получать пустой результат.
+#### Мини-шпаргалка {#mini-shpargalka-contentprovider}
 
-Дополнительно: при работе с MediaStore на Android 10+ учитывайте Scoped Storage — прямые пути к файлам недоступны, используйте URI и ContentResolver. Для шаринга файлов с другими приложениями всегда используйте FileProvider с `grantUriPermissions`, а не прямые file:// URI (они запрещены с Android 7.0 и вызывают FileUriExposedException).
+* **Когда нужно выбрать фото без широких прав** — `PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)`
+* **Когда нужно выполнить запрос к провайдеру** — `context.contentResolver.query(uri, projection, null, null, null)`
+* **Когда нужно безопасно закрыть курсор** — `query(...)?.use { cursor -> /* чтение строк */ }`
+* **Когда нужно выдать временный доступ по URI** — `Intent.FLAG_GRANT_READ_URI_PERMISSION`
+* **Когда внешний доступ к провайдеру не нужен** — `android:exported="false"`
 
-**Самопроверка:**
-- [ ] Зачем нужен Photo Picker?
-- [ ] Какие разрешения на медиа нужны на Android 13+?
-- [ ] Почему exported-провайдер опасен?
-
+> **Запомнить:** Работайте с `ContentResolver` через `use {}`, выбирайте `Photo Picker` для пользовательского выбора медиа и строго ограничивайте доступ к экспортируемым провайдерам.
 
 ## Итоговая самопроверка категории {#itogovaya-samoproverka}
 
-- [ ] Умею создавать Fragment и управлять его жизненным циклом.
-- [ ] Понимаю разницу между Fragment Lifecycle и View Lifecycle.
-- [ ] Могу настроить Navigation Graph и перейти между destinations с аргументами.
-- [ ] Знаю, когда использовать Foreground Service, а когда WorkManager.
-- [ ] Понимаю ограничения implicit broadcasts и умею регистрировать receiver.
-- [ ] Умею читать данные через ContentResolver и использовать Photo Picker.
-
+:::cards
+- **Fragment и View** — Разделяйте жизненный цикл фрагмента и `viewLifecycleOwner`, а аргументы передавайте через `Bundle`.
+- **Навигация** — Используйте `NavController`, `Navigation Graph`, `Safe Args` или типобезопасные маршруты и `OnBackPressedDispatcher`.
+- **Состояние и данные** — Различайте UI state и UI event, сохраняйте нужное в `SavedStateHandle` и не передавайте доменные модели целиком.
+- **Фон и события** — Учитывайте ограничения фонового выполнения, типы `Foreground Service`, `WorkManager` и короткий `onReceive()`.
+- **Провайдеры и медиа** — Применяйте ContentResolver, Photo Picker, точечные разрешения и безопасный exported.
+:::
+- \[ \] Я уверенно ориентируюсь в жизненном цикле `Fragment` и его `View`.
+- \[ \] Я умею настраивать навигацию, передавать аргументы и обрабатывать кнопку «Назад».
+- \[ \] Я понимаю разницу между UI state, UI event, временным состоянием и данными, переживающими перезапуск процесса.
+- \[ \] Я знаю, почему не стоит передавать целые объекты доменной модели между экранами и как использовать type-safe routes.
+- \[ \] Я умею выбирать между `Service`, `Foreground Service` и `WorkManager` под конкретную задачу.
+- \[ \] Я знаю правила работы с `BroadcastReceiver` и ограничения на длительные операции в `onReceive()`.
+- \[ \] Я умею работать с `ContentResolver`, `Photo Picker` и контролировать безопасность провайдеров.
 ## Источники и документация {#istochniki-i-dokumentaciya}
-
-### Официальная документация
-
-- [Fragments](https://developer.android.com/guide/fragments)
-- [Navigation Component](https://developer.android.com/guide/navigation)
-- [Services](https://developer.android.com/guide/components/services)
-- [Foreground services](https://developer.android.com/develop/background-work/services/foreground-services)
-- [BroadcastReceiver](https://developer.android.com/guide/components/broadcasts)
-- [Content providers](https://developer.android.com/guide/topics/providers/content-providers)
-- [Photo Picker](https://developer.android.com/training/data-storage/shared/photopicker)
-- [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)
-
-### Статьи
-
-- [Android 14 foreground service types](https://developer.android.com/about/versions/14/changes/fgs-types-required)
-- [Background execution limits](https://developer.android.com/guide/background)
-- [Media permissions](https://developer.android.com/training/data-storage/shared/media)
+### Фрагменты и навигация
+- [Документация по Fragment](https://developer.android.com/guide/fragments)
+- [Документация по Navigation Component](https://developer.android.com/guide/navigation)
+- [Руководство по Safe Args](https://developer.android.com/guide/navigation/use-graph/pass-data)
+- [Обработка кнопки Назад](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture)
+### Фоновые компоненты и события
+- [Обзор Service](https://developer.android.com/develop/background-work/services)
+- [Типы Foreground Service](https://developer.android.com/develop/background-work/services/fg-services)
+- [Обзор BroadcastReceiver](https://developer.android.com/develop/background-work/broadcasts)
+- [Документация по WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)
+### Провайдеры данных и медиа
+- [Основы ContentProvider](https://developer.android.com/guide/topics/providers/content-providers)
+- [Документация по Photo Picker](https://developer.android.com/training/data-storage/shared/photo-picker)
+- [Разрешения на доступ к медиафайлам](https://developer.android.com/about/versions/13/behavior-changes-13#granular-media-permissions)
