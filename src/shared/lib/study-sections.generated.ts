@@ -2885,44 +2885,44 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "1.1. Назначение Unit Testing",
+          "title": "Назначение Unit Testing",
           "anchor": "naznachenie-unit-testing"
         },
         {
-          "title": "1.2. Unit vs Integration vs UI Tests",
-          "anchor": "unit-vs-integration-vs-ui"
+          "title": "Unit vs Integration vs UI Tests",
+          "anchor": "unit-vs-integration-vs-ui-tests"
         },
         {
-          "title": "1.3. Аннотация @Test",
-          "anchor": "test-annotation"
+          "title": "Аннотация @Test",
+          "anchor": "annotaciya-test"
         },
         {
-          "title": "1.4. @Before и @After",
-          "anchor": "before-after"
+          "title": "@Before и @After",
+          "anchor": "before-i-after"
         },
         {
-          "title": "1.5. Assertions",
+          "title": "Assertions",
           "anchor": "assertions"
         },
         {
-          "title": "1.6. Arrange-Act-Assert",
+          "title": "Arrange-Act-Assert",
           "anchor": "arrange-act-assert"
         },
         {
-          "title": "1.7. Проверка граничных случаев",
-          "anchor": "granichnye-sluchai"
+          "title": "Проверка граничных случаев",
+          "anchor": "proverka-granichnyh-sluchaev"
         },
         {
-          "title": "1.8. Тестирование исключений",
+          "title": "Тестирование исключений",
           "anchor": "testirovanie-isklyucheniy"
         },
         {
-          "title": "1.9. Именование тестов",
+          "title": "Именование тестов",
           "anchor": "imenovanie-testov"
         },
         {
-          "title": "1.10. runTest и тестирование suspend-функций",
-          "anchor": "runtest-suspend"
+          "title": "runTest и тестирование suspend-функций",
+          "anchor": "runtest-i-testirovanie-suspend-funkciy"
         },
         {
           "title": "1.11. Базовое тестирование ViewModel",

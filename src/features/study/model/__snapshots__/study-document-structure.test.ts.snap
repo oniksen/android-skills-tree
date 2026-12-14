@@ -1149,6 +1149,10 @@ exports[`testing-basics: структура документа стабильн�
       "anchor": "junit-i-unit-testing",
       "blocks": [
         "markdown",
+        "cards",
+        "markdown",
+        "note",
+        "markdown",
       ],
       "sources": false,
       "title": "1. JUnit и Unit Testing Basics",
