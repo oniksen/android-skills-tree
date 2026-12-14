@@ -671,32 +671,40 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "1.1. Model",
+          "title": "Model",
           "anchor": "mvc-model"
         },
         {
-          "title": "1.2. View",
+          "title": "View",
           "anchor": "mvc-view"
         },
         {
-          "title": "1.3. Controller",
+          "title": "Controller",
           "anchor": "mvc-controller"
         },
         {
-          "title": "1.4. Взаимодействие компонентов",
+          "title": "Взаимодействие компонентов",
           "anchor": "mvc-interaction"
         },
         {
-          "title": "1.5. Применение в Android",
-          "anchor": "mvc-android"
+          "title": "Применение в Android",
+          "anchor": "mvc-android-usage"
         },
         {
-          "title": "1.6. Проблема Massive Activity",
+          "title": "Проблема Massive Activity",
           "anchor": "mvc-massive-activity"
         },
         {
-          "title": "1.7. Ограничения MVC в Android-приложениях",
+          "title": "Ограничения MVC в Android-приложениях",
           "anchor": "mvc-limitations"
+        },
+        {
+          "title": "Практика",
+          "anchor": "mvc-practice"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "mvc-self-check"
         }
       ]
     },
@@ -706,36 +714,40 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "2.1. Model",
+          "title": "Model",
           "anchor": "mvp-model"
         },
         {
-          "title": "2.2. View и её интерфейс",
+          "title": "View и её интерфейс",
           "anchor": "mvp-view-interface"
         },
         {
-          "title": "2.3. Presenter",
+          "title": "Presenter",
           "anchor": "mvp-presenter"
         },
         {
-          "title": "2.4. Contract",
+          "title": "Contract",
           "anchor": "mvp-contract"
         },
         {
-          "title": "2.5. Передача событий между View и Presenter",
-          "anchor": "mvp-events"
+          "title": "Передача событий между View и Presenter",
+          "anchor": "mvp-events-flow"
         },
         {
-          "title": "2.6. Тестируемость Presenter",
+          "title": "Тестируемость Presenter",
           "anchor": "mvp-testability"
         },
         {
-          "title": "2.7. Недостатки и ограничения MVP",
+          "title": "Недостатки и ограничения MVP",
           "anchor": "mvp-limitations"
         },
         {
-          "title": "2.8. MVP и жизненный цикл Android",
-          "anchor": "mvp-lifecycle-android"
+          "title": "Практика",
+          "anchor": "mvp-practice"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "mvp-self-check"
         }
       ]
     },
@@ -745,40 +757,48 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "3.1. Model",
+          "title": "Model",
           "anchor": "mvvm-model"
         },
         {
-          "title": "3.2. View",
+          "title": "View",
           "anchor": "mvvm-view"
         },
         {
-          "title": "3.3. ViewModel",
-          "anchor": "mvvm-viewmodel-role"
+          "title": "ViewModel",
+          "anchor": "mvvm-viewmodel"
         },
         {
-          "title": "3.4. Ответственность каждого слоя",
-          "anchor": "mvvm-responsibilities"
+          "title": "Ответственность каждого слоя",
+          "anchor": "mvvm-layer-responsibilities"
         },
         {
-          "title": "3.5. Поток данных между View и ViewModel",
+          "title": "Поток данных между View и ViewModel",
           "anchor": "mvvm-data-flow"
         },
         {
-          "title": "3.6. Односторонняя передача событий",
+          "title": "Односторонняя передача событий",
           "anchor": "mvvm-one-way-events"
         },
         {
-          "title": "3.7. Связь с Repository",
-          "anchor": "mvvm-repository"
+          "title": "Связь с Repository",
+          "anchor": "mvvm-repository-link"
         },
         {
-          "title": "3.8. StateFlow как основной реактивный поток состояния",
+          "title": "StateFlow как основной реактивный поток состояния",
           "anchor": "mvvm-stateflow"
         },
         {
-          "title": "3.9. LiveData как legacy-механизм в существующих проектах",
+          "title": "LiveData как legacy-механизм в существующих проектах",
           "anchor": "mvvm-livedata-legacy"
+        },
+        {
+          "title": "Практика",
+          "anchor": "mvvm-practice"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "mvvm-self-check"
         }
       ]
     },
@@ -788,40 +808,40 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "4.1. LiveData и MutableLiveData",
-          "anchor": "livedata-mutablelivedata"
+          "title": "LiveData и MutableLiveData",
+          "anchor": "livedata-and-mutablelivedata"
         },
         {
-          "title": "4.2. observe()",
+          "title": "observe()",
           "anchor": "livedata-observe"
         },
         {
-          "title": "4.3. setValue() и postValue()",
+          "title": "setValue() и postValue()",
           "anchor": "livedata-setvalue-postvalue"
         },
         {
-          "title": "4.4. Lifecycle-aware observation",
+          "title": "Lifecycle-aware observation",
           "anchor": "livedata-lifecycle-aware"
         },
         {
-          "title": "4.5. Transformations.map и switchMap (назначение)",
+          "title": "Transformations.map и switchMap (назначение)",
           "anchor": "livedata-transformations"
         },
         {
-          "title": "4.6. Ограничения LiveData",
+          "title": "Ограничения LiveData",
           "anchor": "livedata-limitations"
         },
         {
-          "title": "4.7. LiveData как технология, встречающаяся в legacy-проектах",
-          "anchor": "livedata-legacy-projects"
+          "title": "LiveData как технология, встречающаяся в legacy-проектах",
+          "anchor": "livedata-legacy-role"
         },
         {
-          "title": "4.8. Тестирование LiveData",
-          "anchor": "livedata-testing"
+          "title": "Практика",
+          "anchor": "livedata-practice"
         },
         {
-          "title": "4.9. LiveData и Jetpack Compose",
-          "anchor": "livedata-compose"
+          "title": "Самопроверка",
+          "anchor": "livedata-self-check"
         }
       ]
     },
@@ -831,44 +851,48 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "5.1. Создание ViewModel",
-          "anchor": "viewmodel-create"
+          "title": "Создание ViewModel",
+          "anchor": "viewmodel-creation"
         },
         {
-          "title": "5.2. Получение ViewModel в Activity и Fragment",
-          "anchor": "viewmodel-obtain"
+          "title": "Получение ViewModel в Activity и Fragment",
+          "anchor": "viewmodel-retrieval"
         },
         {
-          "title": "5.3. Переживание Configuration Changes",
-          "anchor": "viewmodel-config-changes"
+          "title": "Переживание Configuration Changes",
+          "anchor": "viewmodel-configuration-changes"
         },
         {
-          "title": "5.4. ViewModelScope",
+          "title": "ViewModelScope",
           "anchor": "viewmodel-scope"
         },
         {
-          "title": "5.5. Передача зависимостей через ViewModel Factory",
+          "title": "Передача зависимостей через ViewModel Factory",
           "anchor": "viewmodel-factory"
         },
         {
-          "title": "5.6. Shared ViewModel",
+          "title": "Shared ViewModel",
           "anchor": "viewmodel-shared"
         },
         {
-          "title": "5.7. Отличие жизненного цикла ViewModel от Activity и Fragment",
+          "title": "Отличие жизненного цикла ViewModel от Activity и Fragment",
           "anchor": "viewmodel-lifecycle-diff"
         },
         {
-          "title": "5.8. ViewModel не переживает Process Death",
+          "title": "ViewModel не переживает Process Death",
           "anchor": "viewmodel-process-death"
         },
         {
-          "title": "5.9. SavedStateHandle (назначение)",
-          "anchor": "viewmodel-savedstatehandle"
+          "title": "SavedStateHandle (назначение)",
+          "anchor": "viewmodel-saved-state-handle"
         },
         {
-          "title": "5.10. Тестирование ViewModel",
-          "anchor": "viewmodel-testing"
+          "title": "Практика",
+          "anchor": "viewmodel-practice"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "viewmodel-self-check"
         }
       ]
     },
@@ -878,32 +902,40 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "6.1. Назначение Repository",
-          "anchor": "naznachenie-repository"
+          "title": "Назначение Repository",
+          "anchor": "repository-purpose"
         },
         {
-          "title": "6.2. Разделение data source и бизнес-логики",
-          "anchor": "razdelenie-data-source-i-biznes-logiki"
+          "title": "Разделение data source и бизнес-логики",
+          "anchor": "repository-datasource-vs-logic"
         },
         {
-          "title": "6.3. Работа с сетью и локальной БД",
-          "anchor": "rabota-s-setyu-i-lokalnoy-bd"
+          "title": "Работа с сетью и локальной БД",
+          "anchor": "repository-network-and-db"
         },
         {
-          "title": "6.4. Интерфейс Repository",
-          "anchor": "interfeys-repository"
+          "title": "Интерфейс Repository",
+          "anchor": "repository-interface"
         },
         {
-          "title": "6.5. Реализация Repository",
-          "anchor": "realizaciya-repository"
+          "title": "Реализация Repository",
+          "anchor": "repository-implementation"
         },
         {
-          "title": "6.6. Преобразование ошибок источников данных",
-          "anchor": "preobrazovanie-oshibok"
+          "title": "Преобразование ошибок источников данных",
+          "anchor": "repository-error-mapping"
         },
         {
-          "title": "6.7. Базовое понимание единого источника данных",
-          "anchor": "edinyy-istochnik-dannyh"
+          "title": "Базовое понимание единого источника данных",
+          "anchor": "repository-single-source-of-truth"
+        },
+        {
+          "title": "Практика",
+          "anchor": "repository-practice"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "repository-self-check"
         }
       ]
     },
@@ -913,32 +945,40 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "7.1. Понятие UI State",
-          "anchor": "ponyatie-ui-state"
+          "title": "Понятие UI State",
+          "anchor": "ui-state-concept"
         },
         {
-          "title": "7.2. Loading, Success и Error",
-          "anchor": "loading-success-error"
+          "title": "Loading, Success и Error",
+          "anchor": "ui-state-loading-success-error"
         },
         {
-          "title": "7.3. Data class для состояния экрана",
-          "anchor": "data-class-sostoyaniya"
+          "title": "Data class для состояния экрана",
+          "anchor": "ui-state-data-class"
         },
         {
-          "title": "7.4. Sealed class и sealed interface для состояний",
-          "anchor": "sealed-class-interface"
+          "title": "Sealed class и sealed interface для состояний",
+          "anchor": "ui-state-sealed-types"
         },
         {
-          "title": "7.5. Immutable UI State",
-          "anchor": "immutable-ui-state"
+          "title": "Immutable UI State",
+          "anchor": "ui-state-immutability"
         },
         {
-          "title": "7.6. Хранение состояния во ViewModel",
-          "anchor": "khranenie-sostoyaniya-viewmodel"
+          "title": "Хранение состояния во ViewModel",
+          "anchor": "ui-state-in-viewmodel"
         },
         {
-          "title": "7.7. Отображение состояния в Activity и Fragment",
-          "anchor": "otobrazhenie-sostoyaniya"
+          "title": "Отображение состояния в Activity и Fragment",
+          "anchor": "ui-state-in-view"
+        },
+        {
+          "title": "Практика",
+          "anchor": "ui-state-practice"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "ui-state-self-check"
         }
       ]
     },
@@ -948,32 +988,40 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "8.1. State вниз",
-          "anchor": "state-vniz"
+          "title": "State вниз",
+          "anchor": "udf-state-down"
         },
         {
-          "title": "8.2. Events вверх",
-          "anchor": "events-vverkh"
+          "title": "Events вверх",
+          "anchor": "udf-events-up"
         },
         {
-          "title": "8.3. Single Source of Truth",
-          "anchor": "single-source-of-truth"
+          "title": "Single Source of Truth",
+          "anchor": "udf-single-source-of-truth"
         },
         {
-          "title": "8.4. Immutability",
-          "anchor": "immutability"
+          "title": "Immutability",
+          "anchor": "udf-immutability"
         },
         {
-          "title": "8.5. Обработка пользовательских событий",
-          "anchor": "obrabotka-polzovatelskih-sobytiy"
+          "title": "Обработка пользовательских событий",
+          "anchor": "udf-handling-events"
         },
         {
-          "title": "8.6. Обновление UI State",
-          "anchor": "obnovlenie-ui-state"
+          "title": "Обновление UI State",
+          "anchor": "udf-updating-ui-state"
         },
         {
-          "title": "8.7. Преимущества предсказуемого потока данных",
-          "anchor": "preimushchestva-predskazuemogo-potoka"
+          "title": "Преимущества предсказуемого потока данных",
+          "anchor": "udf-benefits"
+        },
+        {
+          "title": "Практика",
+          "anchor": "udf-practice"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "udf-self-check"
         }
       ]
     },
@@ -983,36 +1031,44 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "9.1. Понятие зависимости",
-          "anchor": "ponyatie-zavisimosti"
+          "title": "Понятие зависимости",
+          "anchor": "di-dependency-concept"
         },
         {
-          "title": "9.2. Dependency Injection",
-          "anchor": "dependency-injection"
+          "title": "Dependency Injection",
+          "anchor": "di-concept"
         },
         {
-          "title": "9.3. Constructor Injection",
-          "anchor": "constructor-injection"
+          "title": "Constructor Injection",
+          "anchor": "di-constructor-injection"
         },
         {
-          "title": "9.4. Dependency Inversion (базовое понимание)",
-          "anchor": "dependency-inversion"
+          "title": "Dependency Inversion (базовое понимание)",
+          "anchor": "di-dependency-inversion"
         },
         {
-          "title": "9.5. Ручное создание объектов и проблема жёсткой связанности",
-          "anchor": "ruchnoe-sozdanie"
+          "title": "Ручное создание объектов и проблема жёсткой связанности",
+          "anchor": "di-manual-creation-coupling"
         },
         {
-          "title": "9.6. Передача зависимостей между слоями",
-          "anchor": "peredacha-zavisimostey"
+          "title": "Передача зависимостей между слоями",
+          "anchor": "di-passing-across-layers"
         },
         {
-          "title": "9.7. Назначение DI-фреймворков",
-          "anchor": "naznachenie-di-freymvorkov"
+          "title": "Назначение DI-фреймворков",
+          "anchor": "di-frameworks-purpose"
         },
         {
-          "title": "9.8. Паттерны проектирования: Factory, Builder, Observer, Singleton",
-          "anchor": "patterny-proektirovaniya"
+          "title": "Паттерны проектирования: Factory, Builder, Observer, Singleton (обзорно)",
+          "anchor": "di-design-patterns"
+        },
+        {
+          "title": "Практика",
+          "anchor": "di-practice"
+        },
+        {
+          "title": "Самопроверка",
+          "anchor": "di-self-check"
         }
       ]
     },
