@@ -22,35 +22,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Установка и настройка Android Studio",
-          "anchor": "android-studio-install"
+          "anchor": "ustanovka-i-nastroyka-android-studio"
         },
         {
           "title": "Создание Android-проекта",
-          "anchor": "android-studio-create-project"
+          "anchor": "sozdanie-android-projekta"
         },
         {
           "title": "Настройка и запуск эмулятора",
-          "anchor": "android-studio-emulator"
+          "anchor": "nastroyka-i-zapusk-emulyatora"
         },
         {
           "title": "Запуск приложения на физическом устройстве",
-          "anchor": "android-studio-physical-device"
+          "anchor": "zapusk-prilozheniya-na-fizicheskom-ustroystve"
         },
         {
           "title": "Структура проекта в IDE",
-          "anchor": "android-studio-project-structure"
+          "anchor": "struktura-proekta-v-ide"
         },
         {
           "title": "Logcat",
-          "anchor": "android-studio-logcat"
+          "anchor": "logcat"
         },
         {
           "title": "Debugger",
-          "anchor": "android-studio-debugger"
+          "anchor": "debugger"
         },
         {
           "title": "Layout Inspector",
-          "anchor": "android-studio-layout-inspector"
+          "anchor": "layout-inspector"
         }
       ]
     },
@@ -61,31 +61,31 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Структура Android-проекта",
-          "anchor": "project-structure"
+          "anchor": "struktura-android-projekta"
         },
         {
           "title": "Модуль app и library modules",
-          "anchor": "project-app-library"
+          "anchor": "modul-app-i-library-modules"
         },
         {
           "title": "Директории src/main, src/test и src/androidTest",
-          "anchor": "project-src-dirs"
+          "anchor": "direktorii-srcmain-srctest-i-srcandroidtest"
         },
         {
           "title": "Структура ресурсов res",
-          "anchor": "project-res"
+          "anchor": "struktura-resursov-res"
         },
         {
           "title": "Назначение build-файлов",
-          "anchor": "project-build-files"
+          "anchor": "naznachenie-build-faylov"
         },
         {
           "title": "Зависимости между модулями",
-          "anchor": "project-module-deps"
+          "anchor": "zavisimosti-mezhdu-modulyami"
         },
         {
           "title": "Сборка APK и AAB",
-          "anchor": "project-apk-aab"
+          "anchor": "sborka-apk-i-aab"
         }
       ]
     },
@@ -96,23 +96,23 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Роль Gradle и Android Gradle Plugin",
-          "anchor": "gradle-agp"
+          "anchor": "rol-gradle-i-android-gradle-plagin"
         },
         {
           "title": "build.gradle(.kts): project vs module",
-          "anchor": "gradle-project-vs-module"
+          "anchor": "buildgradlekts-project-vs-module"
         },
         {
           "title": "Подключение зависимостей",
-          "anchor": "gradle-dependencies"
+          "anchor": "podklyuchenie-zavisimostey"
         },
         {
           "title": "implementation и api",
-          "anchor": "gradle-implementation-api"
+          "anchor": "implementation-i-api"
         },
         {
           "title": "Плагины Gradle",
-          "anchor": "gradle-plugins"
+          "anchor": "plaginy-gradle"
         },
         {
           "title": "Gradle tasks",
@@ -120,15 +120,15 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "Build Types и Product Flavors",
-          "anchor": "gradle-build-types-flavors"
+          "anchor": "build-types-i-product-flavors"
         },
         {
           "title": "Version Catalogs (libs.versions.toml)",
-          "anchor": "gradle-version-catalog"
+          "anchor": "version-catalogs-libsversionstoml"
         },
         {
           "title": "Транзитивные зависимости",
-          "anchor": "gradle-transitive"
+          "anchor": "tranzitivnye-zavisimosti"
         }
       ]
     },
@@ -139,39 +139,39 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Структура AndroidManifest.xml",
-          "anchor": "manifest-structure"
+          "anchor": "struktura-androidmanifestxml"
         },
         {
           "title": "Объявление Activity и других компонентов",
-          "anchor": "manifest-components"
+          "anchor": "obyavlenie-activity-i-drugikh-komponentov"
         },
         {
           "title": "uses-permission",
-          "anchor": "manifest-uses-permission"
+          "anchor": "uses-permission"
         },
         {
           "title": "uses-feature",
-          "anchor": "manifest-uses-feature"
+          "anchor": "uses-feature"
         },
         {
           "title": "Intent filters",
-          "anchor": "manifest-intent-filters"
+          "anchor": "intent-filters"
         },
         {
           "title": "android:exported",
-          "anchor": "manifest-exported"
+          "anchor": "androidexported"
         },
         {
           "title": "minSdk и targetSdk",
-          "anchor": "manifest-minsdk-targetsdk"
+          "anchor": "minsdk-i-targetsdk"
         },
         {
           "title": "Назначение application и activity attributes",
-          "anchor": "manifest-app-activity-attrs"
+          "anchor": "naznachenie-application-i-activity-attributes"
         },
         {
           "title": "Manifest permissions vs runtime permissions",
-          "anchor": "manifest-runtime-permissions"
+          "anchor": "manifest-permissions-vs-runtime-permissions"
         }
       ]
     },
@@ -182,35 +182,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "strings.xml и локализация",
-          "anchor": "resources-strings"
+          "anchor": "stringsxml-i-lokalizaciya"
         },
         {
           "title": "colors.xml и color resources",
-          "anchor": "resources-colors"
+          "anchor": "colorsxml-i-color-resources"
         },
         {
           "title": "dimens.xml",
-          "anchor": "resources-dimens"
+          "anchor": "dimensxml"
         },
         {
           "title": "Drawables и mipmap",
-          "anchor": "resources-drawables-mipmap"
+          "anchor": "drawables-i-mipmap"
         },
         {
           "title": "Themes и styles",
-          "anchor": "resources-themes-styles"
+          "anchor": "themes-i-styles"
         },
         {
           "title": "Resource qualifiers",
-          "anchor": "resources-qualifiers"
+          "anchor": "resource-qualifiers"
         },
         {
           "title": "Ресурсы для ориентации и размеров экрана",
-          "anchor": "resources-orientation-size"
+          "anchor": "resursy-dlya-orientacii-i-razmerov-ekrana"
         },
         {
           "title": "Доступ к ресурсам из кода",
-          "anchor": "resources-access-code"
+          "anchor": "dostup-k-resursam-iz-koda"
         }
       ]
     },
@@ -221,35 +221,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Назначение Context",
-          "anchor": "context-purpose"
+          "anchor": "naznachenie-context"
         },
         {
           "title": "Activity Context",
-          "anchor": "context-activity"
+          "anchor": "activity-context"
         },
         {
           "title": "Application Context",
-          "anchor": "context-application"
+          "anchor": "application-context"
         },
         {
           "title": "Получение ресурсов и системных сервисов",
-          "anchor": "context-resources-services"
+          "anchor": "poluchenie-resursov-i-sistemnykh-servisev"
         },
         {
           "title": "Получение доступа к файловой системе",
-          "anchor": "context-filesystem"
+          "anchor": "poluchenie-dostupa-k-faylovoy-sisteme"
         },
         {
           "title": "Application class и инициализация приложения",
-          "anchor": "context-application-class"
+          "anchor": "application-class-i-inicializaciya-prilozheniya"
         },
         {
           "title": "Выбор подходящего Context",
-          "anchor": "context-choosing"
+          "anchor": "vybor-podkhodyashchego-context"
         },
         {
           "title": "Утечки памяти при неправильном хранении Context",
-          "anchor": "context-memory-leaks"
+          "anchor": "utechki-pamyati-pri-nepravilnom-khranenii-context"
         }
       ]
     },
@@ -260,11 +260,11 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "XML-разметка интерфейса",
-          "anchor": "xml-razmetka"
+          "anchor": "xml-razmetka-interfeysa"
         },
         {
           "title": "View и ViewGroup",
-          "anchor": "view-viewgroup-v-razmetke"
+          "anchor": "view-i-viewgroup-v-razmetke"
         },
         {
           "title": "FrameLayout",
@@ -279,8 +279,8 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
           "anchor": "constraintlayout"
         },
         {
-          "title": "RelativeLayout (legacy)",
-          "anchor": "relativelayout"
+          "title": "RelativeLayout (понимание legacy-кода)",
+          "anchor": "relativelayout-ponimanie-legacy-koda"
         },
         {
           "title": "Вложенность ViewGroup",
@@ -288,7 +288,7 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "layout_width и layout_height",
-          "anchor": "layout-width-height"
+          "anchor": "layoutwidth-i-layoutheight"
         }
       ]
     },
@@ -298,16 +298,16 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "Иерархия View",
+          "title": "View hierarchy",
           "anchor": "view-hierarchy"
         },
         {
-          "title": "View и ViewGroup как классы",
-          "anchor": "view-i-viewgroup-klassy"
+          "title": "View и ViewGroup",
+          "anchor": "view-i-viewgroup-1"
         },
         {
-          "title": "XML-атрибуты",
-          "anchor": "xml-attributy"
+          "title": "XML attributes",
+          "anchor": "xml-attributes"
         },
         {
           "title": "Создание View программно",
@@ -315,31 +315,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "View ID и findViewById",
-          "anchor": "view-id-findviewbyid"
+          "anchor": "view-id-i-findviewbyid"
         },
         {
-          "title": "Видимость View",
+          "title": "View visibility",
           "anchor": "view-visibility"
         },
         {
-          "title": "Padding и Margin",
-          "anchor": "padding-i-margin"
+          "title": "Padding vs Margin",
+          "anchor": "padding-vs-margin"
         },
         {
-          "title": "Обработка событий и listeners",
-          "anchor": "obrabotka-sobytiy"
+          "title": "Обработка UI-событий и listeners",
+          "anchor": "obrabotka-ui-sobytiy-i-listeners"
         },
         {
           "title": "Edge-to-Edge и enableEdgeToEdge()",
-          "anchor": "edge-to-edge"
+          "anchor": "edge-to-edge-i-enableedgetoedge"
         },
         {
           "title": "WindowInsets и системные бары",
-          "anchor": "windowinsets"
+          "anchor": "windowinsets-i-sistemnye-bary"
         },
         {
           "title": "IME insets и отступы клавиатуры",
-          "anchor": "ime-insets"
+          "anchor": "ime-insets-i-otstupy-klaviatury"
+        },
+        {
+          "title": "Отрисовка и кастомные View: invalidate(), requestLayout(), Canvas и Paint",
+          "anchor": "otrisovka-i-kastomnye-view-invalidate-requestlayout-canvas-i-paint"
         }
       ]
     },
@@ -361,8 +365,8 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
           "anchor": "onpause-i-onstop"
         },
         {
-          "title": "onDestroy и его ограничения",
-          "anchor": "ondestroy"
+          "title": "onDestroy и ограничения его вызова",
+          "anchor": "ondestroy-i-ogranicheniya-ego-vyzova"
         },
         {
           "title": "onSaveInstanceState",
@@ -370,19 +374,23 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "Восстановление состояния после пересоздания",
-          "anchor": "vosstanovlenie-sostoyaniya"
+          "anchor": "vosstanovlenie-sostoyaniya-posle-peresozdaniya"
         },
         {
-          "title": "Изменения конфигурации",
+          "title": "Configuration Changes",
           "anchor": "configuration-changes"
         },
         {
           "title": "Пересоздание Activity при изменении конфигурации",
-          "anchor": "peresozdanie-activity"
+          "anchor": "peresozdanie-activity-pri-izmenenii-konfiguracii"
         },
         {
-          "title": "Configuration Change vs Process Death",
-          "anchor": "cc-vs-process-death"
+          "title": "Разница между Configuration Change и Process Death",
+          "anchor": "raznica-mezhdu-configuration-change-i-process-death"
+        },
+        {
+          "title": "Activity vs Fragment и передача данных между Activity",
+          "anchor": "activity-vs-fragment-i-peredacha-dannykh-mezhdu-activity"
         }
       ]
     },
@@ -393,43 +401,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Explicit и implicit Intent",
-          "anchor": "explicit-implicit-intent"
+          "anchor": "explicit-i-implicit-intent"
         },
         {
           "title": "Intent actions и categories",
-          "anchor": "intent-actions-categories"
+          "anchor": "intent-actions-i-categories"
         },
         {
-          "title": "Передача данных через extras",
-          "anchor": "intent-extras"
+          "title": "Передача данных через extras и Bundle",
+          "anchor": "peredacha-dannykh-cherez-extras-i-bundle"
         },
         {
-          "title": "Bundle",
-          "anchor": "bundle"
+          "title": "ActivityResultLauncher и Activity Result API",
+          "anchor": "activityresultlauncher-i-activity-result-api"
         },
         {
-          "title": "ActivityResultLauncher",
-          "anchor": "activityresultlauncher"
+          "title": "Получение результата от системных приложений",
+          "anchor": "poluchenie-rezultata-ot-sistemnykh-prilozheniy"
         },
         {
-          "title": "Activity Result API",
-          "anchor": "activity-result-api"
-        },
-        {
-          "title": "Результат от системных приложений",
-          "anchor": "rezultat-sistemnyh"
-        },
-        {
-          "title": "PendingIntent",
-          "anchor": "pendingintent"
+          "title": "PendingIntent: назначение и базовое применение",
+          "anchor": "pendingintent-naznachenie-i-bazovoe-primenenie"
         },
         {
           "title": "Системный Share Sheet",
-          "anchor": "share-sheet"
+          "anchor": "sistemnyy-share-sheet"
         },
         {
-          "title": "App Shortcuts",
-          "anchor": "app-shortcuts"
+          "title": "App Shortcuts (статические и динамические ярлыки)",
+          "anchor": "app-shortcuts-staticheskie-i-dinamicheskie-yarlyki"
         },
         {
           "title": "SplashScreen API",
@@ -443,16 +443,16 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "Назначение permissions",
-          "anchor": "naznachenie-permissions"
+          "title": "Назначение Android permissions",
+          "anchor": "naznachenie-android-permissions"
         },
         {
-          "title": "Normal и Dangerous",
-          "anchor": "normal-dangerous"
+          "title": "Normal и Dangerous permissions",
+          "anchor": "normal-i-dangerous-permissions"
         },
         {
           "title": "Объявление разрешений в Manifest",
-          "anchor": "obyavlenie-v-manifest"
+          "anchor": "obyavlenie-razresheniy-v-manifest"
         },
         {
           "title": "Runtime permissions",
@@ -460,19 +460,19 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "RequestPermission и RequestMultiplePermissions",
-          "anchor": "request-permission-contracts"
+          "anchor": "requestpermission-i-requestmultiplepermissions"
         },
         {
           "title": "Обработка предоставления и отказа",
-          "anchor": "obrabotka-rezultata-permissions"
+          "anchor": "obrabotka-predostavleniya-i-otkaza"
         },
         {
-          "title": "Повторный запрос и rationale",
-          "anchor": "rationale-permissions"
+          "title": "Повторный запрос и объяснение необходимости разрешения",
+          "anchor": "povtornyy-zapros-i-obyasnenie-neobkhodimosti-razresheniya"
         },
         {
           "title": "Ограничения разрешений в разных версиях Android",
-          "anchor": "permissions-po-versiyam"
+          "anchor": "ogranicheniya-razresheniy-v-raznykh-versiyakh-android"
         }
       ]
     },
@@ -483,7 +483,7 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Понятие Task",
-          "anchor": "task-concept"
+          "anchor": "ponyatie-task"
         },
         {
           "title": "Back Stack",
@@ -491,27 +491,23 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "Поведение Back и Up",
-          "anchor": "back-vs-up"
+          "anchor": "povedenie-back-i-up"
         },
         {
           "title": "launchMode (базовое понимание)",
-          "anchor": "launch-mode"
+          "anchor": "launchmode-bazovoe-ponimanie"
         },
         {
           "title": "Флаги Intent для управления запуском Activity",
-          "anchor": "intent-flags"
+          "anchor": "flagi-intent-dlya-upravleniya-zapuskom-activity"
         },
         {
           "title": "Возврат к предыдущей Activity",
-          "anchor": "return-to-previous"
+          "anchor": "vozvrashchenie-k-predydushchey-activity"
         },
         {
           "title": "Deep Links (назначение)",
-          "anchor": "deep-links"
-        },
-        {
-          "title": "Типичные ошибки",
-          "anchor": "task-errors"
+          "anchor": "deep-links-naznachenie"
         }
       ]
     },
@@ -522,15 +518,15 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Main Thread и UI Thread",
-          "anchor": "main-ui-thread"
+          "anchor": "main-thread-i-ui-thread"
         },
         {
           "title": "Event Loop и обработка UI-событий",
-          "anchor": "event-loop"
+          "anchor": "event-loop-i-obrabotka-ui-sobytiy"
         },
         {
           "title": "Почему нельзя выполнять долгие операции в UI-потоке",
-          "anchor": "why-not-long-ops"
+          "anchor": "pochemu-nelzya-vypolnyat-dolgie-operacii-v-ui-potoke"
         },
         {
           "title": "Blocking operations",
@@ -538,19 +534,15 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "Application Not Responding (ANR)",
-          "anchor": "anr"
+          "anchor": "application-not-responding-anr"
         },
         {
           "title": "Типичные причины ANR",
-          "anchor": "anr-causes"
+          "anchor": "tipichnye-prichiny-anr"
         },
         {
           "title": "Перенос длительных операций в фоновые потоки",
-          "anchor": "background-threads"
-        },
-        {
-          "title": "Типичные ошибки",
-          "anchor": "main-thread-errors"
+          "anchor": "perenos-dlitelnykh-operaciy-v-fonovye-potoki"
         }
       ]
     },
@@ -565,11 +557,11 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "AlertDialog",
-          "anchor": "alert-dialog"
+          "anchor": "alertdialog"
         },
         {
           "title": "DialogFragment",
-          "anchor": "dialog-fragment"
+          "anchor": "dialogfragment"
         },
         {
           "title": "Snackbar",
@@ -577,19 +569,15 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "Действия и обработка результата диалога",
-          "anchor": "dialog-actions"
+          "anchor": "deystviya-i-obrabotka-rezultata-dialoga"
         },
         {
           "title": "Material Dialog components",
-          "anchor": "material-dialogs"
+          "anchor": "material-dialog-components"
         },
         {
           "title": "Выбор подходящего способа уведомления",
-          "anchor": "choosing-notification-ui"
-        },
-        {
-          "title": "Типичные ошибки",
-          "anchor": "toast-dialog-errors"
+          "anchor": "vybor-podkhodyashchego-sposoba-uvedomleniya"
         }
       ]
     },
@@ -600,35 +588,31 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "NotificationChannel и importance",
-          "anchor": "notification-channel"
+          "anchor": "notificationchannel-i-importance"
         },
         {
           "title": "NotificationCompat.Builder",
-          "anchor": "notification-builder"
+          "anchor": "notificationcompatbuilder"
         },
         {
           "title": "POST_NOTIFICATIONS и runtime-запрос (Android 13+)",
-          "anchor": "post-notifications"
+          "anchor": "postnotifications-i-runtime-zapros-android-13"
         },
         {
           "title": "PendingIntent в уведомлениях",
-          "anchor": "pending-intent-notifications"
+          "anchor": "pendingintent-v-uvedomleniyakh"
         },
         {
           "title": "Уведомление для Foreground Service",
-          "anchor": "foreground-service-notification"
+          "anchor": "uvedomlenie-dlya-foreground-service"
         },
         {
           "title": "Группировка и стили уведомлений",
-          "anchor": "notification-grouping-styles"
+          "anchor": "gruppirovka-i-stili-uvedomleniy"
         },
         {
           "title": "Firebase Cloud Messaging (обзорно)",
-          "anchor": "fcm-overview"
-        },
-        {
-          "title": "Типичные ошибки",
-          "anchor": "notifications-errors"
+          "anchor": "firebase-cloud-messaging-obzorno"
         }
       ]
     },
@@ -639,35 +623,31 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Application Sandbox",
-          "anchor": "app-sandbox"
+          "anchor": "application-sandbox"
         },
         {
           "title": "Принцип минимально необходимых разрешений",
-          "anchor": "least-privilege"
+          "anchor": "princip-minimalno-neobkhodimykh-razresheniy"
         },
         {
-          "title": "Безопасное хранение пользовательских данных",
-          "anchor": "secure-storage"
+          "title": "Безопасное хранение пользовательских данных и Android Keystore",
+          "anchor": "bezopasnoe-khranenie-polzovatelskikh-dannykh-i-android-keystore"
         },
         {
           "title": "HTTPS и проверка TLS-соединения",
-          "anchor": "https-tls"
+          "anchor": "https-i-proverka-tls-soedineniya"
         },
         {
           "title": "Необходимость исключать секреты из исходного кода",
-          "anchor": "no-secrets-in-code"
+          "anchor": "neobkhodimost-isklyuchat-sekrety-iz-iskhodnogo-koda"
         },
         {
-          "title": "Безопасность exported-компонентов",
-          "anchor": "exported-components"
+          "title": "Безопасность exported-компонентов и проверка входящих Intent / Deep Link",
+          "anchor": "bezopasnost-exported-komponentov-i-proverka-vkhodyashchikh-intent--deep-link"
         },
         {
           "title": "Риски логирования чувствительных данных",
-          "anchor": "logging-sensitive"
-        },
-        {
-          "title": "Типичные ошибки",
-          "anchor": "security-errors"
+          "anchor": "riski-logirovaniya-chuvstvitelnykh-dannykh"
         }
       ]
     },
