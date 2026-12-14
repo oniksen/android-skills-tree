@@ -45,7 +45,7 @@ const TOPIC_SECTIONS: Record<string, number> = {
   "navigaciya-i-komponenty": 5,
   "osnovy-programmirovaniya-kotlin": 9,
   "testing-basics": 3,
-  "tools-basics": 5,
+  "tools-basics": 6,
   "ui-basics": 11,
 };
 

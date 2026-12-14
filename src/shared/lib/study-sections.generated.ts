@@ -3048,43 +3048,43 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "1.1. git init и clone",
+          "title": "Инициализация и клонирование",
           "anchor": "git-init-i-clone"
         },
         {
-          "title": "1.2. git status и diff",
+          "title": "Состояние и просмотр изменений",
           "anchor": "git-status-i-diff"
         },
         {
-          "title": "1.3. git add и commit",
+          "title": "Добавление в индекс и коммит",
           "anchor": "git-add-i-commit"
         },
         {
-          "title": "1.4. git push и pull",
+          "title": "Отправка и получение изменений",
           "anchor": "git-push-i-pull"
         },
         {
-          "title": "1.5. git fetch",
+          "title": "Получение изменений без слияния",
           "anchor": "git-fetch"
         },
         {
-          "title": "1.6. branch и switch",
+          "title": "Ветки и переключение",
           "anchor": "branch-i-switch"
         },
         {
-          "title": "1.7. merge",
+          "title": "Слияние веток",
           "anchor": "merge"
         },
         {
-          "title": "1.8. Разрешение merge conflicts",
-          "anchor": "razreshenie-merge-conflicts"
+          "title": "Разрешение конфликтов слияния",
+          "anchor": "razreshenie-konfliktov-sliyaniya"
         },
         {
-          "title": "1.9. .gitignore",
+          "title": "Игнорирование файлов через gitignore",
           "anchor": "gitignore"
         },
         {
-          "title": "1.10. Pull Request и Code Review",
+          "title": "Pull Request и Code Review",
           "anchor": "pull-request-i-code-review"
         }
       ]
@@ -3095,44 +3095,48 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "2.1. Уровни логирования",
+          "title": "Уровни логирования",
           "anchor": "urovni-logirovaniya"
         },
         {
-          "title": "2.2. Log.d, Log.i, Log.w и Log.e",
-          "anchor": "log-d-i-w-e"
+          "title": "Функции Log.d, Log.i, Log.w и Log.e",
+          "anchor": "log-d-log-i-log-w-i-log-e"
         },
         {
-          "title": "2.3. Timber для удобного и безопасного логирования",
-          "anchor": "timber"
+          "title": "Timber для удобного и безопасного логирования",
+          "anchor": "timber-dlya-udobnogo-i-bezopasnogo-logirovaniya"
         },
         {
-          "title": "2.4. Фильтрация Logcat",
+          "title": "Фильтрация Logcat",
           "anchor": "filtraciya-logcat"
         },
         {
-          "title": "2.5. Stack Trace",
-          "anchor": "stack-trace"
+          "title": "Чтение Stack Trace",
+          "anchor": "chtenie-stack-trace"
         },
         {
-          "title": "2.6. Breakpoints",
-          "anchor": "breakpoints"
+          "title": "Точки останова Breakpoints",
+          "anchor": "tochki-ostanova-breakpoints"
         },
         {
-          "title": "2.7. Step Into, Step Over и Step Out",
-          "anchor": "step-into-over-out"
+          "title": "Step Into, Step Over и Step Out",
+          "anchor": "step-into-step-over-i-step-out"
         },
         {
-          "title": "2.8. Watches и Evaluate Expression",
-          "anchor": "watches-i-evaluate"
+          "title": "Watches и Evaluate Expression",
+          "anchor": "watches-i-evaluate-expression"
         },
         {
-          "title": "2.9. Поиск причины исключения",
+          "title": "Поиск причины исключения и план действий при crash",
           "anchor": "poisk-prichiny-isklyucheniya"
         },
         {
-          "title": "2.10. App Inspection и Network Inspector",
+          "title": "App Inspection и Network Inspector",
           "anchor": "app-inspection-i-network-inspector"
+        },
+        {
+          "title": "Утечки памяти и оценка производительности",
+          "anchor": "utechki-pamyati-i-ocenka-proizvoditelnosti"
         }
       ]
     },
@@ -3142,48 +3146,36 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "3.1. Build Types (debug и release)",
+          "title": "Build Types: debug и release",
           "anchor": "build-types-debug-i-release"
         },
         {
-          "title": "3.2. Product Flavors",
+          "title": "Product Flavors",
           "anchor": "product-flavors"
         },
         {
-          "title": "3.3. Build Variants",
+          "title": "Build Variants",
           "anchor": "build-variants"
         },
         {
-          "title": "3.4. Signing Configs",
-          "anchor": "signing-configs"
+          "title": "Конфигурация подписи Signing Configs",
+          "anchor": "konfiguraciya-podpisi-signing-configs"
         },
         {
-          "title": "3.5. BuildConfig",
-          "anchor": "buildconfig"
+          "title": "Класс BuildConfig",
+          "anchor": "klass-buildconfig"
         },
         {
-          "title": "3.6. Назначение APK",
+          "title": "Назначение APK",
           "anchor": "naznachenie-apk"
         },
         {
-          "title": "3.7. Назначение Android App Bundle (AAB)",
-          "anchor": "naznachenie-aab"
+          "title": "Назначение Android App Bundle AAB",
+          "anchor": "naznachenie-android-app-bundle-aab"
         },
         {
-          "title": "3.8. R8 и ProGuard (назначение)",
-          "anchor": "r8-i-proguard"
-        },
-        {
-          "title": "Тестирование сборок",
-          "anchor": "testirovanie-sborok"
-        },
-        {
-          "title": "Как выбрать стратегию сборок",
-          "anchor": "strategiya-sborok"
-        },
-        {
-          "title": "Типичные ошибки и рекомендации",
-          "anchor": "oshibki-build-variants"
+          "title": "R8 и ProGuard назначение",
+          "anchor": "r8-i-proguard-naznachenie"
         }
       ]
     },
@@ -3193,56 +3185,36 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "4.1. Назначение ADB",
+          "title": "Назначение ADB",
           "anchor": "naznachenie-adb"
         },
         {
-          "title": "4.2. adb devices",
-          "anchor": "adb-devices"
+          "title": "Проверка подключённых устройств adb devices",
+          "anchor": "proverka-podklyuchennyh-ustroystv-adb-devices"
         },
         {
-          "title": "4.3. adb install и adb uninstall",
-          "anchor": "adb-install-i-uninstall"
+          "title": "Установка и удаление приложений adb install и adb uninstall",
+          "anchor": "ustanovka-i-udalenie-prilozheniy-adb-install-i-adb-uninstall"
         },
         {
-          "title": "4.4. adb shell",
-          "anchor": "adb-shell"
+          "title": "Работа с оболочкой устройства adb shell",
+          "anchor": "rabota-s-obolochkoy-ustroystva-adb-shell"
         },
         {
-          "title": "4.5. adb logcat",
-          "anchor": "adb-logcat"
+          "title": "Чтение логов через adb logcat",
+          "anchor": "chtenie-logov-cherez-adb-logcat"
         },
         {
-          "title": "4.6. Перезапуск и управление устройством",
-          "anchor": "perezapusk-i-upravlenie"
+          "title": "Перезапуск и управление устройством",
+          "anchor": "perezapusk-i-upravlenie-ustroystvom"
         },
         {
-          "title": "4.7. Установка APK через ADB",
+          "title": "Установка APK через ADB",
           "anchor": "ustanovka-apk-cherez-adb"
         },
         {
-          "title": "4.8. Базовая диагностика подключения устройства",
-          "anchor": "diagnostika-podklyucheniya"
-        },
-        {
-          "title": "Передача файлов и работа с хранилищем",
-          "anchor": "fayly-adb"
-        },
-        {
-          "title": "Беспроводная отладка",
-          "anchor": "wireless-adb"
-        },
-        {
-          "title": "Безопасность и надёжность при работе с ADB",
-          "anchor": "bezopasnost-adb"
-        },
-        {
-          "title": "Практические сценарии использования ADB",
-          "anchor": "scenarii-adb"
-        },
-        {
-          "title": "Типичные ошибки и рекомендации",
-          "anchor": "oshibki-adb"
+          "title": "Базовая диагностика подключения устройства",
+          "anchor": "bazovaya-diagnostika-podklyucheniya-ustroystva"
         }
       ]
     },
@@ -3252,48 +3224,67 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "5.1. Подключение Android-библиотек",
-          "anchor": "podklyuchenie-bibliotek"
+          "title": "Подключение Android-библиотек",
+          "anchor": "podklyuchenie-android-bibliotek"
         },
         {
-          "title": "5.2. Поиск библиотек в Maven Central и Google Maven",
-          "anchor": "poisk-v-maven"
+          "title": "Поиск библиотек в Maven Central и Google Maven",
+          "anchor": "poisk-bibliotek-v-maven-central-i-google-maven"
         },
         {
-          "title": "5.3. Version Catalogs",
-          "anchor": "version-catalogs"
+          "title": "Gradle Version Catalogs и назначение",
+          "anchor": "gradle-version-catalogs-i-naznachenie"
         },
         {
-          "title": "5.4. libs.versions.toml",
-          "anchor": "libs-versions-toml"
+          "title": "Файл libs.versions.toml",
+          "anchor": "fayl-libs-versions-toml"
         },
         {
-          "title": "5.5. Прямые и транзитивные зависимости",
-          "anchor": "pryamye-i-tranzitivnye"
+          "title": "Прямые и транзитивные зависимости",
+          "anchor": "pryamye-i-tranzitivnye-zavisimosti"
         },
         {
-          "title": "5.6. Обновление версий библиотек",
-          "anchor": "obnovlenie-versiy"
+          "title": "Обновление версий библиотек",
+          "anchor": "obnovlenie-versiy-bibliotek"
         },
         {
-          "title": "5.7. Базовая диагностика конфликтов зависимостей",
-          "anchor": "diagnostika-konfliktov"
+          "title": "Диагностика конфликтов зависимостей",
+          "anchor": "diagnostika-konfliktov-zavisimostey"
         },
         {
-          "title": "5.8. Назначение Android Lint, Ktlint и Detekt",
-          "anchor": "android-lint-ktlint-detekt"
+          "title": "Назначение Android Lint, Ktlint и Detekt",
+          "anchor": "naznachenie-android-lint-ktlint-i-detekt"
+        }
+      ]
+    },
+    {
+      "title": "6. Инженерная коммуникация",
+      "anchor": "inzhenernaya-kommunikaciya",
+      "isService": false,
+      "subsections": [
+        {
+          "title": "Git-ветки и code review",
+          "anchor": "git-vetki-i-code-review"
         },
         {
-          "title": "Безопасность зависимостей",
-          "anchor": "bezopasnost-dependencies"
+          "title": "Работа с задачей и требованиями",
+          "anchor": "rabota-s-zadachey-i-trebovaniyami"
         },
         {
-          "title": "Практика обновления и поддержки зависимостей",
-          "anchor": "praktika-dependencies"
+          "title": "Вопросы и уточнения у команды",
+          "anchor": "voprosy-i-utochneniya-u-komandy"
         },
         {
-          "title": "Типичные ошибки и рекомендации",
-          "anchor": "oshibki-dependencies"
+          "title": "Оценка задачи и декомпозиция",
+          "anchor": "ocenka-zadachi-i-dekompoziciya"
+        },
+        {
+          "title": "Документирование решений",
+          "anchor": "dokumentirovanie-resheniy"
+        },
+        {
+          "title": "Разбор инцидентов",
+          "anchor": "razbor-incidentov"
         }
       ]
     },
