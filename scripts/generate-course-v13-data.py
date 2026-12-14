@@ -357,7 +357,7 @@ CORE_CATEGORIES = [
     ("junior-osnovy","junior","Основы программирования",1),
     ("junior-kotlin","junior","Kotlin Basics",2),
     ("junior-android","junior","Android Basics",3),
-    ("junior-ui","junior","UI Basics (XML)",4),
+    ("junior-ui","junior","UI Basics",4),
     ("junior-data","junior","Data & Storage Basics",5),
     ("junior-async","junior","Асинхронность",6),
     ("junior-arch","junior","Архитектура",7),

@@ -10,7 +10,7 @@ export const modules: Module[] = [
   { id: "junior-osnovy", levelId: "junior", title: "Основы программирования", order: 1, materialId: "osnovy-programmirovaniya-kotlin" },
   { id: "junior-kotlin", levelId: "junior", title: "Kotlin Basics", order: 2, materialId: "kotlin-basics" },
   { id: "junior-android", levelId: "junior", title: "Android Basics", order: 3, materialId: "android-basics" },
-  { id: "junior-ui", levelId: "junior", title: "UI Basics (XML)", order: 4, materialId: "ui-basics" },
+  { id: "junior-ui", levelId: "junior", title: "UI Basics", order: 4, materialId: "ui-basics" },
   { id: "junior-data", levelId: "junior", title: "Data & Storage Basics", order: 5, materialId: "data-and-storage-basics" },
   { id: "junior-async", levelId: "junior", title: "Асинхронность", order: 6, materialId: "asynchronous-basics" },
   { id: "junior-arch", levelId: "junior", title: "Архитектура", order: 7, materialId: "architecture-basics" },

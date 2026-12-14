@@ -3226,32 +3226,32 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "1.1. Основные XML-атрибуты",
-          "anchor": "textview-basic-attrs"
+          "title": "Основные XML-атрибуты",
+          "anchor": "textview-osnovnye-xml-atributy"
         },
         {
-          "title": "1.2. Размер и цвет текста",
-          "anchor": "textview-size-color"
+          "title": "Размер и цвет текста",
+          "anchor": "textview-razmer-i-cvet-teksta"
         },
         {
-          "title": "1.3. Typeface и textStyle",
-          "anchor": "textview-typeface"
+          "title": "Typeface и textStyle",
+          "anchor": "textview-typeface-i-textstyle"
         },
         {
-          "title": "1.4. Многострочный текст",
-          "anchor": "textview-multiline"
+          "title": "Многострочный текст",
+          "anchor": "textview-mnogostrochnyy-tekst"
         },
         {
-          "title": "1.5. maxLines и ellipsize",
-          "anchor": "textview-maxlines-ellipsize"
+          "title": "maxLines и ellipsize",
+          "anchor": "textview-maxlines-i-ellipsize"
         },
         {
-          "title": "1.6. AutoSize TextView",
-          "anchor": "textview-autosize"
+          "title": "AutoSize TextView",
+          "anchor": "textview-autosize-textview"
         },
         {
-          "title": "1.7. Выделение и обработка ссылок",
-          "anchor": "textview-links"
+          "title": "Выделение и обработка ссылок",
+          "anchor": "textview-vydelenie-i-obrabotka-ssylok"
         }
       ]
     },
@@ -3261,32 +3261,32 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "2.1. Button",
-          "anchor": "button-basic"
+          "title": "Button",
+          "anchor": "button-klassicheskiy"
         },
         {
-          "title": "2.2. ImageButton",
+          "title": "ImageButton",
           "anchor": "button-imagebutton"
         },
         {
-          "title": "2.3. MaterialButton",
+          "title": "MaterialButton",
           "anchor": "button-materialbutton"
         },
         {
-          "title": "2.4. setOnClickListener",
-          "anchor": "button-click-listener"
+          "title": "setOnClickListener",
+          "anchor": "button-setonclicklistener"
         },
         {
-          "title": "2.5. Enabled и disabled state",
-          "anchor": "button-enabled-state"
+          "title": "Enabled и disabled state",
+          "anchor": "button-enabled-i-disabled-state"
         },
         {
-          "title": "2.6. Обработка повторных нажатий",
-          "anchor": "button-debounce"
+          "title": "Обработка повторных нажатий",
+          "anchor": "button-obrabotka-povtornyh-nazhatiy"
         },
         {
-          "title": "2.7. Стилизация кнопок средствами темы",
-          "anchor": "button-theme-styling"
+          "title": "Стилизация кнопок средствами темы",
+          "anchor": "button-stilizaciya-knopok-sredstvami-temy"
         }
       ]
     },
@@ -3296,44 +3296,44 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "3.1. Загрузка изображений из drawable",
-          "anchor": "imageview-drawable"
+          "title": "Загрузка изображений из drawable",
+          "anchor": "imageview-zagruzka-izobrazheniy-iz-drawable"
         },
         {
-          "title": "3.2. src и srcCompat",
-          "anchor": "imageview-src-srccompat"
+          "title": "src и srcCompat",
+          "anchor": "imageview-src-i-srccompat"
         },
         {
-          "title": "3.3. scaleType",
+          "title": "scaleType",
           "anchor": "imageview-scaletype"
         },
         {
-          "title": "3.4. centerCrop и fitCenter",
-          "anchor": "imageview-centercrop-fitcenter"
+          "title": "centerCrop и fitCenter",
+          "anchor": "imageview-centercrop-i-fitcenter"
         },
         {
-          "title": "3.5. Изменение изображения программно",
-          "anchor": "imageview-programmatic"
+          "title": "Изменение изображения программно",
+          "anchor": "imageview-izmenenie-izobrazheniya-programmno"
         },
         {
-          "title": "3.6. contentDescription",
+          "title": "contentDescription",
           "anchor": "imageview-contentdescription"
         },
         {
-          "title": "3.7. Загрузка изображений из сети с помощью Coil",
-          "anchor": "imageview-coil"
+          "title": "Загрузка изображений из сети с помощью Coil",
+          "anchor": "imageview-zagruzka-izobrazheniy-iz-seti-s-pomoshchyu-coil"
         },
         {
-          "title": "3.8. Glide (понимание legacy-проектов)",
-          "anchor": "imageview-glide"
+          "title": "Glide (понимание legacy-проектов)",
+          "anchor": "imageview-glide-ponimanie-legacy-proektov"
         },
         {
-          "title": "3.9. Placeholder и error-изображения",
-          "anchor": "imageview-placeholder-error"
+          "title": "Placeholder и error-изображения",
+          "anchor": "imageview-placeholder-i-error-izobrazheniya"
         },
         {
-          "title": "3.10. Кэширование изображений в памяти и на диске",
-          "anchor": "imageview-caching"
+          "title": "Кэширование изображений в памяти и на диске",
+          "anchor": "imageview-keshirovanie-izobrazheniy-v-pamyati-i-na-diske"
         }
       ]
     },
@@ -3343,32 +3343,32 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "4.1. EditText и основные атрибуты",
-          "anchor": "edittext-basic"
+          "title": "EditText и основные атрибуты",
+          "anchor": "edittext-i-osnovnye-atributy"
         },
         {
-          "title": "4.2. inputType",
+          "title": "inputType",
           "anchor": "edittext-inputtype"
         },
         {
-          "title": "4.3. TextWatcher и addTextChangedListener",
-          "anchor": "edittext-textwatcher"
+          "title": "TextWatcher и addTextChangedListener",
+          "anchor": "edittext-textwatcher-i-addtextchangedlistener"
         },
         {
-          "title": "4.4. Базовая валидация ввода",
-          "anchor": "edittext-validation"
+          "title": "Базовая валидация ввода",
+          "anchor": "edittext-bazovaya-validaciya-voda"
         },
         {
-          "title": "4.5. imeOptions и действия клавиатуры",
-          "anchor": "edittext-imeoptions"
+          "title": "imeOptions и действия клавиатуры",
+          "anchor": "edittext-imeoptions-i-deystviya-klaviatury"
         },
         {
-          "title": "4.6. TextInputLayout и TextInputEditText",
-          "anchor": "edittext-textinputlayout"
+          "title": "TextInputLayout и TextInputEditText",
+          "anchor": "edittext-textinputlayout-i-textinputedittext"
         },
         {
-          "title": "4.7. Обработка ошибок ввода",
-          "anchor": "edittext-error-handling"
+          "title": "Обработка ошибок ввода",
+          "anchor": "edittext-obrabotka-oshibok-voda"
         }
       ]
     },
@@ -3383,27 +3383,27 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "layout_weight",
-          "anchor": "linearlayout-weight"
+          "anchor": "linearlayout-layout-weight"
         },
         {
           "title": "gravity и layout_gravity",
-          "anchor": "linearlayout-gravity"
+          "anchor": "linearlayout-gravity-i-layout-gravity"
         },
         {
           "title": "Margin и Padding",
-          "anchor": "linearlayout-margin-padding"
+          "anchor": "linearlayout-margin-i-padding"
         },
         {
           "title": "Baseline alignment",
-          "anchor": "linearlayout-baseline"
+          "anchor": "linearlayout-baseline-alignment"
         },
         {
           "title": "Вложенные LinearLayout",
-          "anchor": "linearlayout-nested"
+          "anchor": "linearlayout-vlozhennye-linearlayout"
         },
         {
           "title": "Когда стоит избегать избыточной вложенности",
-          "anchor": "linearlayout-avoid-nesting"
+          "anchor": "linearlayout-kogda-stoit-izbegat-izbytochnoy-vlozhennosti"
         }
       ]
     },
@@ -3414,15 +3414,15 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Базовые constraints",
-          "anchor": "constraintlayout-basic"
+          "anchor": "constraintlayout-bazovye-constraints"
         },
         {
           "title": "Привязка сторон и центров",
-          "anchor": "constraintlayout-sides-centers"
+          "anchor": "constraintlayout-privyazka-storon-i-centrov"
         },
         {
           "title": "Horizontal и vertical bias",
-          "anchor": "constraintlayout-bias"
+          "anchor": "constraintlayout-horizontal-i-vertical-bias"
         },
         {
           "title": "Guidelines",
@@ -3438,11 +3438,11 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "Размеры 0dp (match constraints)",
-          "anchor": "constraintlayout-0dp"
+          "anchor": "constraintlayout-razmery-0dp-match-constraints"
         },
         {
           "title": "Работа с вложенными интерфейсами",
-          "anchor": "constraintlayout-nested"
+          "anchor": "constraintlayout-rabota-s-vlozhennymi-interfeysami"
         }
       ]
     },
@@ -3453,31 +3453,31 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "Включение View Binding в Gradle",
-          "anchor": "view-binding-gradle"
+          "anchor": "view-binding-vklyuchenie-view-binding-v-gradle"
         },
         {
           "title": "Генерация binding-классов",
-          "anchor": "view-binding-generation"
+          "anchor": "view-binding-generaciya-binding-klassov"
         },
         {
           "title": "Доступ к View в Activity",
-          "anchor": "view-binding-activity"
+          "anchor": "view-binding-dostup-k-view-v-activity"
         },
         {
           "title": "Использование во Fragment",
-          "anchor": "view-binding-fragment"
+          "anchor": "view-binding-ispolzovanie-vo-fragment"
         },
         {
           "title": "Жизненный цикл binding во Fragment",
-          "anchor": "view-binding-fragment-lifecycle"
+          "anchor": "view-binding-zhiznennyy-cikl-binding-vo-fragment"
         },
         {
           "title": "Отличие View Binding от findViewById",
-          "anchor": "view-binding-vs-findviewbyid"
+          "anchor": "view-binding-otlichie-view-binding-ot-findviewbyid"
         },
         {
           "title": "Отличие View Binding от Data Binding",
-          "anchor": "view-binding-vs-data-binding"
+          "anchor": "view-binding-otlichie-view-binding-ot-data-binding"
         }
       ]
     },
@@ -3488,7 +3488,7 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "RecyclerView",
-          "anchor": "recyclerview-component"
+          "anchor": "recyclerview-komponent"
         },
         {
           "title": "Adapter",
@@ -3504,23 +3504,19 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         },
         {
           "title": "LinearLayoutManager и GridLayoutManager",
-          "anchor": "recyclerview-linear-grid"
+          "anchor": "recyclerview-linearlayoutmanager-i-gridlayoutmanager"
         },
         {
           "title": "Передача списка данных",
-          "anchor": "recyclerview-data"
+          "anchor": "recyclerview-peredacha-spiska-dannyh"
         },
         {
           "title": "Обработка нажатий на элементы",
-          "anchor": "recyclerview-clicks"
+          "anchor": "recyclerview-obrabotka-nazhatiy-na-elementy"
         },
         {
-          "title": "ListAdapter и DiffUtil",
-          "anchor": "recyclerview-listadapter-diffutil"
-        },
-        {
-          "title": "Сравнение с LazyColumn (Jetpack Compose)",
-          "anchor": "recyclerview-vs-lazycolumn"
+          "title": "ListAdapter и DiffUtil (назначение и базовое применение)",
+          "anchor": "recyclerview-listadapter-i-diffutil"
         }
       ]
     },
@@ -3542,15 +3538,15 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
           "anchor": "cvetovye-i-tipograficheskie-resursy"
         },
         {
-          "title": "Material 3",
-          "anchor": "material-3"
+          "title": "Material 3 (Material Design 3)",
+          "anchor": "material-3-material-design-3"
         },
         {
           "title": "Dynamic Color (Material You)",
           "anchor": "dynamic-color-material-you"
         },
         {
-          "title": "Светлая и тёмная тема DayNight",
+          "title": "Светлая и тёмная тема (DayNight)",
           "anchor": "svetlaya-i-temnaya-tema-daynight"
         },
         {
@@ -3574,35 +3570,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "px, dp и sp",
-          "anchor": "px-dp-i-sp"
+          "anchor": "razmery-i-accessibility-px-dp-i-sp"
         },
         {
           "title": "Density и Display Metrics",
-          "anchor": "density-i-display-metrics"
+          "anchor": "razmery-i-accessibility-density-i-display-metrics"
         },
         {
           "title": "Использование dimens resources",
-          "anchor": "ispolzovanie-dimens-resources"
+          "anchor": "razmery-i-accessibility-ispolzovanie-dimens-resources"
         },
         {
           "title": "Разные размеры и плотности экранов",
-          "anchor": "raznye-razmery-i-plotnosti-ekranov"
+          "anchor": "razmery-i-accessibility-raznye-razmery-i-plotnosti-ekranov"
         },
         {
           "title": "contentDescription",
-          "anchor": "contentdescription"
+          "anchor": "razmery-i-accessibility-contentdescription"
         },
         {
           "title": "Touch target size",
-          "anchor": "touch-target-size"
+          "anchor": "razmery-i-accessibility-touch-target-size"
         },
         {
           "title": "Базовое понимание TalkBack",
-          "anchor": "bazovoe-ponimanie-talkback"
+          "anchor": "razmery-i-accessibility-bazovoe-ponimanie-talkback"
         },
         {
           "title": "Поддержка системного масштабирования шрифта",
-          "anchor": "podderzhka-sistemnogo-masshtabirovaniya-shrifta"
+          "anchor": "razmery-i-accessibility-podderzhka-sistemnogo-masshtabirovaniya-shrifta"
         }
       ]
     },
@@ -3613,35 +3609,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": [
         {
           "title": "@Composable и composable-функции",
-          "anchor": "composable-i-composable-funkcii"
+          "anchor": "jetpack-compose-basics-composable-funkcii"
         },
         {
           "title": "Column, Row, Box",
-          "anchor": "column-row-box"
+          "anchor": "jetpack-compose-basics-column-row-box"
         },
         {
           "title": "Modifier и порядок модификаторов",
-          "anchor": "modifier-i-poryadok-modifikatorov"
+          "anchor": "jetpack-compose-basics-modifier-i-poryadok"
         },
         {
           "title": "Text, Button, Image, TextField",
-          "anchor": "text-button-image-textfield"
+          "anchor": "jetpack-compose-basics-bazovye-komponenty"
         },
         {
           "title": "LazyColumn и items",
-          "anchor": "lazycolumn-i-items"
+          "anchor": "jetpack-compose-basics-lazycolumn-i-items"
         },
         {
           "title": "remember и mutableStateOf",
-          "anchor": "remember-i-mutablestateof"
+          "anchor": "jetpack-compose-basics-remember-i-mutablestateof"
         },
         {
           "title": "@Preview",
-          "anchor": "preview"
+          "anchor": "jetpack-compose-basics-preview"
         },
         {
           "title": "ComposeView в XML-экране",
-          "anchor": "composeview-v-xml-ekrane"
+          "anchor": "jetpack-compose-basics-composeview-v-xml-ekrane"
         }
       ]
     },

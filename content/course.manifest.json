@@ -152,7 +152,7 @@
     {
       "id": "junior-ui",
       "levelId": "junior",
-      "title": "UI Basics (XML)",
+      "title": "UI Basics",
       "order": 4,
       "materialId": "ui-basics",
       "materialMissing": false

@@ -1,1147 +1,963 @@
 # UI в Android: View и Jetpack Compose
 
 **Уровень:** Junior  
-**Категория:** UI Basics (XML)  
+**Категория:** UI Basics  
 **Язык:** Kotlin  
 **Кратко:** Классические View, адаптивная разметка, Material 3 и первые шаги в Jetpack Compose.
 
 ## 1. TextView {#textview}
 
-TextView — базовый элемент для отображения текста в Android. В мире View это `android.widget.TextView`, который описывается в XML-разметке и настраивается атрибутами. В Jetpack Compose та же задача решается composable-функцией `Text`, где текст, стиль и поведение передаются параметрами, а не атрибутами. Понимание классического TextView важно: большинство существующих проектов и библиотек построены на View, а Compose часто встраивается в них через `ComposeView`.
+`TextView` — базовый компонент классической системы представлений Android для вывода текста на экран. Даже поля ввода, кнопки и чекбоксы в Android View System наследуются от `TextView`, поэтому понимание его атрибутов и поведений задаёт фундамент для работы с любыми текстовыми элементами интерфейса.
 
-> **Ключевая идея:** текст в Android — это не просто строка, а объект с метриками, стилем и правилами переноса. Настройки шрифта, размера и цвета должны жить в ресурсах и теме, а не в коде.
+При проектировании экрана важно заранее решить, сколько строк может занять текст, как он должен вести себя при переполнении и нужно ли пользователю взаимодействовать со строками или ссылками внутри него. Непродуманный текстовый блок ломает вёрстку на узких экранах, обрезает важные данные или делает интерфейс неудобным при увеличении шрифта.
 
-### 1.1. Основные XML-атрибуты {#textview-basic-attrs}
+### Основные XML-атрибуты {#textview-osnovnye-xml-atributy}
 
-Основные атрибуты TextView задают содержимое и базовое поведение. `android:text` принимает строку или ссылку на строковый ресурс (`@string/...`). `android:id` нужен для доступа из кода. `android:layout_width` и `android:layout_height` определяют размер; для текста обычно `wrap_content`. `android:padding` задаёт внутренние отступы, `android:gravity` — выравнивание текста внутри View.
+Базовый набор атрибутов определяет сам текст, размеры контейнера и внутренние отступы. Для статических надписей используйте строковые ресурсы из `res/values/strings.xml`, а для размеров и отступов — значения в `dp` и `sp` или ресурсы из `res/values/dimens.xml`.
 
 ```xml
 <TextView
-    android:id="@+id/titleText"
+    android:id="@+id/titleTextView"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp"
+    android:text="@string/profile_title" />
+```
+
+Атрибуты `layout_width` и `layout_height` задают, как `TextView` договаривается с родительским контейнером о своих границах, а `android:padding` (и его направленные варианты) создаёт воздух между рамкой элемента и текстом внутри. Идентификатор `android:id` позволяет обращаться к элементу из кода через сгенерированный класс View Binding.
+
+### Размер и цвет текста {#textview-razmer-i-cvet-teksta}
+
+Размер шрифта задаётся через `android:textSize` в масштабируемых единицах `sp`, чтобы текст корректно подстраивался под пользовательские настройки размера шрифта в системе. Цвет текста указывается через `android:textColor` со ссылкой на цветовые ресурсы или атрибуты текущей темы.
+
+```xml
+<TextView
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:text="@string/app_name"
-    android:padding="16dp"
-    android:gravity="center" />
+    android:text="@string/subtitle_hint"
+    android:textColor="?attr/colorOnSurfaceVariant"
+    android:textSize="14sp" />
 ```
 
-В Compose эквивалент — параметры `Text`: `text`, `modifier = Modifier.padding(...)`, `textAlign`. Идентификатор не нужен, так как состояние хранится в переменных Kotlin.
+При работе с темами Material 3 предпочтительнее использовать атрибуты темы (`?attr/colorOnSurface`, `?attr/colorOnSurfaceVariant`), а не жёстко зашитые hex-коды. Тогда текст автоматически адаптируется под светлую и тёмную темы без дублирования разметки.
 
-```kotlin
-Text(
-    text = stringResource(R.string.app_name),
-    modifier = Modifier.padding(16.dp),
-    textAlign = TextAlign.Center
-)
-```
+### Typeface и textStyle {#textview-typeface-i-textstyle}
 
-Типичная ошибка: жёстко задавать текст через `android:text="Hello"` вместо строкового ресурса — тогда строку нельзя перевести и переиспользовать.
-
-### 1.2. Размер и цвет текста {#textview-size-color}
-
-Размер задаётся в `sp` (масштабируемые пиксели), чтобы учитывать настройки шрифта пользователя. Атрибут `android:textSize="16sp"`. Цвет — `android:textColor="@color/..."` или напрямую `#RRGGBB`. Лучше использовать цветовые атрибуты темы (`?attr/colorOnSurface`), чтобы поддерживать тёмную тему.
+Начертание и гарнитура управляют визуальным акцентом текста. Атрибут `android:textStyle` принимает значения `normal`, `bold`, `italic` или их комбинацию через `|`, а `android:fontFamily` задаёт семейство шрифтов — системное или подключаемое из `res/font`.
 
 ```xml
 <TextView
-    android:textSize="16sp"
-    android:textColor="?attr/colorOnSurface" />
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:fontFamily="@font/inter_variable"
+    android:text="@string/card_heading"
+    android:textStyle="bold" />
 ```
 
-В Compose размер и цвет передаются явно или через `MaterialTheme.typography`:
+Для сложных типографических систем надёжнее выносить сочетания шрифта, размера и межстрочного интервала в стили или типографическую шкалу темы, а не настраивать каждый `TextView` по отдельности в десятках макетов.
 
-```kotlin
-Text(
-    text = "Заголовок",
-    style = MaterialTheme.typography.titleMedium,
-    color = MaterialTheme.colorScheme.onSurface
-)
-```
+### Многострочный текст {#textview-mnogostrochnyy-tekst}
 
-Типичная ошибка: использовать `dp` вместо `sp` для текста — тогда текст не масштабируется при изменении размера шрифта в системе.
+По умолчанию `TextView` переносит строки по границам слов, если ширина ограничена и высота позволяет (`wrap_content` или фиксированное значение). Если в тексте встречаются длинные токены без пробелов (например, ссылки или коды), перенос может происходить грубо или приводить к визуальному переполнению.
 
-### 1.3. Typeface и textStyle {#textview-typeface}
+При работе с динамическим контентом (имена, адреса, описания товаров) проверяйте отображение коротких, средних и очень длинных строк. Многострочный блок должен расти естественно или иметь явные ограничения, чтобы не перекрывать соседние элементы интерфейса.
 
-`android:textStyle` задаёт начертание: `normal`, `bold`, `italic`. `android:fontFamily` указывает семейство шрифтов (системное или из ресурсов `font/`). `android:typeface` — устаревший способ выбора `sans`, `serif`, `monospace`.
+### maxLines и ellipsize {#textview-maxlines-i-ellipsize}
+
+Когда карточка списка или превью должны оставаться компактными, ограничивайте число строк через `android:maxLines` и задавайте поведение при усечении через `android:ellipsize` (`end`, `start`, `middle` или `marquee`).
 
 ```xml
 <TextView
-    android:textStyle="bold|italic"
-    android:fontFamily="@font/roboto_medium" />
-```
-
-В Compose начертание и шрифт задаются через `FontWeight`, `FontStyle`, `fontFamily`:
-
-```kotlin
-Text(
-    text = "Жирный курсив",
-    fontWeight = FontWeight.Bold,
-    fontStyle = FontStyle.Italic,
-    fontFamily = FontFamily(Font(R.font.roboto_medium))
-)
-```
-
-Лучше выносить шрифты в `TypeScale` темы Material 3 и обращаться к `MaterialTheme.typography`, чтобы не дублировать значения.
-
-### 1.4. Многострочный текст {#textview-multiline}
-
-TextView по умолчанию переносит текст по словам на несколько строк. Управлять межстрочным интервалом можно через `android:lineSpacingMultiplier` (множитель) и `android:lineSpacingExtra` (дополнительные dp). `android:breakStrategy` и `android:hyphenationFrequency` влияют на качество переноса на новых версиях Android.
-
-```xml
-<TextView
-    android:lineSpacingMultiplier="1.2"
-    android:lineSpacingExtra="4dp" />
-```
-
-В Compose межстрочный интервал задаётся параметром `lineHeight` в `TextStyle`:
-
-```kotlin
-Text(
-    text = "Длинный текст...",
-    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 24.sp)
-)
-```
-
-Типичная ошибка: ожидать, что `maxLines` ограничивает высоту контейнера, а не количество строк — при `maxLines="2"` текст всё равно может занимать больше места, если строки высокие.
-
-### 1.5. maxLines и ellipsize {#textview-maxlines-ellipsize}
-
-`android:maxLines` ограничивает количество отображаемых строк. `android:ellipsize` добавляет многоточие при обрезке: `end`, `start`, `middle`, `marquee`. Часто комбинируют `maxLines="1"` и `ellipsize="end"` для однострочных заголовков.
-
-```xml
-<TextView
+    android:id="@+id/descriptionTextView"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
     android:maxLines="2"
-    android:ellipsize="end" />
+    android:text="@string/item_description" />
 ```
 
-В Compose то же делают через `maxLines` и `overflow`:
+> [!WARNING]
+> При использовании `android:ellipsize="marquee"` бегущая строка работает только у сфокусированного элемента и при `android:singleLine="true"` или `android:maxLines="1"` с включённым `android:selected="true"`. Для списков и карточек в большинстве случаев безопаснее и предсказуемее `maxLines` в сочетании с `ellipsize="end"`.
 
-```kotlin
-Text(
-    text = "Очень длинный заголовок",
-    maxLines = 2,
-    overflow = TextOverflow.Ellipsis
-)
-```
+### AutoSize TextView {#textview-autosize-textview}
 
-`marquee` в View требует `android:singleLine="true"` (устаревший) и фокуса; в современном коде лучше использовать анимацию отдельно.
-
-### 1.6. AutoSize TextView {#textview-autosize}
-
-AutoSize позволяет тексту автоматически уменьшаться, чтобы поместиться в заданные границы. В XML включают `android:autoSizeTextType="uniform"` и задают `android:autoSizeMinTextSize`, `android:autoSizeMaxTextSize`, `android:autoSizeStepGranularity`. Контейнер должен иметь фиксированные размеры.
+Автоматическое масштабирование текста (`autoSizeTextType`) позволяет `TextView` уменьшать или увеличивать размер шрифта в заданном диапазоне так, чтобы текст помещался в отведённые границы. Это полезно для бейджей, счётчиков и заголовков в жёстких рамках, где обрезка многоточием нежелательна.
 
 ```xml
 <TextView
-    android:layout_width="200dp"
-    android:layout_height="60dp"
+    android:layout_width="120dp"
+    android:layout_height="48dp"
+    android:autoSizeMaxTextSize="18sp"
+    android:autoSizeMinTextSize="11sp"
+    android:autoSizeStepGranularity="1sp"
     android:autoSizeTextType="uniform"
-    android:autoSizeMinTextSize="12sp"
-    android:autoSizeMaxTextSize="24sp"
-    android:autoSizeStepGranularity="2sp" />
+    android:gravity="center"
+    android:text="@string/promo_badge" />
 ```
 
-В Compose автоподбор размера появился в новых версиях через `BasicText` с `autoSize` или через `Modifier`-расширения библиотек; часто проще управлять размером через состояние и `onTextLayout`.
+Не смешивайте `autoSizeTextType` с `wrap_content` по обоим измерениям и не злоупотребляйте им в длинных списках: пересчёт размера шрифта на каждый элемент добавляет лишнюю работу на этапе измерения и layout.
 
-Типичная ошибка: включать AutoSize при `wrap_content` — тогда текст не будет уменьшаться, так как границы не ограничены.
+### Выделение и обработка ссылок {#textview-vydelenie-i-obrabotka-ssylok}
 
-### 1.7. Выделение и обработка ссылок {#textview-links}
-
-`android:autoLink` автоматически превращает телефоны, email, URL и адреса в кликабельные ссылки. `android:linksClickable="true"` включает обработку. Для сложных сценариев используют `SpannableString` и `ClickableSpan`, а также `Linkify.addLinks`.
+Для кликабельных ссылок внутри текста можно использовать `android:autoLink` (автоматическое распознавание URL, email, телефонов) либо `SpannableString` / `ClickableSpan` в Kotlin, если нужно обработать клик по конкретному фрагменту внутри приложения.
 
 ```kotlin
-val spannable = SpannableString("Позвонить +7 999 000-00-00")
-val phoneMatcher = Pattern.compile("\\+7\\s?\\d[\\d\\s-]+")
-Linkify.addLinks(spannable, phoneMatcher, "tel:")
-textView.text = spannable
-textView.movementMethod = LinkMovementMethod.getInstance()
-```
-
-В Compose ссылки оформляют через `AnnotatedString` и `LinkAnnotation` (или `ClickableText` в старых версиях):
-
-```kotlin
-val annotated = buildAnnotatedString {
-    append("Открыть ")
-    withLink(LinkAnnotation.Url("https://developer.android.com")) {
-        append("документацию")
+val fullText = getString(R.string.terms_agreement)
+val spannable = SpannableString(fullText)
+val clickableSpan = object : ClickableSpan() {
+    override fun onClick(widget: View) {
+        openTermsScreen()
     }
 }
-Text(text = annotated)
+val start = fullText.indexOf("условиями")
+if (start >= 0) {
+    spannable.setSpan(clickableSpan, start, start + "условиями".length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+}
+binding.agreementTextView.text = spannable
+binding.agreementTextView.movementMethod = LinkMovementMethod.getInstance()
 ```
 
-Типичная ошибка: забыть установить `movementMethod = LinkMovementMethod.getInstance()` — тогда ссылки не реагируют на нажатия.
+Обязательно назначайте `LinkMovementMethod.getInstance()` для `ClickableSpan` и проверяйте доступность ссылок для навигации с клавиатуры и средств экранного доступа.
 
-### Типичные ошибки TextView
+| Подход | Когда применять | Плюсы и ограничения |
+| :--- | :--- | :--- |
+| `maxLines` + `ellipsize` | Карточки списков, ленты, превью | Сохраняет предсказуемую высоту строки, часть текста может скрыться |
+| `autoSizeTextType` | Бейджи, кнопки с фиксированным размером | Подгоняет шрифт под рамку, не стоит использовать с `wrap_content` |
+| `ClickableSpan` | Частичный клик по фрагменту фразы | Гибкая логика в Kotlin, требует `LinkMovementMethod` |
+| `android:autoLink` | Простой текст с явными ссылками/почтой | Быстро настраивается в XML, меньше контроля над обработкой |
 
-- Использование `px` или `dp` для размера шрифта вместо `sp`.
-- Жёстко заданный текст и цвета без ресурсов и тем.
-- `contentDescription` нужен для ImageView и иконок, а не для текстовых View — TalkBack читает сам текст.
-- Игнорирование `maxLines`/`ellipsize` в списках, из-за чего строки «прыгают».
-- Смешивание `autoLink` и ручных span'ов без `movementMethod`.
+:::cards
 
-### Самопроверка TextView
+* **Единицы `sp` для текста**
+  * Используйте `sp` для `textSize`, чтобы учитывать системный масштаб шрифта пользователя.
+  * Проверяйте экраны при увеличенном шрифте, чтобы строки не обрезались.
+* **Тематические атрибуты вместо констант**
+  * Атрибуты вроде `?attr/colorOnSurface` упрощают поддержку светлой и тёмной тем.
+  * Избегайте жёстко заданных цветов текста без контрастной проверки.
+* **Контроль переполнения**
+  * Задавайте `maxLines` и `ellipsize` там, где высота контейнера ограничена.
+  * Тестируйте длинные строки на русском и других языках.
+:::
 
-- [ ] Я могу задать текст, размер, цвет и шрифт через XML и через Compose.
-- [ ] Я понимаю разницу между `dp` и `sp`.
-- [ ] Я умею ограничивать текст многоточием.
-- [ ] Я знаю, как сделать кликабельную ссылку в View и в Compose.
-- [ ] Я использую строковые ресурсы, а не литералы.
+### Практика
 
+1. Создайте разметку экрана профиля с заголовком, подзаголовком и описанием, используя строковые ресурсы и `dp`/`sp`.
+2. Настройте описание карточки так, чтобы оно выводило максимум 3 строки и обрезалось многоточием в конце.
+3. Добавьте бейдж статуса с автоматическим подбором размера шрифта от `11sp` до `16sp` в фиксированном контейнере.
+4. Реализуйте кликабельный фрагмент текста через `ClickableSpan` и `LinkMovementMethod` для перехода на экран правил.
+5. Проверьте отображение текстовых блоков в тёмной теме и при увеличенном системном масштабе шрифта.
+
+### Самопроверка
+
+* \[ \] Я понимаю разницу между `layout_width`/`layout_height` и `padding` у `TextView`.
+* \[ \] Я задаю размер шрифта в `sp`, а не в `dp` или `px`.
+* \[ \] Я использую атрибуты темы вместо жёстко зашитых цветов там, где это уместно.
+* \[ \] Я умею настраивать шрифт и начертание через `fontFamily` и `textStyle`.
+* \[ \] Я знаю, как ограничить количество строк через `maxLines` и добавить многоточие через `ellipsize`.
+* \[ \] Я понимаю назначение и ограничения `autoSizeTextType`.
+* \[ \] Я могу сделать отдельный фрагмент текста кликабельным через `ClickableSpan`.
+* \[ \] Я проверяю длинные строки на переполнение и читаемость.
+
+#### Мини-шпаргалка
+
+* **Когда нужно задать размер текста** — `android:textSize="16sp"`
+* **Когда нужно ограничить строки** — `android:maxLines="2"`
+* **Когда нужно обрезать конец строки** — `android:ellipsize="end"`
+* **Когда нужен автоподбор шрифта** — `android:autoSizeTextType="uniform"`
+* **Когда нужна кликабельная ссылка в тексте** — `textView.movementMethod = LinkMovementMethod.getInstance()`
+
+> **Запомнить:** Грамотная работа с `TextView` строится на единицах `sp`, контроле длины строк и использовании ресурсов темы вместо жёстких констант.
 
 ## 2. Button {#button}
 
-Button — элемент для запуска действия по нажатию. В View это `android.widget.Button` (наследник TextView) или `MaterialButton` из Material Components. В Compose — composable `Button`, принимающий `onClick` и содержимое (обычно `Text`/`Icon`). Кнопка — центральный элемент взаимодействия, поэтому важно правильно обрабатывать состояния и повторные нажатия.
+Кнопки переводят пользовательское намерение в действие: отправку формы, сохранение изменений, открытие экрана или подтверждение диалога. В Android доступны как базовые кнопки, так и компоненты Material Design с готовыми состояниями, скруглениями и эффектом ripple.
 
-> **Ключевая идея:** кнопка не должна выполнять долгую работу прямо в обработчике клика. Обработчик только фиксирует намерение пользователя и передаёт его во ViewModel/состояние; сама кнопка отражает состояние (enabled/disabled, прогресс).
+При работе с кнопками важно учитывать не только внешний вид, но и состояние активности (`enabled`), защиту от случайных двойных кликов и единый стиль в рамках всего приложения.
 
-### 2.1. Button {#button-basic}
+### Button {#button-klassicheskiy}
 
-Обычная кнопка отображает текст и реагирует на нажатие. В XML достаточно тега `Button` с атрибутами текста и размера.
+`Button` — стандартный интерактивный элемент управления, наследующий от `TextView` и добавляющий поведение кнопки (включая фокус и реакцию на нажатие). В XML задаётся текст, размеры и при необходимости иконки или стили.
 
 ```xml
 <Button
     android:id="@+id/submitButton"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:text="@string/submit" />
+    android:text="@string/action_save" />
 ```
 
-В Compose кнопка описывается декларативно:
+Даже при использовании `wrap_content` по высоте следите, чтобы итоговая область нажатия была комфортной для пальца и не прижималась вплотную к другим интерактивным элементам.
 
-```kotlin
-Button(onClick = { viewModel.submit() }) {
-    Text(stringResource(R.string.submit))
-}
-```
+### ImageButton {#button-imagebutton}
 
-Стиль по умолчанию берётся из темы: цвет фона, форма, высота. Не стоит переопределять цвета вручную без причины.
-
-### 2.2. ImageButton {#button-imagebutton}
-
-`ImageButton` отображает картинку вместо текста и ведёт себя как кнопка. В XML используют `android:src` для иконки. Важно задать `contentDescription` для доступности.
+`ImageButton` отображает изображение вместо текста (наследуется от `ImageView`, а не от `TextView`). Его применяют для компактных действий с иконкой, например кнопки закрытия, поиска или воспроизведения.
 
 ```xml
 <ImageButton
     android:id="@+id/closeButton"
     android:layout_width="48dp"
     android:layout_height="48dp"
-    android:src="@drawable/ic_close"
-    android:contentDescription="@string/close" />
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:contentDescription="@string/cd_close_dialog"
+    android:src="@drawable/ic_close_24" />
 ```
 
-В Compose для кликабельной иконки используют `IconButton`:
+Для `ImageButton` критически важен `android:contentDescription`, поскольку экранные читалки не могут озвучить иконку по её визуальному виду без текстового описания.
 
-```kotlin
-IconButton(onClick = { dismiss() }) {
-    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
-}
-```
+### MaterialButton {#button-materialbutton}
 
-Типичная ошибка: делать `ImageButton` без `contentDescription` — TalkBack не сможет описать действие.
-
-### 2.3. MaterialButton {#button-materialbutton}
-
-`MaterialButton` из Material Components поддерживает дополнительные стили: `filled`, `outlined`, `text`, `tonal`. Управляется атрибутами `app:cornerRadius`, `app:strokeColor`, `app:icon`, `app:iconGravity`. Material 3 расширяет набор стилей и динамические цвета.
+`MaterialButton` — компонент библиотеки Material Components / Material 3 с расширенной поддержкой тем, скруглений, обводки, иконок (`app:icon`, `app:iconGravity`) и состояний. В современных проектах на View System он заменяет базовый `Button` для стандартных кнопок интерфейса.
 
 ```xml
 <com.google.android.material.button.MaterialButton
-    android:id="@+id/actionButton"
-    style="@style/Widget.Material3.Button.OutlinedButton"
+    android:id="@+id/confirmButton"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:text="@string/action"
-    app:icon="@drawable/ic_add"
-    app:cornerRadius="12dp" />
+    android:text="@string/action_confirm"
+    app:cornerRadius="12dp"
+    app:icon="@drawable/ic_check_24"
+    app:iconGravity="textStart" />
 ```
 
-В Compose Material 3 предоставляет `Button`, `OutlinedButton`, `TextButton`, `FilledTonalButton`, `ElevatedButton`:
+Через стили Material доступны заполненные кнопки, кнопки с контуром (`OutlinedButton`) и текстовые кнопки (`TextButton`), что позволяет выстраивать визуальную иерархию действий без дублирования верстки.
+
+### setOnClickListener {#button-setonclicklistener}
+
+Обработчик нажатия вешается через `setOnClickListener` на ссылку из View Binding. Внутри коллбэка вызывается метод контроллера/ViewModel или запускается действие UI.
 
 ```kotlin
-OutlinedButton(onClick = { }) {
-    Icon(Icons.Default.Add, contentDescription = null)
-    Spacer(Modifier.width(8.dp))
-    Text("Добавить")
+binding.confirmButton.setOnClickListener {
+    viewModel.onConfirmClicked()
 }
 ```
 
-### 2.4. setOnClickListener {#button-click-listener}
+Не помещайте в `setOnClickListener` тяжёлую синхронную работу или прямые сетевые вызовы: обработчик должен быть быстрым и делегировать логику слою состояния или асинхронным задачам.
 
-Обработка нажатия в View задаётся через `setOnClickListener`:
+### Enabled и disabled state {#button-enabled-i-disabled-state}
+
+Свойство `isEnabled` (в XML — `android:enabled`) определяет, доступна ли кнопка для взаимодействия. Когда `isEnabled = false`, элемент перестаёт реагировать на касания и переходит в неактивное состояние.
 
 ```kotlin
-submitButton.setOnClickListener { view ->
-    viewModel.submit()
+fun updateSubmitState(isFormValid: Boolean, isLoading: Boolean) {
+    binding.confirmButton.isEnabled = isFormValid && !isLoading
 }
 ```
 
-Лямбда получает View, но часто параметр не используется. Важно не захватывать тяжёлые объекты в замыкание, чтобы избежать утечек.
+> [!CAUTION]
+> Не пытайтесь «отключать» кнопку только изменением прозрачности (`alpha = 0.4f`) без установки `isEnabled = false`: визуально кнопка будет выглядеть неактивной, но пользователь всё равно сможет нажать её и вызвать действие.
 
-В Compose обработчик передаётся параметром `onClick`:
+### Обработка повторных нажатий {#button-obrabotka-povtornyh-nazhatiy}
 
-```kotlin
-Button(onClick = { viewModel.submit() }) {
-    Text("Отправить")
-}
-```
-
-Поскольку composable пересоздаётся при рекомпозиции, лямбда должна быть стабильной; тяжёлую логику выносят в ViewModel.
-
-### 2.5. Enabled и disabled state {#button-enabled-state}
-
-Состояние кнопки управляется `android:enabled` в XML и `isEnabled` в коде. Отключённая кнопка не реагирует на клики и визуально приглушается (зависит от темы). Важно отключать кнопку, пока форма невалидна или идёт запрос.
+Быстрые повторные нажатия на кнопку оплаты, отправки формы или навигации способны создать дублирующий запрос или открыть один и тот же экран дважды. Защиту можно реализовать через блокировку кнопки на время выполнения операции или через проверку временного интервала между кликами.
 
 ```kotlin
-submitButton.isEnabled = isFormValid && !isLoading
-```
-
-В Compose:
-
-```kotlin
-Button(
-    onClick = { viewModel.submit() },
-    enabled = isFormValid && !isLoading
+fun View.setDebouncedClickListener(
+    intervalMs: Long = 500L,
+    onSafeClick: (View) -> Unit
 ) {
-    Text("Отправить")
+    var lastClickTime = 0L
+    setOnClickListener { view ->
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastClickTime >= intervalMs) {
+            lastClickTime = now
+            onSafeClick(view)
+        }
+    }
 }
 ```
 
-Типичная ошибка: оставлять кнопку активной во время сетевого запроса — пользователь может нажать несколько раз и отправить дубликаты.
+Для критичных операций (например, списания средств или создания заказа) дополнительная защита на уровне состояния UI и бизнес-логики обязательна: одного таймера в View недостаточно, если запрос уже ушёл.
 
-### 2.6. Обработка повторных нажатий {#button-debounce}
+### Стилизация кнопок средствами темы {#button-stilizaciya-knopok-sredstvami-temy}
 
-Быстрые повторные нажатия могут привести к дублированию действий (двойной платёж, двойной переход). В View применяют debounce: запоминают время последнего клика и игнорируют клики в течение интервала.
-
-```kotlin
-var lastClickTime = 0L
-button.setOnClickListener {
-    val now = System.currentTimeMillis()
-    if (now - lastClickTime < 500L) return@setOnClickListener
-    lastClickTime = now
-    viewModel.submit()
-}
-```
-
-В Compose можно использовать аналогичную проверку в `onClick` или применять `Modifier.pointerInput` с `detectTapGestures`. Часто проще управлять состоянием через `isLoading` и отключать кнопку на время выполнения.
-
-Типичная ошибка: полагаться только на визуальное отключение кнопки без блокировки логики — обработчик всё равно может вызваться повторно из-за гонки.
-
-### 2.7. Стилизация кнопок средствами темы {#button-theme-styling}
-
-Внешний вид кнопок лучше настраивать через тему: `colorPrimary`, `colorOnPrimary`, `shapeAppearanceSmallComponent`, а также стили `Widget.Material3.Button`. Это обеспечивает единообразие и поддержку динамических цветов.
+Единый внешний вид кнопок удобнее поддерживать через стили и атрибуты темы, а не задавая одинаковые отступы, радиусы и цвета в каждом макете. Стили позволяют менять оформление сразу во всех экранах приложения.
 
 ```xml
-<style name="Theme.MyApp" parent="Theme.Material3.DayNight.NoActionBar">
-    <item name="colorPrimary">@color/purple_500</item>
-    <item name="shapeAppearanceSmallComponent">@style/Shape.Small</item>
+<style name="Widget.App.PrimaryButton" parent="Widget.Material3.Button">
+    <item name="android:minHeight">48dp</item>
+    <item name="cornerRadius">10dp</item>
 </style>
 ```
 
-В Compose стилизация идёт через `MaterialTheme` и параметры `ButtonDefaults`:
+Применяйте стиль через `style="@style/Widget.App.PrimaryButton"` или переопределяйте базовые атрибуты в теме приложения.
 
-```kotlin
-Button(
-    onClick = { },
-    colors = ButtonDefaults.buttonColors(
-        containerColor = MaterialTheme.colorScheme.primary
-    ),
-    shape = MaterialTheme.shapes.small
-) {
-    Text("OK")
-}
-```
+| Компонент | Основное назначение | Особенности |
+| :--- | :--- | :--- |
+| `Button` | Базовая текстовая кнопка View System | Простой вариант, уступает `MaterialButton` в гибкости |
+| `ImageButton` | Действие только с иконкой | Наследует `ImageView`, обязателен `contentDescription` |
+| `MaterialButton` | Современная кнопка Material / M3 | Поддержка иконок, радиусов, вариантов стиля и тем |
 
-Типичная ошибка: хардкодить цвета и скругления в каждом месте — при смене темы придётся менять везде.
+:::cards
 
-### Типичные ошибки Button
+* **Чёткая иерархия действий**
+  * Выделяйте главное действие заполненной кнопкой, а второстепенные — контурными или текстовыми.
+  * Избегайте нескольких равнозначных ярких кнопок рядом.
+* **Синхронизация с состоянием**
+  * Управляйте `isEnabled` исходя из валидности данных и статуса загрузки.
+  * Возвращайте активность кнопки после завершения или ошибки операции.
+* **Защита от двойных кликов**
+  * Предотвращайте случайные повторные отправки при навигации и действиях с побочными эффектами.
+  * Следите за тем, чтобы кнопка не зависала в отключённом состоянии.
+:::
 
-- Выполнение долгой работы прямо в `setOnClickListener`.
-- Отсутствие защиты от повторных нажатий.
-- Кнопки без `contentDescription` (для иконок).
-- Игнорирование состояния `enabled`.
-- Ручная стилизация вместо темы.
+### Практика
 
-### Самопроверка Button
+1. Создайте экран с основной кнопкой подтверждения (`MaterialButton`) и кнопкой отмены (`OutlinedButton`).
+2. Добавьте `ImageButton` в верхнюю панель с корректным `contentDescription` и размерностью не меньше `48dp`.
+3. Свяжите `isEnabled` кнопки отправки с состоянием заполненности полей ввода.
+4. Напишите расширение для безопасного клика с защитой от частых повторных нажатий.
+5. Вынесите общий стиль кнопки в `res/values/styles.xml` и примените его в двух разных экранах.
 
-- [ ] Я умею создать Button и ImageButton в XML и Compose.
-- [ ] Я обрабатываю клики через setOnClickListener / onClick.
-- [ ] Я управляю состоянием enabled/disabled.
-- [ ] Я защищаю от двойного нажатия.
-- [ ] Я стилизую кнопки через тему, а не хардкодом.
+### Самопроверка
 
+* \[ \] Я понимаю разницу между `Button`, `ImageButton` и `MaterialButton`.
+* \[ \] Я знаю, почему для `ImageButton` обязателен `contentDescription`.
+* \[ \] Я подключаю обработчики через `setOnClickListener` без тяжёлой логики внутри.
+* \[ \] Я управляю доступностью кнопки через `isEnabled`, а не только через `alpha`.
+* \[ \] Я умею защищать обработчики нажатий от случайных двойных кликов.
+* \[ \] Я выношу повторяющееся оформление кнопок в стили.
+* \[ \] Я слежу за тем, чтобы кнопка оставалась удобной для нажатия.
+* \[ \] Я проверяю поведение кнопки при медленном или ошибочном ответе.
+
+#### Мини-шпаргалка
+
+* **Когда нужно повесить клик** — `button.setOnClickListener { ... }`
+* **Когда нужно отключить нажатия** — `button.isEnabled = false`
+* **Когда нужна иконка в `MaterialButton`** — `app:icon="@drawable/ic_add_24"`
+* **Когда нужен контурный стиль M3** — `style="@style/Widget.Material3.Button.OutlinedButton"`
+* **Когда нужна иконка-кнопка** — `<ImageButton android:contentDescription="..."/>`
+
+> **Запомнить:** Кнопка должна не только красиво выглядеть через `MaterialButton` и стили, но и честно отражать доступность действия через `isEnabled` и защищать от повторных нажатий.
 
 ## 3. ImageView {#imageview}
 
-ImageView отображает изображения из ресурсов, файлов и сети. В View это `android.widget.ImageView`; в Compose — composable `Image` (или `AsyncImage` из Coil). Изображения — частый источник проблем с памятью и производительностью, поэтому важно понимать масштабирование, загрузку и кэширование.
+`ImageView` отвечает за отображение графики в классической View System: векторных и растровых drawable-ресурсов, аватаров, обложек и изображений из сети. Качество визуального слоя во многом зависит от выбора масштабирования, описания для доступности и грамотной работы с кэшем.
 
-> **Ключевая идея:** никогда не держите большие битмапы в памяти без масштабирования и кэширования. Для сетевых изображений используйте Coil (Compose) или Glide (legacy), а не ручную загрузку.
+Неправильный выбор `scaleType` искажает пропорции или обрезает важные детали, а загрузка больших картинок из сети без кэширования и контроля размеров приводит к лагам и росту потребления памяти.
 
-### 3.1. Загрузка изображений из drawable {#imageview-drawable}
+### Загрузка изображений из drawable {#imageview-zagruzka-izobrazheniy-iz-drawable}
 
-Из ресурсов `res/drawable` изображение загружается через `android:src` или программно `setImageResource`.
+Локальные ресурсы помещаются в папки `res/drawable` (и плотностные каталоги `res/drawable-*dpi` для растра или векторные XML-файлы). В разметке изображение подключается через атрибуты источника, а в коде — через ресурсы или библиотеку загрузки изображений.
 
-```xml
-<ImageView
-    android:id="@+id/logoImage"
-    android:layout_width="120dp"
-    android:layout_height="120dp"
-    android:src="@drawable/ic_logo" />
-```
+Векторные drawable (`VectorDrawable`) хорошо подходят для иконок и простой графики, так как масштабируются без потери чёткости на разных плотностях экрана.
 
-```kotlin
-imageView.setImageResource(R.drawable.ic_logo)
-```
+### src и srcCompat {#imageview-src-i-srccompat}
 
-В Compose:
-
-```kotlin
-Image(
-    painter = painterResource(R.drawable.ic_logo),
-    contentDescription = stringResource(R.string.logo)
-)
-```
-
-Типичная ошибка: класть большие PNG в `drawable` без плотностей — они масштабируются и потребляют лишнюю память.
-
-### 3.2. src и srcCompat {#imageview-src-srccompat}
-
-`android:src` работает для растровых изображений и векторов на API 21+. Для поддержки векторных drawable на старых версиях используют `app:srcCompat` вместе с `AppCompatImageView` (или автоматически при использовании AppCompat). В Compose векторы обрабатываются через `painterResource` без дополнительных атрибутов.
+В современных проектах с `AppCompat` и `Material` для совместимости векторных drawable на разных версиях Android используют `app:srcCompat` (или `android:src` в актуальных сборках, но `app:srcCompat` остаётся привычным и надёжным явным атрибутом совместимости).
 
 ```xml
 <ImageView
-    android:layout_width="24dp"
-    android:layout_height="24dp"
-    app:srcCompat="@drawable/ic_star" />
+    android:id="@+id/avatarImageView"
+    android:layout_width="72dp"
+    android:layout_height="72dp"
+    app:srcCompat="@drawable/ic_person_24" />
 ```
 
-Типичная ошибка: использовать `android:src` для вектора на minSdk < 21 — получите `Resources.NotFoundException`.
+Если вы меняете drawable в коде, используйте `setImageResource(R.drawable.ic_check_24)` или `ContextCompat.getDrawable(context, R.drawable.ic_check_24)` с `setImageDrawable(...)`.
 
-### 3.3. scaleType {#imageview-scaletype}
+### scaleType {#imageview-scaletype}
 
-`android:scaleType` определяет, как изображение подгоняется под границы ImageView: `fitXY`, `fitStart`, `fitCenter`, `fitEnd`, `center`, `centerCrop`, `centerInside`, `matrix`. Выбор зависит от того, нужно ли заполнить контейнер или сохранить пропорции.
+Атрибут `android:scaleType` определяет, как исходное изображение масштабируется и позиционируется внутри прямоугольника `ImageView`. Разные значения подходят для разных сценариев: от сохранения пропорций с вписыванием внутрь до заполнения всей рамки или точного выравнивания по краю.
 
-```xml
-<ImageView
-    android:layout_width="match_parent"
-    android:layout_height="200dp"
-    android:scaleType="centerCrop"
-    android:src="@drawable/photo" />
-```
+### centerCrop и fitCenter {#imageview-centercrop-i-fitcenter}
 
-В Compose аналог — параметр `contentScale`:
+Два самых частых значения `scaleType` ведут себя противоположным образом:
+
+* `fitCenter` масштабирует изображение с сохранением пропорций так, чтобы оно целиком поместилось внутри `ImageView` и центрировалось; по бокам или сверху/снизу могут оставаться пустые полосы.
+* `centerCrop` масштабирует изображение с сохранением пропорций так, чтобы оно полностью заполнило `ImageView` по обеим осям; выступающие края обрезаются.
+
+> [!TIP]
+> Для фотографий, обложек карточек и аватаров в фиксированных рамках чаще всего используют `centerCrop`, чтобы не было пустых полей. Для иконок, схем и логотипов, которые нельзя обрезать, выбирают `fitCenter` или `centerInside`.
+
+### Изменение изображения программно {#imageview-izmenenie-izobrazheniya-programmno}
+
+Во время работы экрана картинку можно менять по состоянию данных — например, переключать иконку избранного или обновлять превью.
 
 ```kotlin
-Image(
-    painter = painterResource(R.drawable.photo),
-    contentDescription = null,
-    contentScale = ContentScale.Crop,
-    modifier = Modifier.height(200.dp).fillMaxWidth()
-)
-```
-
-### 3.4. centerCrop и fitCenter {#imageview-centercrop-fitcenter}
-
-`centerCrop` масштабирует изображение так, чтобы заполнить контейнер, обрезая края — подходит для аватарок и карточек. `fitCenter` вписывает изображение целиком, сохраняя пропорции, оставляя пустые поля — подходит для логотипов и иконок.
-
-```xml
-<!-- Аватарка -->
-<ImageView android:scaleType="centerCrop" ... />
-
-<!-- Логотип -->
-<ImageView android:scaleType="fitCenter" ... />
-```
-
-В Compose:
-
-```kotlin
-Image(contentScale = ContentScale.Crop) // centerCrop
-Image(contentScale = ContentScale.Fit)  // fitCenter
-```
-
-Типичная ошибка: использовать `fitXY` для фотографий — изображение исказится по пропорциям.
-
-### 3.5. Изменение изображения программно {#imageview-programmatic}
-
-Изображение можно менять в коде: `setImageResource`, `setImageDrawable`, `setImageBitmap`. Для динамических иконок (например, лайк) используют `setImageResource` или меняют drawable в зависимости от состояния.
-
-```kotlin
-likeButton.setOnClickListener {
-    isLiked = !isLiked
-    imageView.setImageResource(
-        if (isLiked) R.drawable.ic_liked else R.drawable.ic_like
-    )
+fun bindFavoriteIcon(isFavorite: Boolean) {
+    val iconRes = if (isFavorite) {
+        R.drawable.ic_bookmark_filled_24
+    } else {
+        R.drawable.ic_bookmark_border_24
+    }
+    binding.bookmarkImageView.setImageResource(iconRes)
 }
 ```
 
-В Compose изображение зависит от состояния:
+При смене ресурса убедитесь, что обновляется и текстовое описание состояния (`contentDescription`), если иконка меняет смысл действия.
+
+### contentDescription {#imageview-contentdescription}
+
+Атрибут `android:contentDescription` задаёт текстовое описание изображения для TalkBack и других сервисов доступности. Если картинка несёт смысловую нагрузку (аватар пользователя, кнопка действия, индикатор статуса), описание должно кратко объяснять её суть.
+
+Если изображение чисто декоративное (например, фоновый узор или разделительная линия), задайте `android:contentDescription="@null"`, чтобы экранный диктор не озвучивал лишний шум.
+
+### Загрузка изображений из сети с помощью Coil {#imageview-zagruzka-izobrazheniy-iz-seti-s-pomoshchyu-coil}
+
+Для сетевых изображений в Android применяют специализированные библиотеки, а не ручное скачивание байтов в потоке UI. Coil написан на Kotlin, опирается на корутины и аккуратно работает с жизненным циклом и размером `ImageView`.
 
 ```kotlin
-val icon = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder
-Icon(icon, contentDescription = null)
+binding.coverImageView.load(item.imageUrl) {
+    placeholder(R.drawable.bg_placeholder_rounded)
+    error(R.drawable.ic_broken_image_24)
+    crossfade(true)
+}
 ```
 
-Типичная ошибка: хранить `Bitmap` в Activity/Fragment и пересоздавать его при каждом изменении конфигурации — утечка памяти и мерцание.
+Coil автоматически учитывает размеры контейнера и отменяет запрос при выходе элемента из области видимости, снижая риск утечек и лишнего трафика.
 
-### 3.6. contentDescription {#imageview-contentdescription}
+### Glide (понимание legacy-проектов) {#imageview-glide-ponimanie-legacy-proektov}
 
-`contentDescription` описывает изображение для служб специальных возможностей (TalkBack). Для декоративных изображений ставят пустую строку или `null` (в Compose — `contentDescription = null`), чтобы TalkBack их пропускал.
+Glide — популярная библиотека загрузки и кэширования изображений, которую часто можно встретить в существующих проектах на View System. При чтении или поддержке такого кода вы увидите цепочки вызовов вида `Glide.with(context).load(url).into(imageView)`.
 
-```xml
-<ImageView
-    android:src="@drawable/avatar"
-    android:contentDescription="@string/user_avatar" />
-```
+Понимание базового синтаксиса Glide помогает быстро ориентироваться в чужих и унаследованных модулях, даже если в новых экранах используется Coil.
+
+### Placeholder и error-изображения {#imageview-placeholder-i-error-izobrazheniya}
+
+Пока сетевое изображение загружается, `placeholder` удерживает место в разметке и показывает нейтральный фон или заглушку, чтобы экран не «прыгал». Если загрузка завершилась ошибкой (нет сети, битый URL, `404`), `error` отображает понятный fallback-образ.
+
+Подбирайте заглушки сопоставимых размеров и пропорций, чтобы переход к итоговому изображению был плавным.
+
+### Кэширование изображений в памяти и на диске {#imageview-keshirovanie-izobrazheniy-v-pamyati-i-na-diske}
+
+Современные библиотеки используют двухуровневое кэширование:
+
+* **Кэш в памяти** обеспечивает мгновенный повторный показ недавно просмотренных картинок при прокрутке списка без обращения к диску или сети.
+* **Кэш на диске** сохраняет скачанные файлы между перезапусками приложения и экономит мобильный трафик пользователя.
 
 ```kotlin
-Image(
-    painter = painterResource(R.drawable.avatar),
-    contentDescription = stringResource(R.string.user_avatar)
-)
+binding.avatarImageView.load(user.avatarUrl) {
+    memoryCachePolicy(CachePolicy.ENABLED)
+    diskCachePolicy(CachePolicy.ENABLED)
+}
 ```
 
-Типичная ошибка: оставлять `contentDescription` не заданным — TalkBack прочитает имя ресурса, что бесполезно пользователю.
+| Параметр / подход | Роль | Когда обращать внимание |
+| :--- | :--- | :--- |
+| `fitCenter` | Вписывает изображение целиком с сохранением пропорций | Нужен весь кадр без обрезки краёв |
+| `centerCrop` | Заполняет рамку целиком, обрезая лишнее | Нужна плотная сетка, карточка или аватар |
+| Кэш в памяти | Быстрый доступ при прокрутке | Длинные списки (`RecyclerView`) с повторяющимися URL |
+| Кэш на диске | Сохранение между сессиями и офлайн-повтор | Повторные открытия экранов и экономия трафика |
 
-### 3.7. Загрузка изображений из сети с помощью Coil {#imageview-coil}
+:::cards
 
-Coil — современный загрузчик изображений для Android, построенный на Kotlin Coroutines. Это основной рекомендуемый инструмент для Compose-проектов. Добавляют зависимость `io.coil-kt.coil3:coil-compose`, затем используют `AsyncImage`.
+* **Корректный `scaleType`**
+  * Подбирайте `centerCrop` или `fitCenter` под задачу контейнера.
+  * Не допускайте искажения пропорций без причины.
+* **Доступность через `contentDescription`**
+  * Описывайте значимые картинки и помечайте декоративные через `@null`.
+  * Проверяйте озвучку в TalkBack.
+* **Надёжная сетевая загрузка**
+  * Задавайте `placeholder` и `error` для каждого сетевого изображения.
+  * Используйте кэширование в памяти и на диске.
+:::
 
-```gradle
-implementation("io.coil-kt.coil3:coil-compose:3.6.3")
-```
+### Практика
 
-```kotlin
-AsyncImage(
-    model = "https://example.com/photo.jpg",
-    contentDescription = "Фото товара",
-    placeholder = painterResource(R.drawable.placeholder),
-    error = painterResource(R.drawable.error),
-    contentScale = ContentScale.Crop
-)
-```
+1. Добавьте на экран карточку с аватаром, векторной иконкой и сетевым изображением.
+2. Сравните визуально `fitCenter` и `centerCrop` на прямоугольном `ImageView` с фотографией.
+3. Настройте загрузку изображения через Coil с `placeholder`, `error` и плавным появлением.
+4. Задайте осмысленный `contentDescription` для информативного изображения и `@null` для декоративного элемента.
+5. Разберите фрагмент кода на Glide в существующем проекте и сопоставьте его этапы с Coil.
 
-Coil автоматически кэширует изображения в памяти и на диске, поддерживает трансформации и отмену запросов при уходе из композиции. В View-проектах Coil также можно использовать через `imageView.load(url)`.
+### Самопроверка
 
-Типичная ошибка: загружать изображения через `HttpURLConnection` и ручное декодирование bitmap — это медленно, без кэша и с риском OOM.
+* \[ \] Я знаю, когда использовать `app:srcCompat` для векторных ресурсов.
+* \[ \] Я могу объяснить разницу между `centerCrop` и `fitCenter`.
+* \[ \] Я умею менять изображение программно при изменении состояния экрана.
+* \[ \] Я задаю `contentDescription` осмысленно или ставлю `@null` для декоративных элементов.
+* \[ \] Я настраиваю `placeholder` и `error` при загрузке изображений из сети.
+* \[ \] Я понимаю, зачем нужны кэш в памяти и кэш на диске.
+* \[ \] Я могу прочитать базовый код загрузки изображения на Coil и на Glide.
+* \[ \] Я слежу за тем, чтобы крупные картинки не перегружали интерфейс.
 
-### 3.8. Glide (понимание legacy-проектов) {#imageview-glide}
+#### Мини-шпаргалка
 
-Glide — популярный загрузчик, часто встречается в существующих проектах. API: `Glide.with(context).load(url).placeholder(...).error(...).into(imageView)`. Glide тоже кэширует в память и на диск.
+* **Когда нужен вектор с совместимостью** — `app:srcCompat="@drawable/ic_star_24"`
+* **Когда нужно заполнить рамку с обрезкой** — `android:scaleType="centerCrop"`
+* **Когда нужно вписать целиком** — `android:scaleType="fitCenter"`
+* **Когда картинка декоративна** — `android:contentDescription="@null"`
+* **Когда грузим фото по URL (Coil)** — `imageView.load(url) { placeholder(...); error(...) }`
 
-```kotlin
-Glide.with(context)
-    .load(url)
-    .placeholder(R.drawable.placeholder)
-    .error(R.drawable.error)
-    .centerCrop()
-    .into(imageView)
-```
-
-В новых проектах и в Compose предпочтительнее Coil: он легче, написан на Kotlin, лучше интегрируется с Compose и корутинами. Glide остаётся актуальным для поддержки legacy-кода.
-
-Типичная ошибка: смешивать Glide и Coil в одном проекте без необходимости — дублирование кэшей и зависимостей.
-
-### 3.9. Placeholder и error-изображения {#imageview-placeholder-error}
-
-Placeholder показывается, пока изображение загружается; error — если загрузка не удалась. Оба улучшают UX и скрывают пустоты. В Coil задаются через параметры `placeholder` и `error` (painter) или через `ImageRequest.Builder`.
-
-```kotlin
-AsyncImage(
-    model = ImageRequest.Builder(context)
-        .data(url)
-        .crossfade(true)
-        .build(),
-    placeholder = painterResource(R.drawable.placeholder),
-    error = painterResource(R.drawable.error),
-    contentDescription = null
-)
-```
-
-В Glide — методы `.placeholder()` и `.error()`. `crossfade(true)` — это API Coil, он добавляет плавное появление; в Glide аналог — `.transition(...)` или `.crossFade()`.
-
-Типичная ошибка: не задавать placeholder для больших изображений — экран «прыгает» при появлении картинки.
-
-### 3.10. Кэширование изображений в памяти и на диске {#imageview-caching}
-
-Загрузчики кэшируют декодированные битмапы в памяти (LruCache) и исходные файлы на диске. Coil использует `MemoryCache` и `DiskCache`, настраиваемые через `ImageLoader`. Ключ кэша строится из URL и параметров трансформации.
-
-```kotlin
-val imageLoader = ImageLoader.Builder(context)
-    .memoryCachePolicy(CachePolicy.ENABLED)
-    .diskCachePolicy(CachePolicy.ENABLED)
-    .respectCacheHeaders(false)
-    .build()
-```
-
-При недостатке памяти система может очистить кэш; при нехватке места на диске старые файлы удаляются по LRU. Важно не кэшировать чувствительные изображения (например, аватарки с токеном в URL) без учёта ключа.
-
-Типичная ошибка: отключать кэш для часто используемых изображений — каждая загрузка будет заново качать файл и декодировать битмап, нагружая сеть и CPU.
-
-### Типичные ошибки ImageView
-
-- Загрузка больших изображений без масштабирования → OOM.
-- Использование `fitXY` для фотографий.
-- Отсутствие `contentDescription`.
-- Ручная загрузка вместо Coil/Glide.
-- Игнорирование placeholder/error.
-- Смешивание загрузчиков.
-
-### Самопроверка ImageView
-
-- [ ] Я понимаю разницу scaleType (centerCrop vs fitCenter).
-- [ ] Я умею загружать изображения из drawable и сети.
-- [ ] Я знаю, когда использовать Coil, а когда Glide.
-- [ ] Я задаю placeholder и error.
-- [ ] Я понимаю, как работает кэш памяти и диска.
-- [ ] Я не забываю contentDescription.
-
+> **Запомнить:** Хороший `ImageView` сочетает правильный `scaleType`, понятный `contentDescription` и загрузку через библиотеку с `placeholder`, `error` и кэшированием.
 
 ## 4. EditText {#edittext}
 
-EditText — поле ввода текста. В View это `android.widget.EditText` (наследник TextView). В Compose — `TextField`/`OutlinedTextField` с состоянием. Поля ввода требуют правильной настройки типа данных, валидации и поведения клавиатуры.
+`EditText` позволяет пользователю вводить и редактировать текст в классической View System. Он наследуется от `TextView`, поэтому умеет отображать текст и подсказки, но добавляет курсор, выделение, работу с мягкой клавиатурой (IME) и отслеживание изменений.
 
-> **Ключевая идея:** значение поля должно жить в состоянии (ViewModel/remember), а не в самом View. View только отображает состояние и отправляет события изменения.
+Чтобы форма ввода была удобной и надёжной, недостаточно просто разместить поле на экране: нужно подобрать подходящий тип клавиатуры, валидировать ввод, настроить действие кнопки клавиатуры и понятно показывать ошибки.
 
-### 4.1. EditText и основные атрибуты {#edittext-basic}
+### EditText и основные атрибуты {#edittext-i-osnovnye-atributy}
 
-Основные атрибуты: `android:hint` (подсказка), `android:text`, `android:maxLength`, `android:maxLines`, `android:inputType`. Размер и отступы наследуются от TextView.
+Для базовой настройки поля используют `android:hint` (подсказка при пустом значении), `android:maxLines` или `android:lines`, а также отступы и `android:id`. Подсказка не заменяет подпись поля, а дополняет её примером ожидаемого формата.
 
 ```xml
 <EditText
-    android:id="@+id/nameField"
+    android:id="@+id/emailEditText"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:hint="@string/name_hint"
-    android:maxLength="50"
+    android:hint="@string/hint_email"
     android:maxLines="1" />
 ```
 
-В Compose:
+Не используйте `android:text` вместо `android:hint` для подсказок: пользователю придётся вручную стирать текст перед вводом.
 
-```kotlin
-var name by remember { mutableStateOf("") }
-OutlinedTextField(
-    value = name,
-    onValueChange = { name = it },
-    label = { Text("Имя") },
-    singleLine = true
-)
-```
+### inputType {#edittext-inputtype}
 
-Типичная ошибка: читать значение через `editText.text.toString()` в момент клика, а не хранить состояние — при пересоздании Activity значение теряется.
-
-### 4.2. inputType {#edittext-inputtype}
-
-`android:inputType` задаёт тип данных и поведение клавиатуры: `text`, `textEmailAddress`, `number`, `phone`, `textPassword`, `textMultiLine`. Можно комбинировать флаги, например `text|textCapSentences`.
+Атрибут `android:inputType` сообщает системе и клавиатуре, какой тип данных ожидается (обычный текст, email, пароль, число, телефон, многострочный текст). Это меняет раскладку клавиатуры, автозаполнение и маскирование символов.
 
 ```xml
 <EditText
-    android:inputType="textEmailAddress" />
-<EditText
-    android:inputType="number" />
-<EditText
+    android:id="@+id/passwordEditText"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:hint="@string/hint_password"
     android:inputType="textPassword" />
 ```
 
-В Compose тип ввода задаётся через `KeyboardOptions`:
+Выбор точного `inputType` снижает количество опечаток: для номера телефона появится цифровая раскладка, а для пароля скроются символы.
+
+### TextWatcher и addTextChangedListener {#edittext-textwatcher-i-addtextchangedlistener}
+
+Чтобы реагировать на каждое изменение текста по мере набора, к `EditText` подключают слушатель через `addTextChangedListener` или удобный KTX-расширение `doAfterTextChanged` / `doOnTextChanged`.
 
 ```kotlin
-OutlinedTextField(
-    value = email,
-    onValueChange = { email = it },
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-)
-```
-
-Типичная ошибка: использовать `inputType="number"` для телефонов — теряются плюсы и скобки; для телефонов нужен `phone`.
-
-### 4.3. TextWatcher и addTextChangedListener {#edittext-textwatcher}
-
-`TextWatcher` позволяет реагировать на изменения текста: `beforeTextChanged`, `onTextChanged`, `afterTextChanged`. Часто используют `afterTextChanged` для валидации.
-
-```kotlin
-editText.addTextChangedListener(object : TextWatcher {
-    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-    override fun afterTextChanged(s: Editable?) {
-        validate(s?.toString().orEmpty())
-    }
-})
-```
-
-В Compose изменение обрабатывается в `onValueChange`, что проще и безопаснее:
-
-```kotlin
-OutlinedTextField(
-    value = name,
-    onValueChange = { newValue ->
-        name = newValue
-        validate(newValue)
-    }
-)
-```
-
-Типичная ошибка: добавлять несколько `TextWatcher` и забывать удалять их — утечки и дублирование вызовов.
-
-### 4.4. Базовая валидация ввода {#edittext-validation}
-
-Валидация проверяет длину, формат, обязательность. В View часто делают в `afterTextChanged` или при отправке формы. Важно показывать ошибку рядом с полем, а не только тостом.
-
-```kotlin
-fun validateEmail(value: String): Boolean {
-    return value.contains("@") && value.length >= 5
+binding.emailEditText.doAfterTextChanged { editable ->
+    val currentText = editable?.toString().orEmpty()
+    viewModel.onEmailChanged(currentText)
 }
 ```
 
-В Compose валидацию удобно выносить в ViewModel и отражать в состоянии:
+Избегайте вызова тяжёлых операций или лишних перерисовок без проверки того, действительно ли изменилось нужное состояние.
+
+### Базовая валидация ввода {#edittext-bazovaya-validaciya-voda}
+
+Валидация проверяет, соответствует ли введённое значение правилам формы: не пустое ли поле, укладывается ли длина в допустимые рамки, похож ли адрес на email или совпадают ли пароли. Проверку можно выполнять по мере ввода, при потере фокуса или при нажатии кнопки отправки.
 
 ```kotlin
-val isValid = email.isNotBlank() && email.contains("@")
-OutlinedTextField(
-    value = email,
-    onValueChange = { email = it },
-    isError = !isValid && email.isNotEmpty(),
-    supportingText = {
-        if (!isValid && email.isNotEmpty()) Text("Некорректный email")
+fun validateUsername(raw: String): String? {
+    val trimmed = raw.trim()
+    return when {
+        trimmed.isEmpty() -> "Введите имя пользователя"
+        trimmed.length < 3 -> "Минимум 3 символа"
+        else -> null
     }
-)
+}
 ```
 
-Типичная ошибка: валидировать только при отправке формы — пользователь не видит ошибки до нажатия кнопки.
+Старайтесь не показывать резкую ошибку на пустом поле до того, как пользователь начал ввод или попытался отправить форму.
 
-### 4.5. imeOptions и действия клавиатуры {#edittext-imeoptions}
+### imeOptions и действия клавиатуры {#edittext-imeoptions-i-deystviya-klaviatury}
 
-`android:imeOptions` задаёт действие на клавиатуре: `actionDone`, `actionSearch`, `actionGo`, `actionNext`, `actionSend`. Обработка — через `setOnEditorActionListener`.
+Атрибут `android:imeOptions` задаёт действие основной клавиши на экранной клавиатуре — например, переход к следующему полю (`actionNext`) или отправку формы (`actionDone` / `actionSend`). Чтобы перехватить это действие, используют `setOnEditorActionListener`.
 
 ```xml
 <EditText
-    android:inputType="text"
-    android:imeOptions="actionSearch" />
+    android:id="@+id/cityEditText"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:imeOptions="actionDone"
+    android:inputType="textCapWords" />
 ```
 
 ```kotlin
-editText.setOnEditorActionListener { _, actionId, _ ->
-    if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-        viewModel.search(editText.text.toString())
+binding.cityEditText.setOnEditorActionListener { _, actionId, _ ->
+    if (actionId == EditorInfo.IME_ACTION_DONE) {
+        binding.saveButton.performClick()
         true
-    } else false
+    } else {
+        false
+    }
 }
 ```
 
-В Compose:
+### TextInputLayout и TextInputEditText {#edittext-textinputlayout-i-textinputedittext}
 
-```kotlin
-OutlinedTextField(
-    value = query,
-    onValueChange = { query = it },
-    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-    keyboardActions = KeyboardActions(onSearch = { viewModel.search(query) })
-)
-```
-
-Типичная ошибка: забыть `singleLine`/`maxLines="1"` — клавиатура покажет перенос строки вместо действия.
-
-### 4.6. TextInputLayout и TextInputEditText {#edittext-textinputlayout}
-
-`TextInputLayout` из Material Components оборачивает `EditText`/`TextInputEditText` и добавляет плавающую подсказку (hint), счётчик символов, иконки и оформление (outlined/filled). Это стандарт для Material-форм.
+`TextInputLayout` оборачивает `TextInputEditText` (или `EditText`) и добавляет возможности Material Design: плавающий label, аккуратное отображение текста ошибки под полем, счётчик символов и иконки (например, показ/скрытие пароля).
 
 ```xml
 <com.google.android.material.textfield.TextInputLayout
+    android:id="@+id/passwordInputLayout"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:hint="@string/name"
-    app:counterEnabled="true"
-    app:counterMaxLength="50">
+    android:hint="@string/hint_password"
+    app:endIconMode="password_toggle">
 
     <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/passwordInputEditText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:inputType="text" />
+        android:inputType="textPassword" />
 </com.google.android.material.textfield.TextInputLayout>
 ```
 
-В Compose эквивалент — `OutlinedTextField`/`TextField` с параметрами `label`, `supportingText`, `trailingIcon`.
+> [!WARNING]
+> При использовании `TextInputLayout` задавайте `android:hint` на самом `TextInputLayout`, а не на внутреннем `TextInputEditText`, чтобы корректно работала анимация плавающей метки и доступность.
 
-Типичная ошибка: использовать обычный `EditText` внутри `TextInputLayout` — потеряются некоторые функции (например, корректный hint).
+### Обработка ошибок ввода {#edittext-obrabotka-oshibok-voda}
 
-### 4.7. Обработка ошибок ввода {#edittext-error-handling}
-
-Ошибку показывают через `setError` у EditText или `error` у TextInputLayout. Ошибка должна исчезать при исправлении ввода.
+Для показа ошибки в `TextInputLayout` задавайте свойство `error` (и сбрасывайте его в `null`, когда ошибка устранена). Сообщение должно быть конкретным и подсказывать, как исправить ввод.
 
 ```kotlin
-if (name.isBlank()) {
-    nameInput.error = getString(R.string.error_empty_name)
-} else {
-    nameInput.error = null
+fun showEmailError(message: String?) {
+    binding.emailInputLayout.error = message
 }
 ```
 
-В TextInputLayout:
+В классической View System пользовательский ввод поступает через систему событий Android и `View`: при касании экрана или нажатии клавиш система направляет события ввода в активное представление (например, `EditText` с фокусом), которое обновляет своё внутреннее состояние текста/выделения и уведомляет слушателей вроде `TextWatcher` или обработчиков действий клавиатуры. На практике этот подход применяется в формах входа, регистрации и редактирования профиля, где важно вовремя подсказать пользователю формат поля и заблокировать отправку при некорректных данных.
 
-```kotlin
-textInputLayout.error = if (name.isBlank()) "Введите имя" else null
-```
+| Подход / элемент | Назначение | Когда применять |
+| :--- | :--- | :--- |
+| `EditText` + `inputType` | Базовый ввод текста с нужной клавиатурой | Простые поля или кастомные контейнеры |
+| `TextInputLayout` | Обёртка Material для полей ввода | Формы с метками, ошибками, паролями и счётчиками |
+| `TextWatcher` | Отслеживание изменений текста на лету | Живая валидация, фильтрация или поиск при вводе |
+| `imeOptions` | Настройка клавиши действия на клавиатуре | Переход между полями или отправка формы с клавиатуры |
 
-В Compose:
+:::cards
 
-```kotlin
-OutlinedTextField(
-    value = name,
-    onValueChange = { name = it },
-    isError = hasError,
-    supportingText = { if (hasError) Text("Введите имя") }
-)
-```
+* **Подходящий `inputType`**
+  * Подбирайте тип клавиатуры под данные: email, число, пароль, текст.
+  * Проверяйте автозаполнение и перенос строк.
+* **Понятные сообщения об ошибках**
+  * Пишите, что именно не так и как исправить поле.
+  * Очищайте `error = null`, когда значение становится корректным.
+* **Удобный переход по форме**
+  * Настраивайте `imeOptions` для плавного перемещения между полями.
+  * Связывайте действие клавиатуры с отправкой формы при необходимости.
+:::
 
-Типичная ошибка: показывать ошибку через `Toast`/`Snackbar` вместо поля — пользователь не понимает, какое поле неверно.
+### Практика
 
-### Типичные ошибки EditText
+1. Сверстайте форму регистрации с полями логина, email и пароля на базе `TextInputLayout` и `TextInputEditText`.
+2. Настройте `inputType` для каждого поля и включите переключатель видимости пароля.
+3. Подключите `doAfterTextChanged` и реализуйте валидацию email и минимальной длины пароля.
+4. Настройте `imeOptions="actionNext"` на первом поле и `imeOptions="actionDone"` на последнем с обработкой через `setOnEditorActionListener`.
+5. Проверьте поведение поля при появлении и скрытии сообщения об ошибке (`error` и `null`).
 
-- Хранение значения только в View, без состояния.
-- Неправильный `inputType` (например, number для телефона).
-- Отсутствие валидации и сообщений об ошибках.
-- Забытый `imeOptions`/обработчик действия.
-- Использование обычного EditText вместо TextInputEditText в TextInputLayout.
+### Самопроверка
 
-### Самопроверка EditText
+* \[ \] Я понимаю, как `View` и `EditText` получают пользовательский ввод и передают его в код.
+* \[ \] Я подбираю `inputType` под тип вводимых данных.
+* \[ \] Я умею отслеживать изменения текста через `addTextChangedListener` или KTX-слушатели.
+* \[ \] Я понимаю разницу между `hint` и значением поля, а также правильно задаю `hint` в `TextInputLayout`.
+* \[ \] Я настраиваю `imeOptions` и обрабатываю действия клавиатуры.
+* \[ \] Я умею показывать и сбрасывать ошибки через `TextInputLayout.error`.
+* \[ \] Я не показываю навязчивые ошибки до начала взаимодействия с полем.
+* \[ \] Я проверяю форму на реальной или эмулированной клавиатуре.
 
-- [ ] Я умею создать поле ввода в XML и Compose.
-- [ ] Я правильно задаю inputType и imeOptions.
-- [ ] Я использую TextWatcher / onValueChange.
-- [ ] Я валидирую ввод и показываю ошибки у поля.
-- [ ] Я храню значение в состоянии, а не только в View.
+#### Мини-шпаргалка
 
+* **Когда нужна клавиатура для email** — `android:inputType="textEmailAddress"`
+* **Когда нужен слушатель текста** — `editText.doAfterTextChanged { ... }`
+* **Когда нужно действие «Готово»** — `android:imeOptions="actionDone"`
+* **Когда нужна ошибка в Material-поле** — `textInputLayout.error = "Некорректный формат"`
+* **Когда нужно очистить ошибку** — `textInputLayout.error = null`
+
+> **Запомнить:** Удобное поле ввода сочетает точный `inputType`, понятную подсказку в `TextInputLayout`, корректный `imeOptions` и своевременную валидацию с очисткой ошибки.
 
 ## 5. LinearLayout {#linearlayout}
 
-LinearLayout — самый простой и предсказуемый контейнер Android: он раскладывает дочерние View строго в одну строку (горизонтально) или в один столбец (вертикально). Никаких ограничений и привязок: порядок дочерних элементов в XML определяет их порядок на экране. За эту простоту платят вложенностью: сложные экраны на LinearLayout превращаются в дерево вложенных контейнеров, что ухудшает производительность и читаемость. Поэтому LinearLayout хорош для простых форм, тулбаров, строк с иконкой и текстом, а для сложных макетов переходят на ConstraintLayout или Compose.
+`LinearLayout` выстраивает дочерние элементы в одну линию — по вертикали или по горизонтали. Это один из самых простых и наглядных контейнеров в Android View System, который отлично подходит для линейных блоков и пропорционального распределения пространства.
 
-:::cards
-- **orientation** — направление раскладки: horizontal или vertical.
-- **layout_weight** — распределение свободного места между детьми.
-- **gravity / layout_gravity** — выравнивание содержимого и самого View.
-- **Вложенность** — основной риск: глубокие деревья замедляют отрисовку.
-:::
-
-> **Ключевая идея:** LinearLayout — это «линейка»: один ряд или одна колонка. Если нужно разместить элементы в двух измерениях одновременно, почти всегда лучше выбрать другой контейнер.
+Несмотря на простоту, ошибки в `LinearLayout` встречаются часто: перепутанные `gravity` и `layout_gravity`, неверная ось при использовании `layout_weight` или глубокая вложенность, замедляющая отрисовку сложных экранов.
 
 ### orientation {#linearlayout-orientation}
 
-Атрибут `android:orientation` задаёт направление: `horizontal` (по умолчанию) или `vertical`. В горизонтальном режиме дети идут слева направо, в вертикальном — сверху вниз. Ориентация влияет на то, как интерпретируются `layout_width`/`layout_height` и `layout_weight`: вес распределяет место вдоль направления раскладки.
+Атрибут `android:orientation` задаёт направление раскладки дочерних элементов: `vertical` (сверху вниз) или `horizontal` (слева направо).
 
 ```xml
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:padding="16dp">
 
     <TextView
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Заголовок" />
+        android:text="@string/section_title" />
 
     <TextView
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Подзаголовок" />
+        android:text="@string/section_subtitle" />
 </LinearLayout>
 ```
 
-Частая ошибка — забыть указать ориентацию и получить неожиданный горизонтальный ряд. Другая ошибка — смешивать `match_parent` по ширине во внутренних элементах вертикального LinearLayout: это не ломает разметку, но мешает корректной работе `layout_weight`.
+По умолчанию у `LinearLayout` ориентация горизонтальная (`horizontal`), поэтому для вертикального списка элементов указывать `android:orientation="vertical"` нужно явно.
 
-### layout_weight {#linearlayout-weight}
+### layout_weight {#linearlayout-layout-weight}
 
-`layout_weight` задаёт вес дочернего элемента при распределении свободного пространства. Родитель вычисляет оставшееся место (после учёта размеров детей с фиксированными/`wrap_content` размерами) и делит его между детьми пропорционально весам. Сумма весов по умолчанию равна сумме указанных значений, но можно задать `android:weightSum` явно — это полезно для точного контроля.
-
-Правило производительности: если элемент использует вес, его размер вдоль направления раскладки должен быть `0dp` (или `0px`), а не `wrap_content`/`match_parent`. Иначе LinearLayout делает двойной проход измерения (measure), что замедляет отрисовку, особенно в списках.
+Вес (`android:layout_weight`) распределяет оставшееся свободное пространство родительского `LinearLayout` между дочерними элементами пропорционально их весам. При горизонтальной ориентации обычно ставят `android:layout_width="0dp"` и `android:layout_weight`, а при вертикальной — `android:layout_height="0dp"` и `android:layout_weight`.
 
 ```xml
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:weightSum="3">
+    android:orientation="horizontal">
 
     <Button
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:text="Отмена" />
+        android:text="@string/action_cancel" />
 
     <Button
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="2"
-        android:text="Подтвердить" />
+        android:text="@string/action_apply" />
 </LinearLayout>
 ```
 
-Типичные ошибки: использовать `wrap_content` вместе с весом (двойной measure), забывать `weightSum` при необходимости равных долей, ставить вес у всех детей без фиксированных размеров — тогда делить нечего.
+Если оставить `wrap_content` вместо `0dp` по главной оси, расчёт веса может пойти не так, как вы ожидаете, поскольку элемент сначала займёт место под свой контент.
 
-### gravity и layout_gravity {#linearlayout-gravity}
+### gravity и layout_gravity {#linearlayout-gravity-i-layout-gravity}
 
-Эти два атрибута часто путают. `android:gravity` управляет тем, как содержимое View выравнивается внутри самого View (текст в TextView, иконка в ImageView). `android:layout_gravity` управляет тем, как сам View выравнивается внутри родителя. В LinearLayout `layout_gravity` работает только поперёк направления раскладки: в вертикальном LinearLayout можно выровнять ребёнка по горизонтали (`center_horizontal`, `end`), в горизонтальном — по вертикали (`center_vertical`, `bottom`).
+`android:gravity` управляет тем, как выравнивается содержимое *внутри* самого элемента (например, текст внутри `TextView` или дочерние элементы внутри контейнера). `android:layout_gravity` задаёт положение *самого элемента* внутри родительского контейнера по оси, перпендикулярной ориентации `LinearLayout`.
+
+В вертикальном `LinearLayout` работает горизонтальный `layout_gravity` (`start`, `center_horizontal`, `end`), а в горизонтальном — вертикальный (`top`, `center_vertical`, `bottom`).
+
+### Margin и Padding {#linearlayout-margin-i-padding}
+
+Внешний отступ (`android:layout_margin*`) создаёт расстояние *снаружи* границы элемента — между ним и соседними элементами или краем родителя. Внутренний отступ (`android:padding*`) задаёт расстояние *внутри* границы элемента — от его краёв до содержимого.
 
 ```xml
 <TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_gravity="center_horizontal"
-    android:text="По центру" />
-```
-
-Для выравнивания вдоль направления раскладки `layout_gravity` не работает — для этого используют веса или отступы. Запомнить правило: `gravity` — «как лежит текст внутри кнопки», `layout_gravity` — «как кнопка лежит в контейнере».
-
-### Margin и Padding {#linearlayout-margin-padding}
-
-`padding` — внутренний отступ View (расстояние от границы до содержимого), задаётся на самом View. `layout_margin` — внешний отступ (расстояние до соседей/родителя), задаётся в параметрах макета. В современном коде используют directional-атрибуты: `layout_marginStart`, `layout_marginEnd`, `paddingStart`, `paddingEnd` — они учитывают направление письма (RTL) и предпочтительнее `left`/`right`.
-
-Значения хранят в `res/values/dimens.xml`, а не захардкоживают в разметке: это обеспечивает консистентность и позволяет адаптировать под разные экраны. Для разделения детей в LinearLayout можно использовать `android:divider` и `android:showDividers` вместо пустых View-разделителей — это чище и экономит элементы.
-
-```xml
-<LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:divider="@drawable/divider_horizontal"
-    android:orientation="vertical"
-    android:showDividers="middle" />
+    android:layout_marginBottom="12dp"
+    android:background="?attr/colorSurfaceContainerLow"
+    android:padding="16dp"
+    android:text="@string/note_body" />
 ```
 
-### Baseline alignment {#linearlayout-baseline}
+Если задать фон (`android:background`), разница между `margin` и `padding` становится сразу заметна: фон рисуется внутри `margin` и включает в себя `padding`.
 
-При размещении текстовых элементов в одной строке (например, заголовок и подпись разного размера) их базовые линии должны совпадать, иначе текст выглядит «прыгающим». LinearLayout по умолчанию выравнивает базовые линии детей (`android:baselineAligned="true"`). Атрибут `android:baselineAlignedChildIndex` указывает, какой дочерний элемент использовать как эталон базовой линии (по умолчанию — первый с текстом).
+### Baseline alignment {#linearlayout-baseline-alignment}
 
-```xml
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:baselineAligned="true"
-    android:orientation="horizontal">
+Выравнивание по базовой линии (`android:baselineAligned`) особенно полезно в горизонтальном `LinearLayout`, когда рядом стоят элементы с текстом разного размера. По умолчанию `LinearLayout` выравнивает текстовые элементы по базовой линии шрифта, чтобы строки выглядели аккуратно на одной визуальной линии.
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="24sp"
-        android:text="Заголовок" />
+Если в горизонтальном `LinearLayout` рядом с текстом стоит крупная картинка или сложный элемент, иногда требуется отключить `android:baselineAligned="false"` и явно задать вертикальное выравнивание.
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="подпись" />
-</LinearLayout>
-```
+### Вложенные LinearLayout {#linearlayout-vlozhennye-linearlayout}
 
-Если базовая линия не важна (например, иконки и текст), отключите `baselineAligned="false"` — это сэкономит проход измерения.
+Вкладывать один `LinearLayout` в другой удобно для небольших локальных групп — например, строки с заголовком и подзаголовком внутри карточки. Однако когда экраны строятся из множества вложенных горизонтальных и вертикальных `LinearLayout`, иерархия становится глубокой.
 
-### Вложенные LinearLayout {#linearlayout-nested}
+### Когда стоит избегать избыточной вложенности {#linearlayout-kogda-stoit-izbegat-izbytochnoy-vlozhennosti}
 
-Типичный паттерн — вертикальный LinearLayout, внутри которого строки реализованы горизонтальными LinearLayout. Это работает и читается, но каждая вложенность добавляет проходы измерения: родитель измеряет детей, дети измеряют своих детей. На простых экранах это незаметно, в списках (RecyclerView) — заметно.
+Избыточная вложенность контейнеров усложняет поддержку разметки и заставляет систему выполнять больше проходов измерения и раскладки. Особенно критично это для элементов списков и сложных экранов.
 
-```xml
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical">
+> [!WARNING]
+> При использовании `layout_weight` в `LinearLayout` система может выполнять двойной проход измерения дочерних элементов. В глубоких иерархиях это замедляет верстку и усложняет отладку расположения элементов.
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
+Когда разметка превращается в многоуровневую «лесенку» из вложенных `LinearLayout`, рассмотрите переход на более плоскую структуру в `ConstraintLayout` или упрощение дизайна.
 
-        <ImageView ... />
-        <TextView ... />
-    </LinearLayout>
+| Параметр | Что делает | Частая ошибка |
+| :--- | :--- | :--- |
+| `layout_weight` | Делит свободное пространство по весам | Оставлять `wrap_content` вместо `0dp` по главной оси |
+| `gravity` | Выравнивает содержимое внутри элемента | Путать с `layout_gravity` для позиции самого элемента |
+| `padding` | Отступ внутри границ элемента | Путать с `margin` при наличии фона или рамки |
 
-    <TextView ... />
-</LinearLayout>
-```
+:::cards
 
-### Когда стоит избегать избыточной вложенности {#linearlayout-avoid-nesting}
+* **Простые линейные группы**
+  * Отлично подходит для вертикальных стеков и пар элементов в строку.
+  * Требует явного указания `orientation`.
+* **Точные пропорции через `weight`**
+  * Используйте `0dp` по направлению `orientation` вместе с `layout_weight`.
+  * Следите за глубиной вложенности при усложнении макета.
+* **Чёткое разделение `margin` и `padding`**
+  * `margin` — снаружи границы, `padding` — внутри до контента.
+  * Всегда проверяйте визуально с включённым фоном.
+:::
 
-Признаки проблемы: глубина дерева больше 3–4 уровней, Lint-предупреждение `TooDeepLayout`, тормоза при прокрутке. Решения: заменить вложенные LinearLayout на один ConstraintLayout (плоская иерархия), использовать `merge`-тег при include, перейти на Compose. Правило: если вы видите LinearLayout внутри LinearLayout внутри LinearLayout — почти всегда можно переписать проще. Но не стоит переписывать ради переписывания: если экран простой и работает быстро, оставьте как есть.
+### Практика
 
-**Самопроверка:**
-- [ ] Как `layout_weight` делит свободное место и почему нужен `0dp`?
-- [ ] Чем `gravity` отличается от `layout_gravity`?
-- [ ] В каком направлении работает `layout_gravity` в LinearLayout?
-- [ ] Зачем нужен `baselineAligned`?
-- [ ] Когда вложенность LinearLayout становится проблемой?
+1. Создайте горизонтальный `LinearLayout` с двумя кнопками в пропорции 1:2 по ширине с помощью `layout_weight` и `0dp`.
+2. Сделайте вертикальный `LinearLayout` с тремя текстовыми блоками и разными `layout_marginBottom`.
+3. Добавьте фон контейнеру и поэкспериментируйте с `padding` и `layout_margin`, наблюдая за границами.
+4. Проверьте работу `gravity` внутри `TextView` и `layout_gravity` у дочернего элемента в `LinearLayout`.
+5. Перепишите вложенный макет из 3 уровней `LinearLayout` в более плоскую структуру и сравните читаемость XML.
 
+### Самопроверка
+
+* \[ \] Я всегда явно указываю `android:orientation` у `LinearLayout`.
+* \[ \] Я правильно использую `0dp` и `android:layout_weight` для пропорционального деления места.
+* \[ \] Я не путаю `gravity` и `layout_gravity`.
+* \[ \] Я чётко различаю `margin` (внешний отступ) и `padding` (внутренний отступ).
+* \[ \] Я понимаю, зачем нужна базовая линия (`baselineAligned`) в горизонтальных строках.
+* \[ \] Я вижу, когда вложенность `LinearLayout` становится избыточной.
+* \[ \] Я умею упрощать сложные многослойные макеты.
+* \[ \] Я проверяю верстку на разных ширинах экрана.
+
+#### Мини-шпаргалка
+
+* **Когда нужен вертикальный стек** — `android:orientation="vertical"`
+* **Когда делим ширину по весу** — `android:layout_width="0dp"` + `android:layout_weight="1"`
+* **Когда выравниваем внутри элемента** — `android:gravity="center"`
+* **Когда нужен внешний отступ** — `android:layout_margin="16dp"`
+* **Когда нужен внутренний отступ** — `android:padding="16dp"`
+
+> **Запомнить:** `LinearLayout` идеален для простых одноосевых блоков и пропорций через `layout_weight`, но при росте сложности стоит следить за глубиной вложенности.
 
 ## 6. ConstraintLayout {#constraintlayout}
 
-ConstraintLayout — контейнер, в котором каждый дочерний элемент позиционируется относительно родителя и других элементов с помощью ограничений (constraints). Главное преимущество — плоская иерархия: сложный экран можно описать одним контейнером без вложенных LinearLayout. ConstraintLayout — рекомендуемый контейнер для XML-интерфейсов, он поддерживает адаптивность, анимации (MotionLayout) и хорошо работает с редактором макетов в Android Studio.
+`ConstraintLayout` позволяет задавать положение и размеры элементов через связи (constraints) относительно родителя или других элементов в том же контейнере. Благодаря этому можно строить сложные адаптивные экраны с плоской иерархией без глубокой вложенности контейнеров.
 
-:::cards
-- **Constraints** — привязка сторон/центров элемента к другим элементам или родителю.
-- **bias** — смещение элемента между двумя противоположными ограничениями.
-- **Guidelines / Barriers** — виртуальные линии и динамические границы.
-- **Chains** — группировка элементов в ряд/колонку с распределением места.
-:::
+Понимание связей, смещений (`bias`), направляющих (`Guideline`), цепочек (`Chains`), барьеров (`Barrier`) и размеров `0dp` позволяет гибко размещать элементы на экранах любых размеров и ориентаций.
 
-> **Ключевая идея:** в ConstraintLayout позиция элемента определяется не порядком в XML, а набором ограничений. Каждый элемент должен иметь минимум два ограничения — по горизонтали и по вертикали, иначе он «упадёт» в угол (0,0).
+### Базовые constraints {#constraintlayout-bazovye-constraints}
 
-### Базовые constraints {#constraintlayout-basic}
-
-Ограничение задаётся атрибутом вида `app:layout_constraint<Сторона>_to<Сторона>Of="<id или parent>"`. Например, `app:layout_constraintStart_toStartOf="parent"` привязывает начало элемента к началу родителя. Стороны: Start/End/Top/Bottom. Отдельного атрибута для центрирования нет: привязывают обе противоположные стороны к родителю.
+Каждый элемент в `ConstraintLayout` должен иметь хотя бы одну горизонтальную и одну вертикальную привязку (или заданные размеры), чтобы система понимала, где его разместить. Связи задаются атрибутами вида `app:layout_constraintStart_toStartOf` или `app:layout_constraintTop_toBottomOf`.
 
 ```xml
-<TextView
-    android:id="@+id/title"
-    android:layout_width="wrap_content"
+<androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toTopOf="parent"
-    android:text="Заголовок" />
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/titleView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="@string/article_title"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>
 ```
 
-Если задать только горизонтальное ограничение, элемент всё равно будет иметь вертикальную позицию 0 (верхний край) и Lint предупредит о missing constraint. Всегда проверяйте, что у каждого View есть ограничения по обеим осям.
+Привязка к `parent` ссылается на границы самого `ConstraintLayout`, а привязка к `@+id/...` — на соответствующую сторону соседнего элемента.
 
-### Привязка сторон и центров {#constraintlayout-sides-centers}
+### Привязка сторон и центров {#constraintlayout-privyazka-storon-i-centrov}
 
-Элемент можно привязать к родителю, к другому элементу или к центру. Привязка к центру родителя: `Start_toStartOf="parent"` + `End_toEndOf="parent"` (горизонталь) и аналогично по вертикали. Привязка к другому элементу: `Start_toEndOf="@id/icon"` помещает элемент справа от иконки с учётом margin.
+Если привязать левый край элемента к левому краю родителя и правый край — к правому краю родителя (при `wrap_content` по ширине), элемент расположится по центру по горизонтали. Аналогично работает пара верхних и нижних связей для вертикального центрирования.
 
 ```xml
 <ImageView
-    android:id="@+id/icon"
-    android:layout_width="24dp"
-    android:layout_height="24dp"
+    android:id="@+id/badgeIcon"
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:contentDescription="@null"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintTop_toTopOf="parent" />
-
-<TextView
-    android:id="@+id/label"
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_marginStart="8dp"
-    app:layout_constraintStart_toEndOf="@id/icon"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintTop_toTopOf="@id/icon"
-    android:text="Подпись" />
 ```
 
-`layout_marginStart`/`End` работают как отступы между связанными элементами. Для выравнивания по базовой линии текста используйте `app:layout_constraintBaseline_toBaselineOf="@id/..."`.
+Такой способ позволяет центрировать элементы без создания промежуточных контейнеров-обёрток.
 
-### Horizontal и vertical bias {#constraintlayout-bias}
+### Horizontal и vertical bias {#constraintlayout-horizontal-i-vertical-bias}
 
-Когда элемент ограничен с двух противоположных сторон (например, start и end родителя), он располагается по умолчанию по центру между ними. Атрибут `app:layout_constraintHorizontal_bias` (0.0–1.0) смещает элемент: 0 — к началу, 1 — к концу, 0.5 — по центру. Аналогично `app:layout_constraintVertical_bias`. Это удобно для позиционирования кнопок и панелей без жёстких отступов.
-
-```xml
-<Button
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintHorizontal_bias="0.2"
-    app:layout_constraintTop_toTopOf="parent"
-    android:text="Смещена влево" />
-```
-
-Bias работает только при наличии обоих противоположных ограничений. Если ограничение только с одной стороны, bias игнорируется.
+Когда элемент привязан с обеих сторон (например, к `start` и `end` родителя), по умолчанию он находится ровно посередине (`bias = 0.5`). Атрибуты `app:layout_constraintHorizontal_bias` и `app:layout_constraintVertical_bias` принимают значения от `0.0` до `1.0` и позволяют сдвинуть элемент к нужному краю пропорционально.
 
 ### Guidelines {#constraintlayout-guidelines}
 
-Guideline — невидимая линия-помощник, к которой можно привязывать элементы. Бывает вертикальной и горизонтальной, задаётся фиксированным отступом (`layout_constraintGuide_begin`/`end`) или процентом (`layout_constraintGuide_percent`). Guidelines не занимают места и не отрисовываются, но служат опорными линиями для выравнивания.
+`Guideline` — невидимый вспомогательный ориентир внутри `ConstraintLayout`, к которому можно привязывать другие элементы. Он может быть вертикальным или горизонтальным и задаваться в `dp`, в процентах (`layout_constraintGuide_percent`) или от начала/конца.
 
 ```xml
 <androidx.constraintlayout.widget.Guideline
-    android:id="@+id/guideline"
+    android:id="@+id/startGuide"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    app:layout_constraintGuide_percent="0.4" />
+    app:layout_constraintGuide_begin="16dp" />
 ```
 
-Типичное применение: колонка формы, где лейблы выровнены по guideline, а поля ввода — справа от него; или адаптивная разметка, где процентный guideline делит экран на зоны.
+`Guideline` помогает выровнять группу элементов по единой линии или доле экрана, не добавляя лишних `View` в дерево отрисовки.
 
 ### Chains {#constraintlayout-chains}
 
-Chain — группа элементов, связанных двусторонними ограничениями (A→B, B→A), образующая ряд или колонку с распределением места. Стиль цепочки задаётся на головном (первом) элементе атрибутом `app:layout_constraintHorizontal_chainStyle` (или vertical): `spread` (равномерно с отступами по краям), `spread_inside` (крайние прижаты к краям), `packed` (сгруппированы по центру). Элементы цепочки могут иметь веса через `layout_constraintHorizontal_weight`.
+Цепочка (`Chain`) образуется, когда два или более элемента связаны друг с другом в двунаправленную связь по горизонтали или вертикали. С помощью `app:layout_constraintHorizontal_chainStyle` на первом элементе цепочки задаётся режим распределения: `spread`, `spread_inside` или `packed`.
 
-```xml
-<Button
-    android:id="@+id/btn1"
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    app:layout_constraintHorizontal_chainStyle="spread"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintEnd_toStartOf="@id/btn2" />
-
-<Button
-    android:id="@+id/btn2"
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    app:layout_constraintStart_toEndOf="@id/btn1"
-    app:layout_constraintEnd_toEndOf="parent" />
-```
-
-Цепочки удобны для рядов кнопок и навигационных панелей. Ошибка — забыть двустороннюю связь: без `End_toStartOf` у первого элемента цепочка не образуется.
+Цепочки удобны для равномерного распределения кнопок в строке или компактной группировки элементов без вложенного `LinearLayout`.
 
 ### Barriers {#constraintlayout-barriers}
 
-Barrier — виртуальный элемент, чья позиция вычисляется как край (max/min) набора других элементов. Полезен, когда размеры элементов динамичны: например, текстовые метки разной длины, а поле ввода должно начинаться правее самой длинной метки. Barrier не имеет фиксированной позиции; он «прилипает» к краю указанных View.
+`Barrier` — виртуальная граница, позиция которой вычисляется динамически по самому дальнему элементу из указанного списка (`app:constraint_referenced_ids`) с выбранной стороны (`app:barrierDirection`). Это незаменимый инструмент, когда длина текста или видимость одного поля меняются и нужно, чтобы соседний элемент не перекрывался.
 
 ```xml
 <androidx.constraintlayout.widget.Barrier
-    android:id="@+id/barrier"
+    android:id="@+id/labelEndBarrier"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     app:barrierDirection="end"
-    app:constraint_referenced_ids="label1,label2" />
+    app:constraint_referenced_ids="firstLabel,secondLabel" />
 ```
 
-Затем другой элемент привязывается к barrier: `app:layout_constraintStart_toEndOf="@id/barrier"`. Barrier обновляется автоматически при изменении размеров меток.
+Привязывая поле ввода к `labelEndBarrier`, вы гарантируете, что оно всегда сдвинется вправо ровно настолько, насколько широк самый длинный перевод или текст подписи.
 
-### Размеры 0dp (match constraints) {#constraintlayout-0dp}
+### Размеры 0dp (match constraints) {#constraintlayout-razmery-0dp-match-constraints}
 
-В ConstraintLayout значение `0dp` для ширины/высоты означает «match constraints»: размер определяется ограничениями, а не родителем. Это отличается от `match_parent` (для дочерних View ConstraintLayout он не поддерживается и трактуется как `match_constraint`, то есть ограничения соблюдаются) и `wrap_content`. Используйте `0dp`, когда элемент должен растягиваться между двумя ограничениями.
+В `ConstraintLayout` значение `0dp` для ширины или высоты означает не «ноль пикселей», а `MATCH_CONSTRAINT` — элемент растягивается в соответствии со своими ограничениями (и при необходимости с учётом `app:layout_constraintWidth_min` / `max` или `app:layout_constraintHeight_min` / `max`).
 
-```xml
-<TextView
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintEnd_toEndOf="parent"
-    android:text="На всю ширину" />
-```
+Если поставить `layout_width="match_parent"` внутри `ConstraintLayout`, элемент может игнорировать боковые ограничения или вести себя неочевидно; для адаптации под constraints используют `0dp`.
 
-Тонкость: `match_parent` для детей ConstraintLayout не поддерживается и трактуется как `0dp`, поэтому Lint рекомендует явный `0dp` с ограничениями — так элемент корректно участвует в chains и barriers. `wrap_content` с ограничениями сохраняет естественный размер. Если элемент должен иметь минимальный или максимальный размер, используйте `app:layout_constraintWidth_min`/`max` и аналогичные для высоты — это позволяет сочетать гибкость constraints с контролем размера.
+### Работа с вложенными интерфейсами {#constraintlayout-rabota-s-vlozhennymi-interfeysami}
 
-### Работа с вложенными интерфейсами {#constraintlayout-nested}
+Плоская иерархия в `ConstraintLayout` часто избавляет от необходимости вкладывать несколько контейнеров друг в друга. Однако если часть экрана логически повторяется, переиспользуется в нескольких местах или представляет собой отдельный блок с собственной логикой, выделение её в отдельный layout (`<include>`) или компонент делает код чище.
 
-ConstraintLayout может содержать другие ConstraintLayout (или любые контейнеры) для изоляции повторно используемых блоков. Но цель — минимизировать вложенность: каждый уровень добавляет измерения. Используйте `include` с `merge` для переиспользуемых фрагментов разметки, Group для управления видимостью набора элементов, Layer для применения трансформаций к группе.
+В системе представлений Android выбор контейнера зависит от задачи: `LinearLayout` подходит для простых линейных списков и пропорций через вес, `FrameLayout` — для наложения элементов друг на друга (например, контента и индикатора загрузки или бейджа поверх картинки), а `ConstraintLayout` — для сложных адаптивных экранов с гибкими связями без глубокой вложенности. На практике их комбинируют с умом: для наложения слоя поверх экрана используют `FrameLayout`, для короткой пары кнопок — `LinearLayout` или `ConstraintLayout`, а для многоэлементной формы или карточки с динамическими подписями — `ConstraintLayout` с `Barrier` и `Guideline`.
 
-```xml
-<androidx.constraintlayout.widget.Group
-    android:id="@+id/errorGroup"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:visibility="gone"
-    app:constraint_referenced_ids="errorIcon,errorText" />
-```
+| Контейнер | Основная роль | Когда выбирать |
+| :--- | :--- | :--- |
+| `ConstraintLayout` | Связи между элементами и родителем | Сложные экраны, адаптивность, плоская иерархия |
+| `LinearLayout` | Последовательный ряд или колонка | Простые линейные блоки, пропорции через вес |
+| `FrameLayout` | Наложение элементов друг на друга | Слой поверх контента, бейдж, оверлей загрузки |
 
-Group не позиционирует элементы — только управляет их видимостью. Для анимаций переходов между состояниями экрана используется MotionLayout (надстройка над ConstraintLayout).
+:::cards
 
-**Самопроверка:**
-- [ ] Что произойдёт, если у View нет ограничений по одной из осей?
-- [ ] Чем `0dp` отличается от `match_parent` в ConstraintLayout?
-- [ ] Для чего нужны Guidelines и Barriers?
-- [ ] Как задаётся стиль chain?
-- [ ] Что делает Group?
+* **`0dp` вместо `match_parent` в связях**
+  * Позволяет элементу уважать левые/правые и верхние/нижние constraints.
+  * Комбинируется с `minWidth` и `maxWidth` при необходимости.
+* **`Barrier` для динамического текста**
+  * Подстраивает границу под самый широкий элемент группы.
+  * Спасает при длинных переводах локализации.
+* **Плоская разметка экранов**
+  * Сокращает глубину дерева `View` по сравнению с каскадом `LinearLayout`.
+  * Упрощает чтение связей при правильных отступах и ID.
+:::
 
+### Практика
+
+1. Сверстайте карточку профиля в `ConstraintLayout` с аватаром слева, заголовком, подзаголовком и иконкой справа без вложенных контейнеров.
+2. Добавьте вертикальный `Guideline` с отступом `16dp` и привяжите к нему левый край текстовых блоков.
+3. Создайте форму с двумя метками разной длины и привяжите поля ввода к `Barrier` с направлением `end`.
+4. Постройте горизонтальную цепочку (`Chain`) из трёх кнопок и проверьте режимы `spread`, `spread_inside` и `packed`.
+5. Настройте текстовое поле с шириной `0dp` и ограничениями `layout_constraintWidth_max="280dp"` для широких экранов.
+
+### Самопроверка
+
+* \[ \] Я понимаю назначение `ConstraintLayout`, `LinearLayout` и `FrameLayout` и умею их сравнивать.
+* \[ \] Я задаю горизонтальные и вертикальные связи без «висячих» элементов.
+* \[ \] Я понимаю, что `0dp` в `ConstraintLayout` означает растяжение по ограничениям, а не нулевой размер.
+* \[ \] Я умею использовать `Guideline` для выравнивания элементов.
+* \[ \] Я применяю `Barrier`, когда позиция элемента зависит от динамического размера соседних элементов.
+* \[ \] Я знаю, как работают `Chains` и `bias`.
+* \[ \] Я слежу за тем, чтобы разметка оставалась понятной и не перегруженной связями.
+* \[ \] Я проверяю адаптацию связей при повороте экрана и разных размерах окна.
+
+#### Мини-шпаргалка
+
+* **Когда растягиваем по связям** — `android:layout_width="0dp"`
+* **Когда нужна направляющая линия** — `<androidx.constraintlayout.widget.Guideline />`
+* **Когда граница зависит от ширины элементов** — `<androidx.constraintlayout.widget.Barrier app:barrierDirection="end" />`
+* **Когда смещаем по горизонтали** — `app:layout_constraintHorizontal_bias="0.25"`
+* **Когда выравниваем по центру родителя** — привязки к обоим краям (`start` и `end`)
+
+> **Запомнить:** Выбирайте контейнер под задачу (`FrameLayout` — слои, `LinearLayout` — простой ряд/колонка, `ConstraintLayout` — сложные связи) и используйте `0dp` с `Barrier`/`Guideline` для гибкой адаптивности.
 
 ## 7. View Binding {#view-binding}
 
-View Binding — механизм генерации классов-обёрток для XML-разметки, обеспечивающий типобезопасный доступ к View. Вместо `findViewById` вы получаете сгенерированный класс с полями для каждого View с `android:id`. Это устраняет приведение типов, null-риски и ошибки времени выполнения: если id удалён из XML, проект просто не скомпилируется. View Binding включён в Android Gradle Plugin и не требует аннотаций или дополнительных зависимостей.
+View Binding — механизм Jetpack, который автоматически генерирует binding-классы для XML-макетов и даёт типобезопасный доступ к элементам интерфейса с `android:id`. Он избавляет от ручных вызовов `findViewById` и снижает риск ошибок приведения типов или обращения к несуществующим ID.
 
-:::cards
-- **Типобезопасность** — поля имеют конкретные типы View, ошибки ловятся на этапе компиляции.
-- **Null-безопасность** — View, присутствующие во всех конфигурациях, не nullable.
-- **Производительность** — нет поиска во время выполнения.
-- **Простота** — включение одной строкой в Gradle, без аннотаций.
-:::
+Особенно важно аккуратно работать с View Binding внутри `Fragment`, где жизненный цикл представления короче жизненного цикла самого фрагмента.
 
-> **Ключевая идея:** View Binding заменяет `findViewById` и синтетические свойства Kotlin, давая автогенерированный класс с полями-View. Это самый простой и быстрый способ получить безопасный доступ к разметке.
+### Включение View Binding в Gradle {#view-binding-vklyuchenie-view-binding-v-gradle}
 
-### Включение View Binding в Gradle {#view-binding-gradle}
-
-Включение выполняется в файле `build.gradle.kts` модуля (app). В блоке `android` добавляется `buildFeatures { viewBinding = true }`. После синхронизации Gradle для каждого layout-файла генерируется binding-класс. Включение распространяется на все layout-файлы модуля; отдельные файлы можно исключить атрибутом `tools:viewBindingIgnore="true"` на корневом элементе разметки.
+View Binding включается на уровне модуля в файле `build.gradle.kts` в блоке `android`. После синхронизации Gradle генерация включается для всех макетов модуля (если не отключена для конкретного файла через `tools:viewBindingIgnore="true"`).
 
 ```kotlin
 android {
@@ -1151,27 +967,25 @@ android {
 }
 ```
 
-```xml
-<LinearLayout
-    xmlns:tools="http://schemas.android.com/tools"
-    tools:viewBindingIgnore="true"
-    ... />
+Включайте View Binding только в тех модулях, где действительно используете XML-разметку, чтобы не генерировать лишние классы в чисто Compose-модулях.
+
+### Генерация binding-классов {#view-binding-generaciya-binding-klassov}
+
+Для каждого файла макета (например, `activity_main.xml` или `fragment_profile.xml`) генерируется класс в PascalCase с суффиксом `Binding`: `ActivityMainBinding`, `FragmentProfileBinding`. Каждое поле соответствует `View` с указанным `android:id`, а корневой элемент доступен через свойство `root`.
+
+```kotlin
+val binding = ActivityMainBinding.inflate(layoutInflater)
 ```
 
-Если View Binding нужен только в части модулей, включайте его в каждом нужном модуле отдельно. Включение на уровне проекта не поддерживается. При включении View Binding в модуле с большим числом layout-файлов время сборки немного возрастает, но это компенсируется отсутствием ошибок времени выполнения и упрощением рефакторинга.
+Если `View` с одинаковым ID присутствует только в части конфигураций макета, соответствующее свойство в binding-классе помечается как nullable, что заставляет явно обработать этот случай.
 
-### Генерация binding-классов {#view-binding-generation}
+### Доступ к View в Activity {#view-binding-dostup-k-view-v-activity}
 
-Имя класса выводится из имени файла разметки: `activity_main.xml` → `ActivityMainBinding`, `fragment_profile.xml` → `FragmentProfileBinding`, `item_user.xml` → `ItemUserBinding`. Класс содержит: поле `root` (корневой View) и поля для каждого View с `android:id` (имя поля — camelCase от id, например `titleText` для `title_text`). View, присутствующие во всех конфигурациях (портрет/альбом), имеют не-nullable тип; View, существующие только в некоторых конфигурациях, становятся nullable.
-
-Сгенерированные классы лежат в `build/generated/data_binding_base_class_source_out` и не должны редактироваться вручную. При изменении XML пересоберите проект, чтобы обновить binding. Если binding-класс не появился, проверьте, что файл разметки начинается с корневого тега View, а не с `<merge>` без включения.
-
-### Доступ к View в Activity {#view-binding-activity}
-
-В Activity binding создаётся через статический метод `inflate` и устанавливается как content view. Ссылку на binding хранят в свойстве, чтобы обращаться к View в течение жизни Activity.
+В `Activity` binding создаётся в `onCreate`, а корневое представление `binding.root` передаётся в `setContentView(binding.root)`.
 
 ```kotlin
 class MainActivity : AppCompatActivity() {
+
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1179,22 +993,22 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.titleText.text = "Привет"
-        binding.submitButton.setOnClickListener { submit() }
+        binding.welcomeTextView.text = getString(R.string.welcome_message)
     }
 }
 ```
 
-Альтернатива — `binding = ActivityMainBinding.bind(view)`, если View уже создан (например, во Fragment). В Activity предпочтителен `inflate`, так как он создаёт и View, и binding одновременно.
+Поскольку `onCreate` вызывается один раз при создании `Activity`, хранение ссылки в `lateinit var binding` здесь безопасно.
 
-### Использование во Fragment {#view-binding-fragment}
+### Использование во Fragment {#view-binding-ispolzovanie-vo-fragment}
 
-Во Fragment разметка создаётся в `onCreateView`, а binding — через `inflate` с переданным inflater и container. В `onViewCreated` настраивают слушатели. Важно: Fragment может пережить уничтожение View, поэтому binding нужно обнулить в `onDestroyView`, чтобы не держать ссылку на уничтоженный View.
+Во `Fragment` разметка надувается в `onCreateView`, а настройка слушателей и подписка на UI-состояние обычно выполняются в `onViewCreated`, когда представление гарантированно создано.
 
 ```kotlin
-class ProfileFragment : Fragment() {
+class ProfileFragment : Fragment(R.layout.fragment_profile) {
+
     private var _binding: FragmentProfileBinding? = null
-    private val binding get() = _binding!!
+    private val binding get() = checkNotNull(_binding) { "Binding is accessed outside view lifecycle" }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -1207,7 +1021,9 @@ class ProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.titleText.text = "Профиль"
+        binding.saveButton.setOnClickListener {
+            // действие при нажатии
+        }
     }
 
     override fun onDestroyView() {
@@ -1217,553 +1033,639 @@ class ProfileFragment : Fragment() {
 }
 ```
 
-Паттерн с nullable `_binding` и не-nullable `binding` (через get()) — стандартный способ безопасной работы с binding во Fragment.
+### Жизненный цикл binding во Fragment {#view-binding-zhiznennyy-cikl-binding-vo-fragment}
 
-### Жизненный цикл binding во Fragment {#view-binding-fragment-lifecycle}
+Фрагмент может пережить своё представление (например, при переходе в back stack, когда view уничтожается в `onDestroyView`, а сам объект `Fragment` остаётся в памяти). Если не обнулить ссылку на binding в `onDestroyView`, старое дерево `View` может удерживаться в памяти и приводить к утечкам и обращениям к разрушенным элементам.
 
-Binding живёт от `onCreateView` (создание View) до `onDestroyView` (уничтожение View). Сам Fragment может жить дольше (в back stack), поэтому обращение к `binding` после `onDestroyView` приведёт к утечке или крашу. Правила:
+> [!CAUTION]
+> Никогда не оставляйте ненулёвую ссылку на binding фрагмента после `onDestroyView()` и не обращайтесь к `binding` за пределами интервала между `onCreateView()` и `onDestroyView()`. Это частый источник утечек памяти и ошибок с мёртвыми `View`.
 
-- Настраивайте View только в `onViewCreated` и позже.
-- Обнуляйте `_binding` в `onDestroyView`.
-- Наблюдатели LiveData/Flow привязывайте к `viewLifecycleOwner`, чтобы они останавливались вместе с View.
-- Не передавайте `binding` во внешние объекты, живущие дольше View.
+### Отличие View Binding от findViewById {#view-binding-otlichie-view-binding-ot-findviewbyid}
 
-```kotlin
-viewLifecycleOwner.lifecycleScope.launch {
-    viewModel.state.collect { binding.titleText.text = it.title }
-}
-```
+`findViewById` ищет представление по ID во время выполнения и возвращает базовый тип `View`, который нужно приводить к нужному классу, рискуя получить `NullPointerException` при опечатке или `ClassCastException` при несоответствии типов. View Binding генерирует готовые типизированные поля на этапе компиляции, поэтому ошибки выявляются сразу при сборке.
 
-Типичная ошибка — хранить binding в поле без обнуления или обращаться к нему из коллбэка, вызванного после уничтожения View.
+### Отличие View Binding от Data Binding {#view-binding-otlichie-view-binding-ot-data-binding}
 
-### Отличие View Binding от findViewById {#view-binding-vs-findviewbyid}
+View Binding предназначен исключительно для безопасного доступа к `View` из кода — он не добавляет выражений и привязки данных внутрь XML и не требует обработки аннотаций для binding-выражений. Data Binding позволяет привязывать переменные и выражения прямо в XML-разметке, но усложняет макеты, замедляет сборку и усложняет отладку логики, размазанной между Kotlin и XML.
 
-`findViewById` ищет View во время выполнения по id, возвращает nullable-тип (или требует приведения в старом коде) и может вернуть null, если id нет в разметке. Ошибка обнаруживается только при запуске. View Binding генерирует поля на этапе компиляции: если id удалён, код не скомпилируется. Кроме того, View Binding быстрее (нет поиска в дереве) и безопаснее (нет приведения типов). `findViewById` всё ещё встречается в старом коде и в простых случаях, но для новых проектов рекомендуется View Binding.
+| Критерий | `findViewById` | View Binding | Data Binding |
+| :--- | :--- | :--- | :--- |
+| Безопасность типов и null | Проверка в runtime | Проверка на этапе компиляции | Проверка на этапе компиляции |
+| Выражения в XML | Нет | Нет | Есть (переменные, выражения, двусторонний биндинг) |
+| Скорость сборки и простота | Простой вызов | Быстро, минимум настроек в XML | Тяжелее за счёт генерации и выражений в XML |
 
-### Отличие View Binding от Data Binding {#view-binding-vs-data-binding}
+:::cards
 
-Data Binding — более мощная библиотека: поддерживает выражения в XML (`android:text="@{user.name}"`), двустороннюю привязку, наблюдаемые объекты, BindingAdapter'ы. View Binding — только типобезопасный доступ к View, без логики в разметке. Data Binding требует аннотаций и медленнее компилируется; View Binding быстрее и проще. Выбирайте Data Binding, если нужна привязка данных и логика в XML; иначе — View Binding. Часто их используют вместе: View Binding для простых экранов, Data Binding для сложных форм с валидацией.
+* **Типобезопасность вместо `findViewById`**
+  * Прямой доступ к элементам через сгенерированный класс.
+  * Ошибки в ID ловятся при компиляции, а не при запуске.
+* **Чистый XML без логики**
+  * В отличие от Data Binding, логика остаётся в Kotlin-коде.
+  * Разметку проще читать и поддерживать.
+* **Контроль жизненного цикла фрагмента**
+  * Обязательно очищайте ссылку в `onDestroyView()`.
+  * Обращайтесь к `binding` только пока view существует.
+:::
 
-**Самопроверка:**
-- [ ] Как включить View Binding в модуле?
-- [ ] Как называется сгенерированный класс для `item_user.xml`?
-- [ ] Как правильно работать с binding во Fragment?
-- [ ] Зачем обнулять `_binding` в `onDestroyView`?
-- [ ] Когда нужен Data Binding вместо View Binding?
+### Практика
 
+1. Включите `viewBinding = true` в `build.gradle.kts` учебного модуля и проверьте генерацию класса для существующего layout.
+2. Переведите `Activity` с `findViewById` на `ActivityMainBinding`.
+3. Реализуйте `Fragment` с паттерном `_binding` / `binding` и очисткой в `onDestroyView()`.
+4. Проверьте поведение при скрытии и повторном открытии фрагмента в back stack.
+5. Сравните небольшой экран на View Binding и подходы с `findViewById` и Data Binding по читаемости и сопровождаемости.
+
+### Самопроверка
+
+* \[ \] Я знаю, как включить View Binding в `build.gradle.kts`.
+* \[ \] Я понимаю, по какому принципу именуются сгенерированные binding-классы.
+* \[ \] Я умею подключать View Binding в `Activity`.
+* \[ \] Я правильно управляю жизненным циклом binding во `Fragment` и обнуляю его в `onDestroyView`.
+* \[ \] Я могу объяснить отличия View Binding от `findViewById`.
+* \[ \] Я понимаю разницу между View Binding и Data Binding.
+* \[ \] Я не переношу сложную логику внутрь XML-макетов.
+* \[ \] Я не обращаюсь к `binding` фрагмента вне жизненного цикла его `View`.
+
+#### Мини-шпаргалка
+
+* **Когда включаем в модуле** — `buildFeatures { viewBinding = true }`
+* **Когда надуваем в `Activity`** — `ActivityMainBinding.inflate(layoutInflater)`
+* **Когда чистим во `Fragment`** — `_binding = null` в `onDestroyView()`
+* **Когда нужен корень макета** — `binding.root`
+* **Когда элемент только в части конфигураций** — проверяем nullable-свойство binding
+
+> **Запомнить:** View Binding даёт безопасный доступ к `View` без ручного `findViewById` и лишней логики в XML, а во `Fragment` требует обязательного обнуления в `onDestroyView()`.
 
 ## 8. RecyclerView Basics {#recyclerview-basics}
 
-RecyclerView — компонент для отображения прокручиваемых списков и сеток с переиспользованием View (recycling). Вместо создания View для каждого элемента списка, RecyclerView создаёт только видимые элементы плюс небольшой буфер, а при прокрутке переиспользует их, подставляя новые данные. Это позволяет отображать списки из тысяч элементов без потери производительности. RecyclerView состоит из нескольких частей: сам RecyclerView, Adapter, ViewHolder и LayoutManager — каждая отвечает за свою задачу.
+`RecyclerView` — основной компонент классической View System для отображения больших, динамических или прокручиваемых списков и сеток. Вместо создания тысяч `View` под каждый элемент данных он работает в связке с адаптером, держателем представлений и менеджером компоновки.
 
-:::cards
-- **RecyclerView** — контейнер со скроллом и пулом переиспользуемых View.
-- **Adapter** — связывает данные со списком и создаёт ViewHolder.
-- **ViewHolder** — хранит ссылки на View одного элемента.
-- **LayoutManager** — располагает элементы (список, сетка, staggered).
-:::
+Понимание архитектуры `RecyclerView` и переиспользования `ViewHolder` критично для плавной прокрутки (`60+ fps`) и экономии памяти на списках любой длины.
 
-> **Ключевая идея:** RecyclerView разделяет «как расположить элементы» (LayoutManager), «как привязать данные» (Adapter) и «как хранить ссылки на View» (ViewHolder). Эта декомпозиция делает список гибким и производительным.
+### RecyclerView {#recyclerview-komponent}
 
-### RecyclerView {#recyclerview-component}
+Сам `RecyclerView` выступает контейнером прокрутки и координатором: он делегирует раскладку элементов `LayoutManager`, получение данных и создание/привязку элементов — `Adapter`, а анимации и переиспользование — внутренним механизмам.
 
-RecyclerView — это ViewGroup с поддержкой скролла, пулом View (RecycledViewPool) и анимациями изменений. Он не знает, как расположить элементы — это задача LayoutManager. По умолчанию RecyclerView не имеет LayoutManager, поэтому без его установки список не отобразится. Минимальная настройка: указать LayoutManager (в XML или коде) и Adapter.
-
-```xml
-<androidx.recyclerview.widget.RecyclerView
-    android:id="@+id/recyclerView"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-```
-
-```kotlin
-val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
-recyclerView.layoutManager = LinearLayoutManager(this)
-recyclerView.adapter = UserAdapter()
-```
-
-Для оптимизации вложенных списков (RecyclerView внутри RecyclerView) используйте общий `RecycledViewPool`. Для фиксированного размера элементов вызовите `setHasFixedSize(true)` — это отключает повторное измерение при изменениях данных.
+`RecyclerView` нужен для эффективного отображения списков и сеток с большим или переменным числом элементов, где создание отдельного `View` под каждый элемент было бы расточительным по памяти и времени. Адаптер (`Adapter`) связывает набор данных с представлениями (решает, сколько элементов, какой тип у строки и как заполнить карточку данными), а `ViewHolder` хранит ссылки на `View` одной строки, чтобы не искать их заново при каждой привязке. `RecyclerView` переиспользует `ViewHolder`, потому что видимая на экране часть списка обычно состоит из десятка-другого элементов, даже если данных тысячи: выходящие за экран держатели возвращаются в пул и переиспользуются для новых строк, избавляя от постоянных аллокаций и вызовов `inflate` во время прокрутки.
 
 ### Adapter {#recyclerview-adapter}
 
-Adapter наследуется от `RecyclerView.Adapter<VH>` и реализует три метода:
-
-- `onCreateViewHolder(parent, viewType)` — создаёт ViewHolder (раздувает layout элемента).
-- `onBindViewHolder(holder, position)` — привязывает данные к ViewHolder по позиции.
-- `getItemCount()` — возвращает количество элементов.
-
-Adapter не хранит данные напрямую (хотя может), лучше передавать список извне. Для разных типов элементов переопределяют `getItemViewType`. Никогда не выполняйте тяжёлую работу в `onBindViewHolder` — он вызывается часто при прокрутке.
-
-```kotlin
-class UserAdapter(
-    private val users: List<User>,
-    private val onClick: (User) -> Unit
-) : RecyclerView.Adapter<UserAdapter.UserViewHolder>() {
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserViewHolder {
-        val binding = ItemUserBinding.inflate(
-            LayoutInflater.from(parent.context), parent, false
-        )
-        return UserViewHolder(binding, onClick)
-    }
-
-    override fun onBindViewHolder(holder: UserViewHolder, position: Int) {
-        holder.bind(users[position])
-    }
-
-    override fun getItemCount(): Int = users.size
-
-    class UserViewHolder(
-        private val binding: ItemUserBinding,
-        private val onClick: (User) -> Unit
-    ) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(user: User) {
-            binding.nameText.text = user.name
-            binding.root.setOnClickListener { onClick(user) }
-        }
-    }
-}
-```
+`RecyclerView.Adapter` реализует базовый контракт между данными и элементами списка: `onCreateViewHolder` создаёт новый `ViewHolder`, `onBindViewHolder` заполняет его данными по позиции, а `getItemCount` возвращает количество элементов.
 
 ### ViewHolder {#recyclerview-viewholder}
 
-ViewHolder хранит ссылки на View элемента списка, чтобы не искать их при каждом bind. В современном коде ViewHolder использует View Binding. ViewHolder создаётся один раз для видимых элементов и переиспользуется при прокрутке — поэтому в нём нельзя хранить состояние, привязанное к конкретному элементу (оно перезапишется при bind). Состояние элемента хранят в данных, а ViewHolder лишь отображает их.
+`RecyclerView.ViewHolder` инкапсулирует корневое представление элемента и ссылки на его дочерние `View` (обычно через binding). Привязка данных к конкретному элементу выносится в метод `bind(item)` внутри `ViewHolder`.
 
-Типичные ошибки: хранить ссылку на данные внутри ViewHolder, забывать очищать слушатели (например, CheckBox) при bind — это приводит к срабатыванию старых обработчиков на переиспользованном View. Всегда сбрасывайте состояние в `bind` перед установкой нового.
+```kotlin
+class TaskViewHolder(
+    private val binding: ItemTaskBinding,
+    private val onItemClick: (TaskUi) -> Unit
+) : RecyclerView.ViewHolder(binding.root) {
+
+    fun bind(item: TaskUi) {
+        binding.titleTextView.text = item.title
+        binding.root.setOnClickListener { onItemClick(item) }
+    }
+}
+```
 
 ### LayoutManager {#recyclerview-layoutmanager}
 
-LayoutManager отвечает за позиционирование элементов и скролл. Основные реализации:
+`LayoutManager` отвечает за измерение и позиционирование элементов внутри `RecyclerView` и задаёт направление прокрутки. Без установленного `LayoutManager` список не сможет корректно расположить элементы на экране.
 
-- `LinearLayoutManager` — вертикальный или горизонтальный список.
-- `GridLayoutManager` — сетка с заданным числом колонок (spanCount).
-- `StaggeredGridLayoutManager` — сетка с элементами разной высоты (masonry).
+### LinearLayoutManager и GridLayoutManager {#recyclerview-linearlayoutmanager-i-gridlayoutmanager}
 
-LayoutManager можно задать в XML через `app:layoutManager` или в коде. GridLayoutManager поддерживает разный span для разных позиций через `SpanSizeLookup` — удобно для заголовков секций во всю ширину.
+`LinearLayoutManager` выстраивает элементы в один вертикальный или горизонтальный ряд — это стандартный выбор для лент новостей, чатов, настроек и списков задач. `GridLayoutManager` размещает элементы в сетке с заданным числом столбцов или строк и подходит для каталогов, галерей и плиток.
 
 ```kotlin
-recyclerView.layoutManager = GridLayoutManager(context, 2).apply {
-    spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-        override fun getSpanSize(position: Int): Int =
-            if (position == 0) 2 else 1
-    }
-}
+binding.tasksRecyclerView.layoutManager = LinearLayoutManager(requireContext())
 ```
 
-### LinearLayoutManager и GridLayoutManager {#recyclerview-linear-grid}
+### Передача списка данных {#recyclerview-peredacha-spiska-dannyh}
 
-`LinearLayoutManager(context, orientation, reverseLayout)` — orientation `VERTICAL`/`HORIZONTAL`, `reverseLayout` переворачивает порядок (полезно для чатов). `GridLayoutManager(context, spanCount)` — сетка; `spanCount` можно менять динамически. Оба поддерживают `scrollToPosition`, `smoothScrollToPosition`, `findFirstVisibleItemPosition` и другие методы для программного управления прокруткой.
+Список передаётся в адаптер из слоя представления или контроллера, когда обновляется состояние экрана. Важно передавать неизменяемый список или новую копию списка при изменении данных, чтобы избежать скрытых мутаций и рассинхронизации состояния.
 
-Частая ошибка — создавать новый LayoutManager при каждом обновлении адаптера; LayoutManager создаётся один раз. Другая — забывать `setHasFixedSize(true)` при фиксированном размере элементов.
+### Обработка нажатий на элементы {#recyclerview-obrabotka-nazhatiy-na-elementy}
 
-### Передача списка данных {#recyclerview-data}
+Обработчик клика лучше передавать в адаптер/ViewHolder как коллбэк (`(TaskUi) -> Unit`), чтобы адаптер оставался переиспользуемым и не знал о навигации, `Fragment` или `Activity`.
 
-Данные передают в адаптер через конструктор или через метод `submitList` (у ListAdapter). При ручном управлении списком обновляют внутренний список и вызывают `notifyDataSetChanged()` или более точные методы: `notifyItemInserted`, `notifyItemRemoved`, `notifyItemChanged`, `notifyItemMoved`. Точные уведомления дают анимации и лучше производительность.
+> [!WARNING]
+> Не храните внутри `ViewHolder` устаревшую ссылку на элемент списка, полученную по `bindingAdapterPosition` вне `bind(item)`, и следите, чтобы слушатели кликов корректно работали с актуальным элементом при переиспользовании держателя.
 
-```kotlin
-fun updateUsers(newUsers: List<User>) {
-    users = newUsers
-    notifyDataSetChanged() // грубо, но работает
-}
-```
+### ListAdapter и DiffUtil (назначение и базовое применение) {#recyclerview-listadapter-i-diffutil}
 
-Лучше использовать `DiffUtil` (через ListAdapter), который сам вычисляет разницу и вызывает точные уведомления. При передаче списка убедитесь, что не мутируете один и тот же список, который уже отображается — это приводит к рассинхрону.
-
-### Обработка нажатий на элементы {#recyclerview-clicks}
-
-Нажатия обрабатывают в ViewHolder, передавая колбэк из адаптера. Используйте `bindingAdapterPosition` (или `absoluteAdapterPosition`) вместо `position` параметра `onBindViewHolder` — позиция может измениться после bind (например, при вставке элемента). Проверяйте, что позиция валидна (`!= RecyclerView.NO_POSITION`).
+`ListAdapter` — надстройка над `RecyclerView.Adapter`, которая работает с `DiffUtil.ItemCallback` и асинхронно вычисляет разницу между старым и новым списком в фоне. Вместо грубого `notifyDataSetChanged()`, который перерисовывает весь список без понимания изменений, `DiffUtil` определяет, какие элементы добавлены, удалены, перемещены или изменились.
 
 ```kotlin
-binding.root.setOnClickListener {
-    val pos = bindingAdapterPosition
-    if (pos != RecyclerView.NO_POSITION) onClick(users[pos])
-}
-```
-
-Для долгих нажатий используйте `setOnLongClickListener`. Для нажатий на отдельные элементы внутри item (кнопка «удалить») ставьте слушатель в `bind` и передавайте событие через отдельный колбэк. Избегайте создания анонимных слушателей в `onBindViewHolder` без очистки — это может привести к утечкам и срабатыванию старых обработчиков.
-
-### ListAdapter и DiffUtil {#recyclerview-listadapter-diffutil}
-
-`ListAdapter` — подкласс RecyclerView.Adapter, работающий со списком через `submitList`. Он использует `DiffUtil` для вычисления разницы между старым и новым списком в фоновом потоке (через AsyncListDiffer) и автоматически вызывает точные уведомления с анимациями. Для этого нужно реализовать `DiffUtil.ItemCallback<T>` с двумя методами: `areItemsTheSame` (сравнение по id) и `areContentsTheSame` (сравнение содержимого).
-
-```kotlin
-class UserAdapter : ListAdapter<User, UserAdapter.UserViewHolder>(DIFF_CALLBACK) {
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserViewHolder {
-        val binding = ItemUserBinding.inflate(
-            LayoutInflater.from(parent.context), parent, false
-        )
-        return UserViewHolder(binding)
+class TaskDiffCallback : DiffUtil.ItemCallback<TaskUi>() {
+    override fun areItemsTheSame(oldItem: TaskUi, newItem: TaskUi): Boolean {
+        return oldItem.id == newItem.id
     }
 
-    override fun onBindViewHolder(holder: UserViewHolder, position: Int) {
+    override fun areContentsTheSame(oldItem: TaskUi, newItem: TaskUi): Boolean {
+        return oldItem == newItem
+    }
+}
+
+class TaskListAdapter(
+    private val onItemClick: (TaskUi) -> Unit
+) : ListAdapter<TaskUi, TaskViewHolder>(TaskDiffCallback()) {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val binding = ItemTaskBinding.inflate(inflater, parent, false)
+        return TaskViewHolder(binding, onItemClick)
+    }
+
+    override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
         holder.bind(getItem(position))
     }
-
-    class UserViewHolder(private val binding: ItemUserBinding) :
-        RecyclerView.ViewHolder(binding.root) {
-        fun bind(user: User) {
-            binding.nameText.text = user.name
-        }
-    }
-
-    companion object {
-        val DIFF_CALLBACK = object : DiffUtil.ItemCallback<User>() {
-            override fun areItemsTheSame(oldItem: User, newItem: User): Boolean =
-                oldItem.id == newItem.id
-
-            override fun areContentsTheSame(oldItem: User, newItem: User): Boolean =
-                oldItem == newItem
-        }
-    }
 }
-
-// использование
-adapter.submitList(newUsers)
 ```
 
-ListAdapter предпочтительнее ручного управления: меньше кода, правильные анимации, нет ошибок с индексами. `submitList` с тем же списком (по ссылке) ничего не сделает — передавайте новый список.
+Для обновления списка достаточно вызвать `adapter.submitList(newItems)`.
 
-### Сравнение с LazyColumn (Jetpack Compose) {#recyclerview-vs-lazycolumn}
+| Подход | Как работает | Когда применять |
+| :--- | :--- | :--- |
+| `LinearLayoutManager` | Линейный список по вертикали/горизонтали | Ленты, списки записей, меню |
+| `GridLayoutManager` | Сетка с заданным числом колонок/строк | Галереи, каталоги карточек |
+| `ListAdapter` + `DiffUtil` | Точечное сравнение списков и анимации изменений | Динамические списки с добавлением/удалением/обновлением |
 
-LazyColumn — аналог RecyclerView в Jetpack Compose: ленивый список с переиспользованием (composition) элементов. Сравнение:
+:::cards
 
-- API: RecyclerView требует Adapter/ViewHolder/LayoutManager и XML-разметку элемента; LazyColumn — декларативный: `LazyColumn { items(list) { Item(it) } }`. Меньше шаблонного кода.
-- Состояние: в RecyclerView состояние элемента хранится в данных и вручную синхронизируется; в Compose состояние — часть composable, управляется через `remember`/state hoisting.
-- Ключи: RecyclerView использует `getItemId`/DiffUtil; LazyColumn — параметр `key` в `items`, что даёт стабильную идентификацию без DiffUtil.
-- Анимации: RecyclerView — `DefaultItemAnimator` и ручные уведомления; LazyColumn — `Modifier.animateItem()` (в новых версиях) и автоматические анимации.
-- Производительность: оба переиспользуют элементы; RecyclerView чуть эффективнее на очень больших списках и сложных item-типах, Compose проще в поддержке.
-- Взаимодействие: RecyclerView живёт в View-системе и легко встраивается в старый код; LazyColumn — в Compose, но может быть встроен в XML через `ComposeView`.
+* **Переиспользование вместо создания заново**
+  * `ViewHolder` удерживает ссылки на `View` и повторно используется при прокрутке.
+  * Снижает нагрузку на память и сборщик мусора.
+* **Разделение ответственности**
+  * `LayoutManager` отвечает за раскладку, `Adapter` — за данные и привязку.
+  * Коллбэки кликов выносят действие наружу из адаптера.
+* **Точечные обновления через `DiffUtil`**
+  * `areItemsTheSame` сверяет уникальный ID, `areContentsTheSame` — содержимое.
+  * `submitList` обновляет список аккуратно и предсказуемо.
+:::
 
-Рекомендация: новые экраны на Compose — LazyColumn; поддержка legacy и сложные списки с кастомными LayoutManager — RecyclerView. Обе технологии стоит знать, так как в реальных проектах они сосуществуют.
+### Практика
 
-**Самопроверка:**
-- [ ] За что отвечает каждый из компонентов RecyclerView?
-- [ ] Почему нельзя хранить состояние элемента в ViewHolder?
-- [ ] Чем `bindingAdapterPosition` лучше параметра `position`?
-- [ ] Какие методы DiffUtil.ItemCallback нужно реализовать?
-- [ ] Когда выбрать LazyColumn вместо RecyclerView?
+1. Создайте макет строки `item_note.xml` с заголовком и текстом заметки и подключите View Binding.
+2. Реализуйте `ListAdapter` с `DiffUtil.ItemCallback` для списка заметок и обработкой клика по строке.
+3. Подключите вертикальный `LinearLayoutManager` и проверьте обновление списка через `submitList`.
+4. Переключите менеджер компоновки на `GridLayoutManager` с двумя колонками и сравните отображение.
+5. Проверьте поведение списка при добавлении нового элемента в начало и удалении элемента из середины.
 
+### Самопроверка
+
+* \[ \] Я понимаю, зачем нужен `RecyclerView` и какова роль `Adapter` и `ViewHolder`.
+* \[ \] Я могу объяснить, почему `RecyclerView` переиспользует `ViewHolder`.
+* \[ \] Я умею настраивать `LinearLayoutManager` и `GridLayoutManager`.
+* \[ \] Я передаю обработчик нажатий на элемент через коллбэк, а не зашиваю навигацию в адаптер.
+* \[ \] Я понимаю разницу между проверкой идентичности (`areItemsTheSame`) и содержимого (`areContentsTheSame`) в `DiffUtil`.
+* \[ \] Я использую `submitList` для обновления данных в `ListAdapter`.
+* \[ \] Я избегаю `notifyDataSetChanged()` там, где уместен точечный diff.
+* \[ \] Я слежу за тем, чтобы в `bind(item)` сбрасывались или перезаписывались все зависимые состояния строки.
+
+#### Мини-шпаргалка
+
+* **Когда задаём линейный список** — `recyclerView.layoutManager = LinearLayoutManager(context)`
+* **Когда задаём сетку** — `recyclerView.layoutManager = GridLayoutManager(context, 2)`
+* **Когда сверяем ID элемента** — `oldItem.id == newItem.id`
+* **Когда сверяем содержимое** — `oldItem == newItem`
+* **Когда отдаём новый список** — `adapter.submitList(updatedList)`
+
+> **Запомнить:** `RecyclerView` остаётся быстрым за счёт связки `LayoutManager`, `Adapter` и переиспользуемых `ViewHolder`, а `ListAdapter` с `DiffUtil` помогает обновлять списки без лишней перерисовки.
 
 ## 9. Styles, Themes и Material 3 {#styles-themes-i-material-3}
 
-Styles и Themes — это механизм единого оформления Android-приложения. Style описывает набор атрибутов для одного View или группы однотипных View: цвет текста, размер, отступы, фон, скругление. Theme — это глобальный набор атрибутов, который применяется ко всему приложению или отдельной Activity и из которого View'ы наследуют значения по умолчанию. Без стилей и тем каждый экран пришлось бы оформлять вручную, а смена брендинга превратилась бы в поиск по всем XML-файлам. Стили и темы делают оформление централизованным, переиспользуемым и адаптивным к светлой/тёмной теме и динамическим цветам.
+Стили, темы и Material 3 позволяют задавать единый визуальный язык приложения: цвета, типографику, формы, отступы и поведение компонентов. Вместо ручного дублирования атрибутов в десятках макетов вы управляете оформлением централизованно.
 
-:::cards
-- **Style** — набор атрибутов для конкретного View или группы однотипных компонентов.
-- **Theme** — глобальная палитра и типографика, применяемая ко всему приложению или Activity.
-- **Наследование** — стили и темы строятся на основе родительских, переопределяя только нужное.
-- **Material 3** — современная дизайн-система Google с динамическими цветами и токенами.
-:::
-
-> **Ключевая идея:** Style оформляет один компонент, Theme оформляет всё приложение. Theme attributes (`?attr/...`) — это «переменные» темы, которые View читают во время отрисовки, поэтому они автоматически подстраиваются под светлую/тёмную тему и Dynamic Color.
+Понимание разницы между стилем и темой, а также принципов Material 3 и динамических цветов помогает поддерживать согласованный интерфейс в светлой и тёмной темах.
 
 ### Styles и Themes {#styles-i-themes}
 
-Style объявляется в `res/values/styles.xml` (или `themes.xml`) как ресурс `<style name="...">`. Внутри перечисляются атрибуты `<item name="android:textSize">16sp</item>`. Style применяется к View через атрибут `style="@style/MyStyle"`. Theme — это тоже style, но с именем, начинающимся с `Theme.` (например, `Theme.MyApp`), и он назначается в манифесте: `android:theme="@style/Theme.MyApp"` для application или activity.
-
-Разница в том, что style применяется точечно к конкретному View, а theme — глобально и определяет значения по умолчанию для всех View. Например, theme задаёт `colorPrimary`, и все MaterialButton'ы в приложении автоматически используют этот цвет, если их style не переопределяет. Theme также задаёт `textAppearance` по умолчанию, `windowBackground`, `statusBarColor` и другие атрибуты окна.
+Стиль (`<style>`) — это набор атрибутов оформления, который применяется к конкретному элементу или группе элементов (например, к кнопке или текстовому полю). Тема (`<style>`) — это тоже ресурс стиля, но применяется ко всей `Activity`, приложению или поддереву экрана и задаёт значения тематических атрибутов (`?attr/...`), на которые опираются компоненты и стили.
 
 ### Наследование стилей {#nasledovanie-stiley}
 
-Стили поддерживают наследование. Явное наследование: `<style name="TitleText" parent="TextAppearance.Material3.TitleLarge">`. Неявное: если имя стиля содержит точку, например `TextAppearance.MyApp.Title`, Android ищет родителя `TextAppearance.MyApp` и далее `TextAppearance`. Это удобно для группировки: `Widget.MyApp.Button`, `Widget.MyApp.Button.Primary`.
+Стили поддерживают наследование, чтобы расширять базовое оформление без копирования всех свойств. В XML наследование задаётся через атрибут `parent` (для внешних/системных/Material-стилей) или через точечную нотацию имени (`ParentStyle.ChildStyle` для собственных стилей в том же модуле).
 
-Наследование позволяет переопределять только нужные атрибуты, не дублируя остальные. При переходе на Material 3 большинство стилей наследуются от готовых `TextAppearance.Material3.*` и `Widget.Material3.*`, что даёт консистентный вид и автоматически поддерживает Dynamic Color и тёмную тему.
+```xml
+<style name="Theme.App.Base" parent="Theme.Material3.DayNight.NoActionBar">
+    <item name="colorPrimary">@color/brand_primary</item>
+</style>
+```
+
+Аккуратное наследование упрощает поддержку: изменение базового стиля автоматически отражается на производных вариантах.
 
 ### Цветовые и типографические ресурсы {#cvetovye-i-tipograficheskie-resursy}
 
-Цвета хранятся в `res/values/colors.xml` как `<color name="primary">#6750A4</color>`. В Material 3 цвета организованы в роли: primary, onPrimary, primaryContainer, onPrimaryContainer, secondary, tertiary, error, background, surface и т.д. Эти роли описаны в теме и используются через `?attr/colorPrimary`. Роли `on*` обозначают цвет текста/иконок на фоне соответствующего цвета, что гарантирует контраст.
+Цвета выносятся в `res/values/colors.xml` (и переопределяются в квалификаторах вроде `values-night/colors.xml`), а текстовые стили и типографика — в стили или типографическую шкалу. Это разделяет палитру бренда и конкретные места её применения.
 
-Типографика задаётся в `res/values/styles.xml` через `TextAppearance`: размер, вес, межстрочный интервал, регистр. Material 3 предоставляет готовую шкалу: displayLarge/medium/small, headline, title, body, label — каждая с large/medium/small. Использование готовой шкалы гарантирует консистентность и доступность (масштабирование шрифтов), а также правильные отступы и высоту строк.
+### Material 3 (Material Design 3) {#material-3-material-design-3}
 
-### Material 3 {#material-3}
-
-Material Design 3 (Material You) — текущая дизайн-система Google. Отличия от Material 2: динамические цвета, обновлённые компоненты (MaterialButton, TopAppBar, NavigationBar), скруглённые формы, новые токены. В Android Material 3 подключается зависимостью `com.google.android.material:material:1.12.x` и использованием темы `Theme.Material3.*`.
-
-Ключевые компоненты: MaterialButton (вместо Button), TextInputLayout/TextInputEditText (вместо EditText), TopAppBar, NavigationBar, Card, Chip, FloatingActionButton. Они автоматически читают цветовые роли из темы и поддерживают состояния (pressed, focused, disabled, error). Переход с Material 2 на Material 3 требует замены тем и компонентов, но даёт современный вид и Dynamic Color.
+Material 3 — актуальная система дизайна от Google с обновлёнными цветовыми ролями (`colorPrimary`, `colorOnPrimary`, `colorSurface`, `colorSurfaceContainer`, `colorOnSurfaceVariant` и др.), типографической шкалой и компонентами. Она помогает выстраивать контрастные и выразительные интерфейсы с поддержкой современных возможностей платформы.
 
 ### Dynamic Color (Material You) {#dynamic-color-material-you}
 
-Dynamic Color — возможность генерировать палитру приложения из обоев пользователя (Android 12+). Включается одной строкой в `Application.onCreate()`: `DynamicColors.applyToActivitiesIfAvailable(this)`. После этого `colorPrimary` и другие роли будут вычислены из обоев, и приложение визуально сольётся с системой.
-
-Требования: Material 3 theme, minSdk 31 для полной поддержки (на более старых версиях используется статическая палитра). Рекомендуется предусмотреть fallback-палитру в теме для устройств без Dynamic Color, чтобы приложение выглядело корректно везде. Dynamic Color не должен ломать читаемость: роли `on*` подбираются автоматически с учётом контраста.
-
-### Светлая и тёмная тема DayNight {#svetlaya-i-temnaya-tema-daynight}
-
-DayNight — тема, автоматически переключающаяся между светлой и тёмной версией в зависимости от системной настройки. Используется `Theme.Material3.DayNight.NoActionBar` (или `.Light`/`.Dark` для фиксированного варианта). Цветовые роли в dark-версии переопределяются в `res/values-night/colors.xml` или через квалификатор `night` для любых ресурсов.
-
-Пользователь может принудительно выбрать тему через `AppCompatDelegate.setDefaultNightMode(MODE_NIGHT_YES/NO/FOLLOW_SYSTEM)`. Важно: при смене темы Activity пересоздаётся (configuration change), поэтому состояние должно сохраняться через ViewModel/SavedStateHandle, а не в View.
-
-### MaterialButton и TextInputLayout {#materialbutton-i-textinputlayout}
-
-MaterialButton заменяет обычный Button: поддерживает `app:cornerRadius`, `app:icon`, стили filled/outlined/text, состояния. TextInputLayout оборачивает TextInputEditText и добавляет плавающую подсказку (hint), счётчик символов, иконки и отображение ошибок через свойство `error`.
-
-```xml
-<com.google.android.material.button.MaterialButton
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:text="Отправить"
-    app:cornerRadius="12dp" />
-
-<com.google.android.material.textfield.TextInputLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    app:errorEnabled="true">
-
-    <com.google.android.material.textfield.TextInputEditText
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Email" />
-</com.google.android.material.textfield.TextInputLayout>
-```
-
-### Использование theme attributes {#ispolzovanie-theme-attributes}
-
-Theme attributes — это ссылки на значения из текущей темы: `?attr/colorPrimary`, `?attr/colorOnSurface`, `?textAppearanceTitleLarge`. Они предпочтительнее жёстко заданных цветов, потому что автоматически подстраиваются под светлую/тёмную тему и Dynamic Color. Используйте `android:textColor="?attr/colorOnSurface"` вместо `@color/black`. Для текста лучше использовать `android:textAppearance="?attr/textAppearanceBodyLarge"`.
-
-### Отличие style от theme {#otlichie-style-ot-theme}
-
-Style применяется к одному View через `style="..."` и переопределяет конкретные атрибуты. Theme применяется глобально и задаёт значения по умолчанию и цветовые роли. Style может наследовать от theme attributes. Практическое правило: если атрибут должен меняться в зависимости от темы — используйте theme attribute; если это одноразовое оформление конкретного компонента — style. Theme задаёт «что», style — «как именно этот View отличается от дефолта».
-
-**Типичные ошибки:**
-- Жёстко задавать цвета (`@color/black`) вместо theme attributes — ломает тёмную тему и Dynamic Color.
-- Смешивать Material 2 и Material 3 компоненты в одном экране — визуальная несогласованность.
-- Забывать fallback-палитру при использовании Dynamic Color — на старых устройствах приложение выглядит «голым».
-- Использовать `Theme.MaterialComponents` вместо `Theme.Material3` — теряются новые токены.
-- Переопределять theme attributes в style без необходимости — теряется консистентность.
-
-**Короткая самопроверка:**
-- [ ] Умею создать theme и назначить её в манифесте.
-- [ ] Понимаю разницу между style и theme.
-- [ ] Знаю, как включить Dynamic Color.
-- [ ] Умею использовать DayNight theme.
-- [ ] Использую theme attributes вместо жёстких цветов.
-
-
-## 10. Размеры и Accessibility {#razmery-i-accessibility}
-
-Размеры и доступность — основа адаптивного интерфейса. Приложение должно корректно выглядеть на разных экранах и плотностях, а также быть usable для людей с ограниченными возможностями (TalkBack, крупный шрифт, высокий контраст). Игнорирование этих аспектов приводит к обрезанному тексту, нечитаемым мелким элементам и недоступности для части пользователей.
-
-:::cards
-- **dp/sp** — единицы, независимые от плотности экрана.
-- **dimens** — централизованное хранение размеров.
-- **contentDescription** — текстовое описание для TalkBack.
-- **Touch targets** — минимальный размер кликабельной области.
-:::
-
-> **Ключевая идея:** Размеры задавайте в dp/sp и храните в dimens.xml, а текстовые элементы всегда снабжайте contentDescription — это минимум доступности.
-
-### px, dp и sp {#px-dp-i-sp}
-
-px (pixels) — физические пиксели экрана, зависят от плотности. dp (density-independent pixels) — абстрактная единица, привязанная к плотности 160 dpi: на экране 320 dpi 1 dp = 2 px. sp (scale-independent pixels) — как dp, но учитывает пользовательский масштаб шрифта. Правило: размеры View и отступы — в dp, размеры текста — в sp. Использование px приводит к тому, что на разных устройствах элементы выглядят по-разному.
-
-### Density и Display Metrics {#density-i-display-metrics}
-
-Density — количество пикселей на дюйм (dpi). Android классифицирует устройства: ldpi, mdpi, hdpi, xhdpi, xxhdpi, xxxhdpi. DisplayMetrics содержит `density` (множитель: mdpi=1.0, hdpi=1.5, xhdpi=2.0) и `scaledDensity` (для sp). В коде конвертацию выполняют через `TypedValue.applyDimension` или готовые extension-функции. Не храните пиксельные значения в коде — они не переносимы.
+Dynamic Color формирует палитру темы на основе обоев пользователя (на поддерживаемых версиях Android), подстраивая акценты и поверхности под персональный стиль устройства. В приложении его можно подключить через `DynamicColors.applyToActivitiesIfAvailable(application)` (или соответствующие API в Compose).
 
 ```kotlin
-val px = TypedValue.applyDimension(
-    TypedValue.COMPLEX_UNIT_DIP, 16f, resources.displayMetrics
-)
-```
-
-### Использование dimens resources {#ispolzovanie-dimens-resources}
-
-Размеры хранятся в `res/values/dimens.xml`: `<dimen name="spacing_medium">16dp</dimen>`. Это позволяет менять размеры в одном месте и использовать квалификаторы (`values-sw600dp`) для разных экранов. Обращение в XML: `@dimen/spacing_medium`, в коде: `resources.getDimensionPixelSize(R.dimen.spacing_medium)`. Важно: `getDimension` возвращает float в px, `getDimensionPixelSize` — int в px с округлением.
-
-### Разные размеры и плотности экранов {#raznye-razmery-i-plotnosti-ekranov}
-
-Android-устройства имеют разные размеры экранов (small, normal, large, xlarge) и плотности. Используйте квалификаторы ресурсов: `values-w600dp` для планшетов, `values-land` для альбомной ориентации. ConstraintLayout и гибкие размеры (`0dp` = match constraints) помогают адаптироваться. Избегайте жёстких размеров для контейнеров — используйте `wrap_content`/`match_parent` и веса.
-
-### contentDescription {#contentdescription}
-
-`contentDescription` — текстовое описание View для TalkBack. Обязателен для ImageView, ImageButton, иконок без текста. Для декоративных элементов укажите `android:contentDescription="@null"` или `importantForAccessibility="no"`, чтобы TalkBack их пропускал. Описания должны быть осмысленными («Фото профиля», а не «Картинка») и локализованы через strings.xml.
-
-### Touch target size {#touch-target-size}
-
-Минимальный размер кликабельной области — 48dp (рекомендация Material). Если визуальный элемент меньше (например, иконка 24dp), увеличьте touch target через padding или `minWidth`/`minHeight`. Проверяйте с помощью Layout Inspector или инструмента Accessibility Scanner. Маленькие touch targets — частая причина промахов и неудобства, особенно для пользователей с моторными ограничениями.
-
-### Базовое понимание TalkBack {#bazovoe-ponimanie-talkback}
-
-TalkBack — экранный диктор Android, озвучивающий UI для слабовидящих пользователей. Он навигирует по фокусируемым элементам и читает их contentDescription/текст. Для поддержки TalkBack: логичный порядок фокуса, осмысленные описания, группировка связанных элементов через `android:screenReaderFocusable` и `accessibilityTraversalBefore/After`. Тестируйте приложение с включённым TalkBack на реальном устройстве.
-
-### Поддержка системного масштабирования шрифта {#podderzhka-sistemnogo-masshtabirovaniya-shrifta}
-
-Пользователь может увеличить размер шрифта в системных настройках. Используйте sp для текста и избегайте жёстких высот контейнеров, которые обрежут увеличенный текст. Проверяйте UI при максимальном масштабе шрифта. Для критически важных элементов (кнопки) можно использовать `android:autoSizeTextType`, чтобы текст подбирал размер под контейнер, но лучше адаптировать layout.
-
-Дополнительно стоит помнить, что доступность — это не только TalkBack и шрифты. Цветовой контраст должен соответствовать рекомендациям WCAG (минимум 4.5:1 для обычного текста). Используйте theme attributes, которые уже подобраны с учётом контраста, и проверяйте контраст через Accessibility Scanner. Группируйте связанные элементы с помощью `android:screenReaderFocusable` и `android:focusable`, чтобы TalkBack не читал каждый элемент по отдельности, а воспринимал логические блоки. Для сложных компонентов (кастомные View) реализуйте `AccessibilityNodeInfo` и семантику. Тестируйте на реальных устройствах с включённым TalkBack, а не только в эмуляторе: поведение может отличаться.
-
-При работе с разными плотностями экранов помните, что ресурсы квалификаторов (`drawable-xhdpi`, `values-sw600dp`) выбираются системой автоматически. Не создавайте отдельные layout'ы для каждой плотности — используйте гибкие размеры и один layout с квалификаторами размеров. Для иконок используйте векторные drawable (VectorDrawable): они масштабируются без потери качества и не требуют наборов под каждую плотность. Это экономит размер APK и упрощает поддержку.
-
-**Типичные ошибки:**
-- Использование px вместо dp/sp — разный вид на разных устройствах.
-- Хранение размеров прямо в разметке вместо dimens.xml — сложно поддерживать.
-- Отсутствие contentDescription у иконок — TalkBack читает «Кнопка» без смысла.
-- Touch targets меньше 48dp — неудобно и недоступно.
-- Жёсткие высоты контейнеров, обрезающие увеличенный шрифт.
-
-**Короткая самопроверка:**
-- [ ] Умею конвертировать dp в px и обратно.
-- [ ] Храню размеры в dimens.xml.
-- [ ] Добавляю contentDescription к иконкам.
-- [ ] Обеспечиваю touch targets не меньше 48dp.
-- [ ] Тестирую UI с увеличенным шрифтом.
-
-
-## 11. Jetpack Compose Basics {#jetpack-compose-basics}
-
-Jetpack Compose — современный декларативный UI-фреймворк для Android. Вместо XML-разметки и ручного обновления View вы описываете, как интерфейс должен выглядеть при данном состоянии, а Compose сам перерисовывает изменённые части. Это уменьшает boilerplate, устраняет findViewById и делает UI предсказуемым. Compose совместим с существующим View-кодом: его можно внедрять постепенно через ComposeView.
-
-:::cards
-- **Декларативность** — UI описывается как функция от состояния.
-- **Composable** — функция, помеченная @Composable, описывающая часть интерфейса.
-- **State** — изменение состояния автоматически вызывает перерисовку.
-- **Interoperability** — Compose работает рядом с XML через ComposeView.
-:::
-
-> **Ключевая идея:** В Compose UI — это функция от состояния. Изменилось состояние — Compose сам перерисует нужные части. Никакого findViewById и ручного обновления View.
-
-### @Composable и composable-функции {#composable-i-composable-funkcii}
-
-Функция, помеченная `@Composable`, описывает часть интерфейса и может вызывать другие composable-функции. Она не возвращает View, а описывает «что нарисовать». Composable-функции должны быть быстрыми, идемпотентными и без побочных эффектов (side effects выносят в отдельные механизмы). Имена composable-функций пишут с заглавной буквы, как существительные.
-
-```kotlin
-@Composable
-fun Greeting(name: String) {
-    Text(text = "Привет, $name")
-}
-```
-
-### Column, Row, Box {#column-row-box}
-
-Базовые контейнеры: Column — вертикальный стек, Row — горизонтальный, Box — наложение элементов друг на друга (как FrameLayout). Они принимают `modifier` и параметры выравнивания (`horizontalAlignment`, `verticalArrangement`). Вложенность контейнеров заменяет вложенность ViewGroup, но благодаря декларативности код читается линейно.
-
-```kotlin
-Column(
-    modifier = Modifier.fillMaxSize(),
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally
-) {
-    Text("Заголовок")
-    Button(onClick = {}) { Text("OK") }
-}
-```
-
-### Modifier и порядок модификаторов {#modifier-i-poryadok-modifikatorov}
-
-`Modifier` — цепочка модификаций: размер, отступы, фон, кликабельность, скролл. Порядок модификаторов важен: они применяются слева направо, каждый оборачивает результат предыдущего. Например, `Modifier.padding(8.dp).clickable {}` — отступ внутри кликабельной области; `Modifier.clickable {}.padding(8.dp)` — кликабельна только область после отступа. Правило: сначала размер/отступы, потом визуальные эффекты, потом взаимодействие — но всегда думайте о том, что должно быть кликабельным.
-
-### Text, Button, Image, TextField {#text-button-image-textfield}
-
-Базовые компоненты: `Text` отображает текст, `Button` — кликабельную кнопку со слотом для содержимого, `Image` — изображение (painter), `TextField`/`OutlinedTextField` — поле ввода. TextField управляется состоянием: значение и обработчик изменения передаются явно (`value`, `onValueChange`), что делает компонент stateless и предсказуемым.
-
-```kotlin
-var name by remember { mutableStateOf("") }
-OutlinedTextField(
-    value = name,
-    onValueChange = { name = it },
-    label = { Text("Имя") }
-)
-```
-
-### LazyColumn и items {#lazycolumn-i-items}
-
-`LazyColumn` — ленивый вертикальный список, аналог RecyclerView: создаёт элементы только для видимой части экрана. Внутри используется DSL: `items(list) { item -> ... }`. Для больших списков это эффективнее, чем Column с forEach. Поддерживает `itemsIndexed`, ключи для стабильности и анимации.
-
-```kotlin
-LazyColumn {
-    items(users) { user ->
-        Text(user.name)
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        DynamicColors.applyToActivitiesIfAvailable(this)
     }
 }
 ```
 
-### remember и mutableStateOf {#remember-i-mutablestateof}
+Проверяйте контраст текста и читаемость элементов при включённых динамических цветах, особенно поверх картинок и полупрозрачных слоёв.
 
-`remember { mutableStateOf(initial) }` создаёт состояние, которое переживает рекомпозицию (перерисовку) функции. `mutableStateOf` — наблюдаемый контейнер; при изменении `.value` Compose автоматически перерисовывает зависимые части. Делегат `by` позволяет обращаться к значению как к обычной переменной. `remember` хранит значение пока composable находится в композиции; при уходе со экрана состояние теряется (для долгоживущего состояния используют ViewModel).
+### Светлая и тёмная тема (DayNight) {#svetlaya-i-temnaya-tema-daynight}
 
-### @Preview {#preview}
+Использование родительских тем с `DayNight` позволяет переключаться между светлым и тёмным оформлением в зависимости от системной настройки пользователя или выбранного режима в приложении (`AppCompatDelegate.setDefaultNightMode`).
 
-`@Preview` позволяет видеть composable в Android Studio без запуска на устройстве. Можно указать тему, размер экрана, локаль, шрифт. Превью — это только инструмент разработки, в рантайме не участвует. Для динамических данных создают превью с фейковыми данными.
+> [!TIP]
+> В тёмной теме избегайте чисто чёрного (`#000000`) и чисто белого (`#FFFFFF`) фона/текста в больших объёмах, если это вызывает резкий контраст и ореолы; опирайтесь на ролевые цвета поверхностей и текста из Material 3.
+
+### MaterialButton и TextInputLayout {#materialbutton-i-textinputlayout}
+
+Компоненты Material 3 (`MaterialButton`, `TextInputLayout` и другие) автоматически считывают атрибуты текущей темы (`?attr/...`). Благодаря этому смена палитры или переход на тёмную тему меняют внешний вид кнопок и полей ввода согласованно.
+
+### Использование theme attributes {#ispolzovanie-theme-attributes}
+
+Обращение к атрибутам темы через `?attr/...` делает разметку и стили гибкими: один и тот же макет может корректно выглядеть в разных темах или экранах без дублирования XML-файлов.
+
+```xml
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="?attr/colorSurfaceContainer"
+    android:textColor="?attr/colorOnSurface" />
+```
+
+### Отличие style от theme {#otlichie-style-ot-theme}
+
+Главное отличие в области применения и наборе доступных атрибутов: **style** задаёт оформление отдельного элемента (`View` или компонента) и применяется точечно через `style="..."`, а **theme** задаёт контекст оформления для всей `Activity` или приложения и определяет значения тематических атрибутов (`?attr/...`), которые могут читать разные элементы и стили.
+
+> [!IMPORTANT]
+> Не путайте атрибут `style="..."` у конкретного `View` с темой `Activity`/приложения (`android:theme="..."`): тема задаёт среду и значения `?attr/...`, а стиль настраивает конкретный виджет.
+
+| Аспект | Style | Theme |
+| :--- | :--- | :--- |
+| Область действия | Конкретный `View` / компонент | Вся `Activity`, окно или приложение |
+| Способ подключения | `style="@style/..."` в XML | `android:theme="@style/..."` или `setTheme(...)` |
+| Роль в системе | Настраивает свойства элемента | Задаёт значения `?attr/...` для иерархии |
+
+:::cards
+
+* **Единая система Material 3**
+  * Используйте ролевые цвета (`colorPrimary`, `colorSurface`, `colorOnSurface`).
+  * Сохраняйте согласованность между компонентами.
+* **Поддержка `DayNight` и Dynamic Color**
+  * Проверяйте экраны в светлой и тёмной темах.
+  * Учитывайте адаптацию палитры под настройки пользователя.
+* **Разделение `style` и `theme`**
+  * Стили — для конкретных элементов, темы — для контекста экрана и приложения.
+  * Опирайтесь на `?attr/...` вместо жёстких значений.
+:::
+
+### Практика
+
+1. Настройте тему приложения на базе `Theme.Material3.DayNight.NoActionBar` и определите базовые ролевые цвета.
+2. Создайте собственный стиль кнопки и стиль текстового поля с наследованием от стилей Material 3.
+3. Подключите `DynamicColors.applyToActivitiesIfAvailable(this)` в `Application` и проверьте работу экрана.
+4. Переключите тему устройства между светлой и тёмной и убедитесь, что текст и границы остаются читаемыми.
+5. Сравните на практике эффект от изменения атрибута в `style` элемента и в `theme` активности.
+
+### Самопроверка
+
+* \[ \] Я понимаю разницу между `style` и `theme`.
+* \[ \] Я умею наследовать стили через `parent` и точечную нотацию.
+* \[ \] Я использую ролевые цвета Material 3 и атрибуты темы (`?attr/...`).
+* \[ \] Я знаю, как работает Dynamic Color и зачем проверять контраст.
+* \[ \] Я проверяю экраны в светлой и тёмной темах (`DayNight`).
+* \[ \] Я выношу цвета и стили в соответствующие ресурсы вместо дублирования.
+* \[ \] Я понимаю, как компоненты вроде `MaterialButton` и `TextInputLayout` берут значения из темы.
+* \[ \] Я избегаю жёстких цветов там, где они ломают тёмную тему.
+
+#### Мини-шпаргалка
+
+* **Когда задаём цвет из темы** — `android:textColor="?attr/colorOnSurface"`
+* **Когда наследуем стиль M3** — `parent="Widget.Material3.Button"`
+* **Когда включаем Dynamic Color** — `DynamicColors.applyToActivitiesIfAvailable(this)`
+* **Когда используем DayNight** — `parent="Theme.Material3.DayNight.NoActionBar"`
+* **Когда применяем стиль к View** — `style="@style/Widget.App.Button"`
+
+> **Запомнить:** `Theme` задаёт общую среду и значения `?attr/...` для экрана или приложения, а `Style` оформляет конкретный компонент в рамках этой среды.
+
+## 10. Размеры и Accessibility {#razmery-i-accessibility}
+
+Интерфейс Android запускается на смартфонах разных диагоналей, планшетах, складных устройствах и экранах с нестандартными пропорциями, а также используется людьми с разными зрительными, моторными и когнитивными потребностями. Грамотная работа с единицами измерения, адаптивностью и доступностью делает приложение пригодным для всех пользователей.
+
+Нарушение этих правил приводит к обрезанному тексту, мелким кнопкам, нечитаемым надписям при крупном шрифте и недоступным элементам для экранных читалок.
+
+### px, dp и sp {#razmery-i-accessibility-px-dp-i-sp}
+
+* `px` (пиксель) — физическая точка матрицы экрана; напрямую использовать `px` в разметке почти никогда не стоит, так как на экранах с разной плотностью один и тот же `px` будет иметь разный физический размер.
+* `dp` (density-independent pixel) — виртуальная единица, нормализованная относительно `160 dpi` (`1dp = 1px` на экране `160 dpi`), чтобы размеры и отступы выглядели сопоставимо по физическому размеру на разных экранах.
+* `sp` (scale-independent pixel) — единица для размеров шрифта, похожая на `dp`, но дополнительно учитывающая пользовательский коэффициент масштабирования текста в системе.
+
+### Density и Display Metrics {#razmery-i-accessibility-density-i-display-metrics}
+
+Плотность экрана (`density` / `dpi`) показывает, сколько физических пикселей приходится на дюйм экрана. `DisplayMetrics` и конфигурация ресурсов позволяют узнать актуальные метрики экрана и плотность, чтобы корректно рассчитывать размеры и адаптивные пороги.
+
+### Использование dimens resources {#razmery-i-accessibility-ispolzovanie-dimens-resources}
+
+Размеры, отступы и радиусы выносят в `res/values/dimens.xml` (и при необходимости переопределяют в квалификаторах вроде `values-sw600dp/dimens.xml`). Это централизует значения и избавляет от магических чисел в XML и Kotlin.
+
+```xml
+<resources>
+    <dimen name="screen_padding">16dp</dimen>
+    <dimen name="min_touch_target">48dp</dimen>
+</resources>
+```
+
+### Разные размеры и плотности экранов {#razmery-i-accessibility-raznye-razmery-i-plotnosti-ekranov}
+
+Нельзя рассчитывать только на фиксированные размеры экрана, потому что у пользователей разные устройства (компактные телефоны, большие смартфоны, планшеты, складные экраны), меняется размер окна в многооконном режиме, а текст и локализации имеют разную длину. Фиксированные размеры или жёсткая привязка к одному соотношению сторон приводят к обрезанию контента, наложению элементов или пустым полям.
+
+**Responsive layout** (отзывчивая разметка) плавно подстраивается под доступную ширину и высоту через гибкие контейнеры, веса, ограничения и проценты. **Adaptive layout** (адаптивная разметка) меняет саму структуру или компоновку интерфейса при переходе через пороговые значения размера экрана/окна — например, перестраивает одноколоночный список в двухколоночный вид или меняет навигацию.
+
+**Window size class** — стандартизированная категоризация ширины и высоты окна (например, compact, medium, expanded), которая помогает принимать архитектурные решения по компоновке экрана и навигации вместо привязки к конкретной модели телефона.
+
+Интерфейс должен поддерживать изменение размера окна и ориентации, потому что пользователи поворачивают устройство, работают в разделённом окне (`split-screen`) или разворачивают складной экран на лету; при этом нельзя терять состояние экрана и ломать вёрстку.
+
+### contentDescription {#razmery-i-accessibility-contentdescription}
+
+**Content description** — текстовое описание элемента интерфейса для сервисов доступности. Оно нужно **TalkBack**, чтобы экранный диктор мог озвучить назначение или состояние визуального элемента (например, иконки или картинки), который не содержит читаемого обычного текста. Если описание отсутствует или написано невнятно, пользователь с нарушением зрения не понимает, что делает элемент.
+
+### Touch target size {#razmery-i-accessibility-touch-target-size}
+
+Минимальная рекомендуемая область касания для интерактивных элементов составляет около `48dp × 48dp`. Слишком маленькие кнопки или плотно стоящие кликабельные элементы вызывают промахи при нажатии, особенно при треморе или на ходу.
+
+### Базовое понимание TalkBack {#razmery-i-accessibility-bazovoe-ponimanie-talkback}
+
+TalkBack — встроенный экранный диктор Android, который озвучивает элементы на экране, позволяет перемещаться свайпами и активировать элементы двойным касанием. При верстке важно следить за логическим порядком обхода элементов, понятными подписями и достаточным размером кликабельных зон.
+
+### Поддержка системного масштабирования шрифта {#razmery-i-accessibility-podderzhka-sistemnogo-masshtabirovaniya-shrifta}
+
+Когда пользователь увеличивает системный размер шрифта, строки текста становятся выше и шире. Если контейнеры имеют жёсткую высоту (`layout_height="40dp"` для многострочного текста) или `maxLines="1"` без продуманного поведения при переполнении, возникают обрезание текста, наложение строк друг на друга или выход текста за пределы карточки.
+
+Не следует кодировать текст напрямую в UI (вместо строковых ресурсов `strings.xml`), потому что так сложнее выполнять локализацию на другие языки, исправлять опечатки в одном месте и поддерживать единую терминологию приложения.
+
+**RTL layout** (right-to-left, справа налево) — направление раскладки интерфейса для языков с письмом справа налево (например, арабского или иврита), где порядок элементов, горизонтальные отступы и направление навигации зеркалятся. В Android для поддержки RTL важно использовать `start` и `end` вместо `left` и `right` и не закладывать жёсткие левосторонние/правосторонние допущения.
+
+| Понятие | Суть | Зачем учитывать в разработке |
+| :--- | :--- | :--- |
+| Responsive vs Adaptive | Плавная подстройка vs смена компоновки по порогам | Экран корректно работает и на узком телефоне, и на планшете |
+| Window size class | Категории размеров окна (compact, medium, expanded) | Единый подход к адаптации структуры экрана и навигации |
+| `contentDescription` & TalkBack | Текстовая метка и озвучка экранным диктором | Доступность для пользователей с нарушениями зрения |
+| RTL layout & ресурсы | Зеркалирование `start`/`end` и вынос строк в `strings.xml` | Локализация, переводы и корректная работа на RTL-языках |
+
+:::cards
+
+* **`dp` для размеров, `sp` для шрифтов**
+  * Защищает физический размер элементов и уважает настройки шрифта.
+  * Избегайте жёсткой фиксации высоты текстовых блоков.
+* **Локализация и RTL через ресурсы**
+  * Храните тексты в `strings.xml`, а горизонтальные связи стройте через `start`/`end`.
+  * Упрощает переводы и поддержку языков справа налево.
+* **Доступность с первого дня**
+  * Делайте зоны касания удобными и задавайте осмысленный `contentDescription`.
+  * Проверяйте экран при крупном шрифте и повороте.
+:::
+
+### Практика
+
+1. Перенесите отступы и минимальные размеры кнопок экрана в `dimens.xml` и проверьте его на экранах разной ширины.
+2. Протестируйте экран при увеличении системного масштаба шрифта и исправьте обрезанные или накладывающиеся элементы.
+3. Проверьте все иконки и кнопки на наличие понятного `contentDescription` и достаточной области касания.
+4. Замените в разметке `left`/`right` на `start`/`end` там, где это относится к направлению раскладки, и проверьте поведение при смене направления на RTL.
+5. Спроектируйте адаптивный вариант экрана для компактного и расширенного окна с учётом window size class.
+
+### Самопроверка
+
+* \[ \] Я объясняю разницу между `px`, `dp` и `sp` и понимаю, почему нельзя полагаться только на фиксированные размеры экрана.
+* \[ \] Я различаю responsive и adaptive layout и знаю, что такое window size class.
+* \[ \] Я понимаю, зачем поддерживать изменение размера окна и ориентации экрана.
+* \[ \] Я знаю, что такое `contentDescription`, зачем нужен TalkBack и какой размер зоны касания считать комфортным.
+* \[ \] Я понимаю, какие проблемы возникают при увеличенном системном размере шрифта.
+* \[ \] Я выношу тексты в ресурсы вместо хардкода в UI и понимаю, что такое RTL layout.
+* \[ \] Я использую `start`/`end` вместо `left`/`right` для корректной работы RTL.
+* \[ \] Я проверяю экраны в разных конфигурациях и размерах окна.
+
+#### Мини-шпаргалка
+
+* **Когда задаём размер шрифта** — `16sp`
+* **Когда задаём размер/отступ View** — `16dp`
+* **Когда нужен размер из ресурсов** — `@dimen/screen_padding`
+* **Когда задаём описание для TalkBack** — `android:contentDescription="@string/cd_action"`
+* **Когда задаём горизонтальную привязку** — `app:layout_constraintStart_toStartOf`
+
+> **Запомнить:** Надёжный UI не привязан жёстко к одному экрану или шрифту: он опирается на `dp`/`sp`, ресурсы локализации, `start`/`end` для RTL, доступные размеры касания и адаптацию под размер окна.
+
+## 11. Jetpack Compose Basics {#jetpack-compose-basics}
+
+Jetpack Compose — современный декларативный инструментарий построения пользовательского интерфейса для Android от Google. В отличие от императивной View System, где вы вручную находите элементы и меняете их свойства в ответ на события, в Compose вы описываете, как должен выглядеть UI для текущего состояния, а фреймворк сам обновляет нужные части дерева при изменении данных.
+
+Понимание композиции, рекомпозиции, управления состоянием, модификаторов и взаимодействия с существующими View позволяет уверенно писать экраны на Compose и совмещать их с классической разметкой.
+
+### @Composable и composable-функции {#jetpack-compose-basics-composable-funkcii}
+
+Аннотация `@Composable` отмечает функцию как строительный блок пользовательского интерфейса, который может вызываться только из другой `@Composable`-функции или из точки входа Compose (например, `setContent`). Compose-функция описывает UI на основе входных параметров и состояния и не должна полагаться на скрытые побочные эффекты во время отрисовки.
+
+### Column, Row, Box {#jetpack-compose-basics-column-row-box}
+
+Базовые layout-компоненты задают пространственную организацию элементов:
+
+* `Column` располагает дочерние элементы вертикально друг за другом.
+* `Row` располагает дочерние элементы горизонтально в ряд.
+* `Box` накладывает дочерние элементы друг на друга в одной области (удобно для слоёв, бейджей и наложений).
+
+```kotlin
+@Composable
+fun ProfileHeader(name: String, subtitle: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.padding(16.dp)) {
+        Text(text = name, style = MaterialTheme.typography.titleLarge)
+        Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+```
+
+### Modifier и порядок модификаторов {#jetpack-compose-basics-modifier-i-poryadok}
+
+`Modifier` — цепочка модификаторов, которая задаёт размеры, отступы, фон, кликабельность, скругления и поведение composable-элемента. Порядок вызовов в цепочке критически важен, потому что каждый модификатор оборачивает предыдущий и применяется последовательно: например, `Modifier.padding(16.dp).background(Color.Gray)` добавит отступ снаружи серого фона, а `Modifier.background(Color.Gray).padding(16.dp)` сначала закрасит область, а затем сделает внутренний отступ для содержимого.
+
+```kotlin
+Box(
+    modifier = Modifier
+        .padding(16.dp)
+        .clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.surfaceContainer)
+        .clickable { /* действие */ }
+        .padding(12.dp)
+) {
+    Text(text = "Карточка")
+}
+```
+
+### Text, Button, Image, TextField {#jetpack-compose-basics-bazovye-komponenty}
+
+Основные элементы Material 3 в Compose предоставляют готовые компоненты: `Text` для вывода текста, `Button` (и его варианты) для действий, `Image` для отображения изображений (в том числе через `painterResource` или интеграцию с Coil) и `TextField` / `OutlinedTextField` для ввода текста. В декларативном стиле `TextField` отображает переданное `value` и сообщает об изменениях через `onValueChange`.
+
+### LazyColumn и items {#jetpack-compose-basics-lazycolumn-i-items}
+
+`LazyColumn` — ленивый вертикальный список в Compose, который создаёт и композирует только видимые элементы (плюс небольшой буфер) вместо отрисовки всего списка сразу. Внутри `LazyColumn` используют `items(list, key = { it.id }) { item -> ... }`, чтобы эффективно обновлять элементы и сохранять их состояние при изменениях списка.
+
+```kotlin
+@Composable
+fun ItemList(items: List<String>, modifier: Modifier = Modifier) {
+    LazyColumn(modifier = modifier) {
+        items(items = items, key = { it }) { title ->
+            Text(
+                text = title,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            )
+        }
+    }
+}
+```
+
+### remember и mutableStateOf {#jetpack-compose-basics-remember-i-mutablestateof}
+
+`mutableStateOf` создаёт наблюдаемое состояние (`MutableState`), чтение которого внутри composable подписывает этот участок композиции на изменения. Функция `remember` сохраняет вычисленное значение или объект состояния в памяти на протяжении рекомпозиций внутри текущего узла композиции, чтобы он не пересоздавался при каждой перерисовке.
+
+`remember` хранит значение в памяти композиции пока жив узел, но сбрасывается при пересоздании активности/процесса; `rememberSaveable` дополнительно сохраняет значения через механизм `SavedState` (например, при повороте экрана или временном воссоздании активности).
+
+**State hoisting** — паттерн выноса состояния из composable-функции вверх к вызывающему компоненту или `ViewModel`, чтобы функция принимала значение (`value: T`) и события изменения (`onValueChange: (T) -> Unit`). Это делает компонент более переиспользуемым, тестируемым и избавляет от дублирования источника истины.
+
+```kotlin
+@Composable
+fun CounterRow(
+    count: Int,
+    onIncrement: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier.padding(16.dp)) {
+        Text(text = "Счётчик: $count")
+        Button(onClick = onIncrement) {
+            Text(text = "+1")
+        }
+    }
+}
+```
+
+Выполнять сетевые запросы прямо внутри тела composable нельзя, потому что composable-функции могут вызываться повторно при рекомпозиции, вызываться в произвольном порядке или пропускаться оптимизатором, а также выполняться без привязки к жизненному циклу запроса; сетевую работу нужно выносить в слой данных / `ViewModel` с корутинами и запускать side effects осознанно через соответствующие API Compose.
+
+### @Preview {#jetpack-compose-basics-preview}
+
+Аннотация `@Preview` позволяет просматривать composable-функции прямо в Android Studio без запуска приложения на устройстве или эмуляторе. Можно создавать несколько превью с разными параметрами, темами или размерами экрана.
 
 ```kotlin
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    Greeting("Android")
-}
-```
-
-### ComposeView в XML-экране {#composeview-v-xml-ekrane}
-
-`ComposeView` — View, в котором можно разместить composable-дерево внутри XML-экрана. Это позволяет внедрять Compose постепенно в существующее приложение: один экран может быть на XML, а его часть — на Compose. В Activity/Fragment вызывают `composeView.setContent { ... }`. ComposeView требует, чтобы на экране был Compose-контекст (тема), обычно задаваемый через `ComposeView` + `MaterialTheme`.
-
-```kotlin
-val composeView = findViewById<ComposeView>(R.id.compose_view)
-composeView.setContent {
+private fun ProfileHeaderPreview() {
     MaterialTheme {
-        Greeting("Compose")
+        ProfileHeader(name = "Анна", subtitle = "Android-разработчик")
     }
 }
 ```
 
-**Мостик к Middle.** Базовые Compose-навыки Junior — это фундамент. На уровне Middle углубляются три направления: `middle-ui-compose` (продвинутые layout'ы, анимации, кастомные компоненты, performance), `middle-ui-state` (state hoisting, ViewModel + Compose, rememberSaveable, derivedStateOf), `middle-ui-sideeffects` (LaunchedEffect, DisposableEffect, SideEffect, rememberCoroutineScope). Junior-уровня достаточно, чтобы писать простые экраны; для production-приложений нужен Middle.
+### ComposeView в XML-экране {#jetpack-compose-basics-composeview-v-xml-ekrane}
 
-Дополнительно стоит понимать, что Compose использует композицию (composition) и рекомпозицию (recomposition). Рекомпозиция — это повторный вызов composable-функции при изменении состояния, от которого она зависит. Compose отслеживает чтение состояния (state reads) и перерисовывает только те части дерева, которые действительно изменились. Это делает UI эффективным, но требует дисциплины: composable-функции должны быть чистыми (pure), без побочных эффектов, и не должны выполнять тяжёлую работу. Тяжёлые вычисления выносят в ViewModel или используют `remember` с ключами.
+`ComposeView` — классический `View`, который позволяет встроить Compose-контент внутрь существующего XML-макета (`Activity`, `Fragment` или `RecyclerView`). Это помогает внедрять Compose постепенно без полной переписи всего приложения.
 
-Для работы со списками в Compose важно использовать стабильные ключи (`key = { it.id }`) в `items`, чтобы Compose мог корректно отслеживать элементы при изменениях (добавление, удаление, перемещение). Без ключей Compose использует позицию, что может привести к анимационным артефактам и потере состояния элементов. Также помните про `rememberSaveable` — он сохраняет состояние при configuration change и process death, в отличие от обычного `remember`, который живёт только в рамках композиции.
+```kotlin
+val composeView = binding.composeContainer
+composeView.setContent {
+    MaterialTheme {
+        Text(text = "Встроенный блок на Compose")
+    }
+}
+```
 
-При внедрении Compose в существующий проект через ComposeView важно обеспечить тему: используйте `MaterialTheme` с цветами из вашей темы или `MdcTheme` для совместимости с Material Components. Иначе Compose-компоненты будут выглядеть несогласованно с остальным экраном. ComposeView также должен иметь корректные размеры (`match_parent` или фиксированные), иначе композиция может не отрисоваться.
+> [!NOTE]
+> `MaterialTheme` опирается на `CompositionLocal` — механизм неявной передачи значений (таких как `colorScheme`, `typography`, `shapes`, `LocalContext`) вниз по дереву композиции без прокидывания каждого параметра через все промежуточные функции.
 
-**Типичные ошибки:**
-- Выполнять побочные эффекты прямо в composable-функции — приводит к повторным вызовам и багам.
-- Неправильный порядок модификаторов — кликабельная область не совпадает с визуальной.
-- Хранить состояние в composable без remember — состояние сбрасывается при рекомпозиции.
-- Использовать Column для длинных списков вместо LazyColumn — проблемы с производительностью.
-- Забывать setContent и theme в ComposeView — пустой экран или крах.
+Для отображения состояний `loading`, `content` и `error` на одном экране в Compose обычно описывают sealed-интерфейс или data-класс состояния экрана (например, `UiState.Loading`, `UiState.Error(message)`, `UiState.Content(items)`) и ветвятся по нему внутри composable: при `Loading` показывают индикатор загрузки, при `Error` — сообщение об ошибке и кнопку повтора, а при `Content` — основной контент экрана.
 
-**Короткая самопроверка:**
-- [ ] Умею создать composable-функцию.
-- [ ] Понимаю Column, Row, Box и Modifier.
-- [ ] Знаю порядок модификаторов.
-- [ ] Умею использовать remember и mutableStateOf.
-- [ ] Могу встроить Compose в XML через ComposeView.
+| Тема | Главная идея | Практический вывод |
+| :--- | :--- | :--- |
+| Декларативный UI vs View | UI описывается как функция от состояния | Не меняем `View` вручную по кускам, обновляем состояние |
+| Composition и Recomposition | Первичное построение дерева и точечное обновление | Чтение `State` запускает рекомпозицию только зависимых мест |
+| `remember` vs `rememberSaveable` | В памяти композиции vs переживает пересоздание UI | Для сохранения при повороте/смерти процесса берём `rememberSaveable` |
+| State hoisting | Состояние вверх, события вниз | Делает компоненты переиспользуемыми и предсказуемыми |
 
+:::cards
+
+* **Рекомпозиция по чтению состояния**
+  * Compose перерисовывает только те области, где читается изменившийся `State`.
+  * Держите composable-функции чистыми и без сетевых вызовов внутри тела.
+* **Порядок `Modifier` имеет значение**
+  * Каждый модификатор применяется по очереди в цепочке.
+  * Проверяйте взаимное влияние `padding`, `background`, `clip` и `clickable`.
+* **Постепенная миграция через `ComposeView`**
+  * Позволяет встраивать Compose в существующие XML-экраны и фрагменты.
+  * Удобно для поэтапного перехода команды на Compose.
+:::
+
+### Практика
+
+1. Напишите composable-функцию карточки товара с `Column`, `Row` и `Box` и просмотрите её через `@Preview`.
+2. Продемонстрируйте разницу порядка модификаторов на примере `padding` и `background`.
+3. Реализуйте экран со счётчиком и полем ввода, применив `remember`, `rememberSaveable` и state hoisting.
+4. Создайте список элементов на базе `LazyColumn` и `items` с указанием стабильного `key`.
+5. Опишите состояние экрана с ветками `Loading`, `Content` и `Error` и отрисуйте каждое состояние в Compose.
+
+### Самопроверка
+
+* \[ \] Я понимаю, что такое Jetpack Compose и чем декларативный UI отличается от императивного View System.
+* \[ \] Я знаю, что означает `@Composable` и как работают Composition и Recomposition.
+* \[ \] Я понимаю назначение `remember` и разницу между `remember` и `rememberSaveable`.
+* \[ \] Я умею применять state hoisting и объяснять его пользу.
+* \[ \] Я понимаю, что такое `Modifier`, почему важен его порядок и как работают `Column`, `Row`, `Box` и `LazyColumn`.
+* \[ \] Я знаю, почему нельзя делать сетевые запросы внутри тела composable и как устроены `MaterialTheme` и `CompositionLocal`.
+* \[ \] Я умею показывать `loading`, `content` и `error` состояния на одном экране и встраивать `ComposeView` в XML.
+* \[ \] Я использую `@Preview` для быстрой проверки компонентов.
+
+#### Мини-шпаргалка
+
+* **Когда объявляем UI-функцию** — `@Composable fun Screen(...)`
+* **Когда храним состояние при рекомпозиции** — `remember { mutableStateOf(...) }`
+* **Когда сохраняем при повороте/воссоздании** — `rememberSaveable { mutableStateOf(...) }`
+* **Когда рисуем ленивый список** — `LazyColumn { items(list) { ... } }`
+* **Когда встраиваем Compose в XML** — `composeView.setContent { ... }`
+
+> **Запомнить:** В Jetpack Compose интерфейс — это функция от состояния: управляйте состоянием через `remember` / `rememberSaveable` и state hoisting, следите за порядком `Modifier` и не кладите сетевые вызовы в тело composable.
 
 ## Итоговая самопроверка категории {#itogovaya-samoproverka}
 
-- [ ] Умею оформлять текстовые компоненты: размер, цвет, maxLines, ellipsize.
-- [ ] Могу создать кнопку, обработать нажатие и управлять состоянием enabled.
-- [ ] Загружаю изображения из drawable и сети (Coil), задаю scaleType и contentDescription.
-- [ ] Работаю с EditText: inputType, TextWatcher, TextInputLayout, валидация.
-- [ ] Строю разметку на LinearLayout и ConstraintLayout, понимаю веса и constraints.
-- [ ] Использую View Binding в Activity и Fragment с правильным жизненным циклом.
-- [ ] Настраиваю RecyclerView: Adapter, ViewHolder, LayoutManager, DiffUtil.
-- [ ] Применяю темы и стили, Material 3, Dynamic Color и DayNight.
-- [ ] Задаю размеры в dp/sp, обеспечиваю touch targets и contentDescription.
-- [ ] Пишу базовые экраны на Jetpack Compose: composable, контейнеры, состояние, списки.
+Перед переходом к следующим модулям проверьте, что вы уверенно ориентируетесь как в классической верстке на XML и `View`, так и в базовых концепциях Jetpack Compose:
+
+* \[ \] Я уверенно настраиваю `TextView`, `Button` / `MaterialButton`, `ImageView` и `EditText` / `TextInputLayout`.
+* \[ \] Я умею выбирать между `LinearLayout`, `FrameLayout` и `ConstraintLayout` и избегать лишней вложенности.
+* \[ \] Я безопасно работаю с View Binding в `Activity` и `Fragment` (с очисткой в `onDestroyView`).
+* \[ \] Я строю списки на `RecyclerView` с `ListAdapter` и `DiffUtil` и понимаю переиспользование `ViewHolder`.
+* \[ \] Я использую темы Material 3, ролевые цвета, `DayNight` и понимаю разницу между стилем и темой.
+* \[ \] Я учитываю `dp`/`sp`, размеры окна, локализацию, RTL, крупный шрифт и доступность (`TalkBack`, `contentDescription`, зоны касания).
+* \[ \] Я понимаю базовые принципы Jetpack Compose (`@Composable`, `Composition`/`Recomposition`, `remember`/`rememberSaveable`, state hoisting, `Modifier`, `LazyColumn`, `MaterialTheme`/`CompositionLocal`, `ComposeView`).
 
 ## Источники и документация {#istochniki-i-dokumentaciya}
 
-### Официальная документация
+### View System и разметка
 
-- [Styles and themes](https://developer.android.com/develop/ui/views/theming/themes)
-- [Material Design 3](https://m3.material.io/develop/android/mdc-android)
-- [Dynamic color](https://developer.android.com/develop/ui/views/theming/dynamic-colors)
-- [Dark theme](https://developer.android.com/develop/ui/views/theming/darktheme)
-- [Accessibility](https://developer.android.com/guide/topics/ui/accessibility)
-- [Support different screen sizes](https://developer.android.com/guide/practices/screens_support)
-- [Jetpack Compose](https://developer.android.com/develop/ui/compose)
-- [Compose layouts](https://developer.android.com/develop/ui/compose/layouts)
-- [State in Compose](https://developer.android.com/develop/ui/compose/state)
-- [Compose lists](https://developer.android.com/develop/ui/compose/lists)
-- [Compose interoperability](https://developer.android.com/develop/ui/compose/migrate/interoperability-apis)
+* [Руководство по View binding](https://developer.android.com/topic/libraries/view-binding)
+* [Руководство по RecyclerView](https://developer.android.com/develop/ui/views/layout/recyclerview)
+* [Руководство по ConstraintLayout](https://developer.android.com/develop/ui/views/layout/constraintlayout)
 
-### Статьи
+### Material Design 3 и доступность
 
-- [Material 3 color system](https://m3.material.io/styles/color/overview)
-- [Compose thinking](https://developer.android.com/develop/ui/compose/mental-model)
-- [Touch target size](https://developer.android.com/guide/topics/ui/accessibility/apps#large-controls)
-- [Font scaling](https://developer.android.com/develop/ui/compose/accessibility/scalable-content)
-- [Compose preview](https://developer.android.com/develop/ui/compose/tooling/previews)
+* [Material Design 3 в Jetpack Compose](https://developer.android.com/develop/ui/compose/designsystems/material3)
+* [Заметки о релизах Compose Material 3](https://developer.android.com/jetpack/androidx/releases/compose-material3)
+* [Доступность в Android](https://developer.android.com/guide/topics/ui/accessibility)
+
+### Jetpack Compose
+
+* [Состояние в Jetpack Compose](https://developer.android.com/develop/ui/compose/state)
+* [Модификаторы в Jetpack Compose](https://developer.android.com/develop/ui/compose/modifiers)
+* [Использование View внутри Compose](https://developer.android.com/develop/ui/compose/migrate/interoperability-apis/views-in-compose)
