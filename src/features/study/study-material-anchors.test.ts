@@ -40,7 +40,7 @@ const TOPIC_SECTIONS: Record<string, number> = {
   "android-basics": 16,
   "architecture-basics": 9,
   "asynchronous-basics": 7,
-  "data-and-storage-basics": 8,
+  "data-and-storage-basics": 9,
   "kotlin-basics": 13,
   "navigaciya-i-komponenty": 5,
   "osnovy-programmirovaniya-kotlin": 9,

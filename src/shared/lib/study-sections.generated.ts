@@ -1319,31 +1319,31 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "1.1. Preferences DataStore как основной современный подход",
+          "title": "1.1 Preferences DataStore как основной современный подход",
           "anchor": "preferences-datastore-kak-osnovnoy-sovremennyy-podhod"
         },
         {
-          "title": "1.2. Preferences.Key, чтение через data Flow и запись через edit",
+          "title": "1.2 Preferences.Key, чтение через data Flow и запись через edit",
           "anchor": "preferences-key-chtenie-cherez-data-flow-i-zapis-cherez-edit"
         },
         {
-          "title": "1.3. Преимущества DataStore перед SharedPreferences",
+          "title": "1.3 Преимущества DataStore перед SharedPreferences",
           "anchor": "preimuschestva-datastore-pered-sharedpreferences"
         },
         {
-          "title": "1.4. SharedPreferences в существующих и legacy-проектах",
+          "title": "1.4 SharedPreferences в существующих и legacy-проектах",
           "anchor": "sharedpreferences-v-suschestvuyuschih-i-legacy-proektah"
         },
         {
-          "title": "1.5. Чтение и запись в SharedPreferences (edit, apply и commit)",
+          "title": "1.5 Чтение и запись в SharedPreferences (edit, apply и commit)",
           "anchor": "chtenie-i-zapis-v-sharedpreferences-edit-apply-i-commit"
         },
         {
-          "title": "1.6. Ограничения и блокировки главного потока в SharedPreferences",
+          "title": "1.6 Ограничения и блокировки главного потока в SharedPreferences",
           "anchor": "ogranicheniya-i-blokirovki-glavnogo-potoka-v-sharedpreferences"
         },
         {
-          "title": "1.7. Поддерживаемые типы данных",
+          "title": "1.7 Поддерживаемые типы данных",
           "anchor": "podderzhivaemye-tipy-dannyh"
         }
       ]
@@ -1354,35 +1354,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "2.1. Internal storage",
+          "title": "Internal storage",
           "anchor": "internal-storage"
         },
         {
-          "title": "2.2. App-specific external storage",
+          "title": "App-specific external storage",
           "anchor": "app-specific-external-storage"
         },
         {
-          "title": "2.3. filesDir и cacheDir",
+          "title": "filesDir и cacheDir",
           "anchor": "filesdir-i-cachedir"
         },
         {
-          "title": "2.4. openFileInput и openFileOutput",
+          "title": "openFileInput и openFileOutput",
           "anchor": "openfileinput-i-openfileoutput"
         },
         {
-          "title": "2.5. FileInputStream и FileOutputStream",
+          "title": "FileInputStream и FileOutputStream",
           "anchor": "fileinputstream-i-fileoutputstream"
         },
         {
-          "title": "2.6. Scoped Storage",
+          "title": "Scoped Storage",
           "anchor": "scoped-storage"
         },
         {
-          "title": "2.7. URI и ContentResolver (назначение)",
+          "title": "URI и ContentResolver",
           "anchor": "uri-i-contentresolver-naznachenie"
         },
         {
-          "title": "2.8. Storage Access Framework (базовое понимание)",
+          "title": "Storage Access Framework",
           "anchor": "storage-access-framework-bazovoe-ponimanie"
         }
       ]
@@ -1393,35 +1393,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "3.1. Реляционная модель данных",
+          "title": "Реляционная модель данных",
           "anchor": "relatsionnaya-model-dannyh"
         },
         {
-          "title": "3.2. Таблицы, строки и столбцы",
+          "title": "Таблицы, строки и столбцы",
           "anchor": "tablicy-stroki-i-stolbcy"
         },
         {
-          "title": "3.3. Первичный и внешний ключ",
+          "title": "Первичный и внешний ключ",
           "anchor": "pervichnyy-i-vneshniy-klyuch"
         },
         {
-          "title": "3.4. SELECT и WHERE",
+          "title": "SELECT и WHERE",
           "anchor": "select-i-where"
         },
         {
-          "title": "3.5. INSERT, UPDATE и DELETE",
+          "title": "INSERT, UPDATE и DELETE",
           "anchor": "insert-update-i-delete"
         },
         {
-          "title": "3.6. ORDER BY и LIMIT",
+          "title": "ORDER BY и LIMIT",
           "anchor": "order-by-i-limit"
         },
         {
-          "title": "3.7. JOIN (назначение и базовое применение)",
+          "title": "JOIN",
           "anchor": "join-naznachenie-i-bazovoe-primenenie"
         },
         {
-          "title": "3.8. Транзакции (назначение)",
+          "title": "Транзакции",
           "anchor": "transaktsii-naznachenie"
         }
       ]
@@ -1432,39 +1432,39 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "4.1. @Entity",
+          "title": "@Entity",
           "anchor": "entity"
         },
         {
-          "title": "4.2. @PrimaryKey",
+          "title": "@PrimaryKey",
           "anchor": "primarykey"
         },
         {
-          "title": "4.3. @Dao",
+          "title": "@Dao",
           "anchor": "dao"
         },
         {
-          "title": "4.4. @Query",
+          "title": "@Query",
           "anchor": "query"
         },
         {
-          "title": "4.5. @Insert, @Update и @Delete",
+          "title": "@Insert, @Update и @Delete",
           "anchor": "insert-update-i-delete-room"
         },
         {
-          "title": "4.6. @Database",
+          "title": "@Database",
           "anchor": "database"
         },
         {
-          "title": "4.7. Получение данных через suspend и Flow (базовое понимание)",
+          "title": "Получение данных через suspend и Flow",
           "anchor": "poluchenie-dannyh-cherez-suspend-i-flow-bazovoe-ponimanie"
         },
         {
-          "title": "4.8. Версионирование базы данных",
+          "title": "Версионирование базы данных",
           "anchor": "versionirovanie-bazy-dannyh"
         },
         {
-          "title": "4.9. Назначение миграций",
+          "title": "Назначение миграций",
           "anchor": "naznachenie-migratsiy"
         }
       ]
@@ -1581,7 +1581,7 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
           "anchor": "retrofit-suspend"
         },
         {
-          "title": "Call и Response (назначение)",
+          "title": "Call и Response",
           "anchor": "retrofit-call-response"
         },
         {
@@ -1593,11 +1593,11 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
           "anchor": "retrofit-converter"
         },
         {
-          "title": "OkHttpClient и базовая настройка клиента",
+          "title": "OkHttpClient",
           "anchor": "retrofit-okhttp"
         },
         {
-          "title": "HttpLoggingInterceptor для отладки запросов",
+          "title": "HttpLoggingInterceptor",
           "anchor": "retrofit-logging"
         },
         {
@@ -1616,7 +1616,7 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
           "anchor": "dto-purpose"
         },
         {
-          "title": "Сетевые модели и Domain-модели",
+          "title": "Сетевые и Domain-модели",
           "anchor": "dto-network-vs-domain"
         },
         {
@@ -1636,8 +1636,39 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
           "anchor": "dto-missing-extra"
         },
         {
-          "title": "Почему не следует напрямую использовать DTO в UI",
+          "title": "Почему не следует использовать DTO в UI напрямую",
           "anchor": "dto-not-in-ui"
+        }
+      ]
+    },
+    {
+      "title": "9. Paging Basics",
+      "anchor": "paging-basics",
+      "isService": false,
+      "subsections": [
+        {
+          "title": "9.1 Зачем нужна пагинация",
+          "anchor": "zachem-nuzhna-paginaciya"
+        },
+        {
+          "title": "9.2 PagingSource и PagingData",
+          "anchor": "pagingsource-i-pagingdata"
+        },
+        {
+          "title": "9.3 PagingConfig: pageSize и prefetchDistance",
+          "anchor": "pagingconfig-pagesize-i-prefetchdistance"
+        },
+        {
+          "title": "9.4 LoadState: loading, error и end",
+          "anchor": "loadstate-loading-error-i-end"
+        },
+        {
+          "title": "9.5 UI-интеграция Paging",
+          "anchor": "ui-integraciya-paging"
+        },
+        {
+          "title": "9.6 Ошибки и retry",
+          "anchor": "oshibki-i-retry"
         }
       ]
     },

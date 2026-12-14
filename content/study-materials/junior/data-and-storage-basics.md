@@ -1,1690 +1,1285 @@
 # Данные и хранение в Android
 
-**Уровень:** Junior  
-**Категория:** Data & Storage Basics  
-**Язык:** Kotlin  
+**Уровень:** Junior
+**Категория:** Data & Storage Basics
+**Язык:** Kotlin
 **Кратко:** Где и как Android-приложение хранит данные: настройки, файлы, SQLite, Room и подготовка данных к отправке в сеть.
 
 ## 1. SharedPreferences и DataStore Basics {#sharedpreferences-i-datastore}
 
-Любое приложение хранит данные: имя пользователя, флаг «первый запуск», выбранный язык, токен авторизации, кэш настроек. Для небольших пар «ключ — значение» в Android исторически использовали SharedPreferences. Сегодня рекомендуемый подход — Preferences DataStore: он асинхронный, типобезопасный и не блокирует главный поток. SharedPreferences остаётся legacy-механизмом для старого кода и сторонних библиотек.
+Локальное хранилище ключ-значение в Android помогает сохранять лёгкое состояние приложения: выбранную тему, флаг завершения онбординга, языковые предпочтения или настройки фильтров. Выбирайте такие механизмы только для небольших структур данных, которые удобно читать и обновлять целиком без сложных запросов.
+
+Современным стандартом для подобных задач является Jetpack DataStore, тогда как `SharedPreferences` чаще встречается в унаследованном коде. При этом любой механизм ключ-значение не предназначен для хранения больших объёмов данных или секретов вроде токенов доступа и паролей.
 
 :::cards
-- **DataStore** — современный способ хранения настроек: асинхронный, на корутинах и Flow.
-- **SharedPreferences** — устаревший, но всё ещё встречающийся key-value API.
-- **Ключи** — типизированные `Preferences.Key`, а не строки.
-- **Чтение** — всегда через `Flow`, данные приходят асинхронно.
-- **Запись** — через `edit { }`, транзакционно.
-- **Миграция** — DataStore умеет перенести старые SharedPreferences.
+- **Preferences DataStore** — Асинхронное хранилище ключ-значение на корутинах и Flow для настроек и флагов.
+- **Типобезопасность** — Ошибки типов и ключей ловятся на этапе компиляции и чтения потока данных.
+- **SharedPreferences** — Устаревший синхронный API из старых проектов, требующий осторожности с главным потоком.
+- **Ограничения безопасности** — Обычные preferences хранят данные нешифрованными и не подходят для секретов.
 :::
 
-> **Ключевая идея:** для новых проектов используйте Preferences DataStore. SharedPreferences оставляйте только там, где он уже есть и перенос неоправдан.
+### 1.1 Preferences DataStore как основной современный подход {#preferences-datastore-kak-osnovnoy-sovremennyy-podhod}
 
-### 1.1. Preferences DataStore как основной современный подход {#preferences-datastore-kak-osnovnoy-sovremennyy-podhod}
+Preferences DataStore создавался как замена `SharedPreferences` для хранения небольших пар ключ-значение без блокировки главного потока. Он работает поверх корутин и `Flow`, поэтому чтение и запись естественным образом встраиваются в архитектуру современных приложений на Kotlin.
 
-Preferences DataStore — это часть библиотеки Jetpack DataStore. Он хранит данные в файле на диске в формате key-value, но работает поверх корутин и `Flow`. Чтение возвращает поток данных, который обновляется при каждом изменении; запись выполняется в транзакции.
+В отличие от `SharedPreferences`, DataStore безопасно обрабатывает конкурентный доступ, сериализует обновления последовательно и предоставляет понятные сигналы ошибок через поток данных. Для новых экранов и модулей preferences предпочтительно реализовывать именно через Preferences DataStore.
 
-Подключение в `build.gradle`:
+Если вы поддерживаете существующий проект, вы можете переводить ключи на DataStore постепенно с помощью миграции с `SharedPreferences`, не ломая текущее поведение. Такой подход снижает риск регрессий при обновлении приложения.
 
-```gradle
-dependencies {
-    // подставьте актуальную версию androidx.datastore:datastore-preferences
-    implementation "androidx.datastore:datastore-preferences:<version>"
+### 1.2 Preferences.Key, чтение через data Flow и запись через edit {#preferences-key-chtenie-cherez-data-flow-i-zapis-cherez-edit}
+
+В Preferences DataStore доступ к значениям выполняется через типизированные ключи, создаваемые фабричными функциями вроде `booleanPreferencesKey`, `stringPreferencesKey` или `intPreferencesKey`. Ключ фиксирует имя записи и тип хранимого значения, что снижает риск случайной подмены типов.
+
+Чтение выполняется через свойство `data`, которое возвращает `Flow<Preferences>`. Подписчики получают актуальное состояние и автоматически реагируют на изменения значений, а при ошибке чтения можно перехватить исключение в потоке с помощью `catch`.
+
+Запись выполняется внутри suspend-функции `edit`, куда передаётся лямбда с `MutablePreferences`. Внутри блока вы изменяете нужные ключи и получаете атомарное обновление после завершения транзакции.
+
+```kotlin
+val Context.userPrefsDataStore by preferencesDataStore(name = "user_prefs")
+
+object PrefsKeys {
+    val DARK_THEME = booleanPreferencesKey("dark_theme")
+    val LOCALE_TAG = stringPreferencesKey("locale_tag")
+}
+
+suspend fun setDarkTheme(context: Context, enabled: Boolean) {
+    context.userPrefsDataStore.edit { prefs ->
+        prefs[PrefsKeys.DARK_THEME] = enabled
+    }
+}
+
+fun observeDarkTheme(context: Context): Flow<Boolean> =
+    context.userPrefsDataStore.data
+        .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        .map { prefs -> prefs[PrefsKeys.DARK_THEME] ?: false }
+```
+
+### 1.3 Преимущества DataStore перед SharedPreferences {#preimuschestva-datastore-pered-sharedpreferences}
+
+Главное преимущество DataStore — неблокирующая работа с диском через корутины и `Flow`. `SharedPreferences` при первом обращении читает весь XML-файл в память в вызывающем потоке, что на главном потоке способно вызвать подвисание интерфейса или `ANR`.
+
+DataStore также лучше подходит для реактивного UI: изменения наблюдаются как поток данных, а ошибки ввода-вывода обрабатываются предсказуемо через `Flow`. Кроме того, DataStore корректно переживает параллельные записи из разных корутин без гонок вокруг редактора.
+
+| Критерий | Preferences DataStore | SharedPreferences |
+| :--- | :--- | :--- |
+| Потоки и API | Корутины и `Flow` | Синхронный API, `apply` / `commit` |
+| Поведение при чтении | Асинхронное чтение в поток | Загрузка XML в память при инициализации |
+| Реактивность | Автоматические обновления через `Flow` | Ручной `OnSharedPreferenceChangeListener` |
+| Актуальность | Рекомендуемый подход для новых задач | Legacy и поддержка старого кода |
+
+### 1.4 SharedPreferences в существующих и legacy-проектах {#sharedpreferences-v-suschestvuyuschih-i-legacy-proektah}
+
+Во многих действующих приложениях `SharedPreferences` уже используется в десятках классов и сервисов. При работе с таким кодом важно понимать зоны ответственности старых модулей и не переписывать всё вслепую без тестов и метрик.
+
+Часто при развитии проекта новые настройки добавляют в DataStore, а старые ключи переносят по мере рефакторинга. Если поведение старого экрана критично и покрыто тестами, аккуратная поддержка существующего кода иногда оправданнее спешной миграции.
+
+Если же вы выносите логику в новый слой данных или переводите модуль на корутины, миграция на DataStore помогает избавиться от синхронных вызовов на UI-потоке. Главное — сохранить прежние имена ключей и значения по умолчанию при переносе.
+
+### 1.5 Чтение и запись в SharedPreferences (edit, apply и commit) {#chtenie-i-zapis-v-sharedpreferences-edit-apply-i-commit}
+
+Чтение в `SharedPreferences` выполняется методами вроде `getString`, `getInt` или `getBoolean`, которым обязательно передаётся значение по умолчанию на случай отсутствия ключа или ошибки чтения. Запись начинается с вызова `edit()`, после чего задаются значения и вызывается `apply()` или `commit()`.
+
+Метод `apply()` сначала обновляет кэш в памяти, а запись на диск отправляет асинхронно в фоне и не возвращает статус успеха. Метод `commit()` записывает изменения на диск синхронно в текущем потоке и возвращает `Boolean` с результатом операции.
+
+В большинстве случаев для фоновых обновлений настроек используют `apply()`, а `commit()` применяют редко — например, когда нужно синхронно дождаться записи перед завершением процесса и проверить булев результат. Вызывать `commit()` на главном потоке не рекомендуется.
+
+```kotlin
+fun saveSortMode(prefs: SharedPreferences, mode: String) {
+    prefs.edit().apply {
+        putString("sort_mode", mode)
+        apply()
+    }
+}
+
+fun saveCriticalFlagSync(prefs: SharedPreferences, value: Boolean): Boolean {
+    return prefs.edit().putBoolean("critical_flag", value).commit()
 }
 ```
 
-Создание хранилища. Чаще всего используют делегат расширения `preferencesDataStore` на `Context`:
+### 1.6 Ограничения и блокировки главного потока в SharedPreferences {#ogranicheniya-i-blokirovki-glavnogo-potoka-v-sharedpreferences}
 
-```kotlin
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.preferencesDataStore
-
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "settings"
-)
-```
-
-Делегат создаёт один экземпляр `DataStore` на процесс для данного имени файла. Это важно: создавайте хранилище один раз, обычно на уровне приложения или через DI, и переиспользуйте.
-
-Чтение данных:
-
-```kotlin
-val darkModeFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
-    prefs[DARK_MODE_KEY] ?: false
-}
-```
-
-Запись данных:
-
-```kotlin
-suspend fun setDarkMode(enabled: Boolean) {
-    context.dataStore.edit { prefs ->
-        prefs[DARK_MODE_KEY] = enabled
-    }
-}
-```
-
-Метод `edit` принимает лямбду, в которой можно изменить `MutablePreferences`. Изменения применяются атомарно: либо все, либо ни одного. Ошибки ввода-вывода пробрасываются как исключения, их можно перехватить через `catch` на потоке `data`.
-
-### 1.2. Preferences.Key, чтение через data Flow и запись через edit {#preferences-key-chtenie-cherez-data-flow-i-zapis-cherez-edit}
-
-Ключи в DataStore типизированы. Вместо строк используют фабричные функции, которые создают `Preferences.Key<T>`:
-
-```kotlin
-import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.core.floatPreferencesKey
-import androidx.datastore.preferences.core.doublePreferencesKey
-import androidx.datastore.preferences.core.stringSetPreferencesKey
-
-object SettingsKeys {
-    val DARK_MODE = booleanPreferencesKey("dark_mode")
-    val USER_NAME = stringPreferencesKey("user_name")
-    val LAUNCH_COUNT = intPreferencesKey("launch_count")
-    val LAST_SYNC = longPreferencesKey("last_sync")
-    val FONT_SCALE = floatPreferencesKey("font_scale")
-    val RATING = doublePreferencesKey("rating")
-    val TAGS = stringSetPreferencesKey("tags")
-}
-```
-
-Тип ключа определяет, какие значения можно хранить. Компилятор не даст записать `String` в `intPreferencesKey`.
-
-Чтение через `Flow`. Поток `dataStore.data` эмитит текущие `Preferences` при каждом изменении. Обычно его мапят в нужный тип:
-
-```kotlin
-class SettingsRepository(private val dataStore: DataStore<Preferences>) {
-    val userName: Flow<String> = dataStore.data.map { prefs ->
-        prefs[SettingsKeys.USER_NAME] ?: "Гость"
-    }
-
-    val launchCount: Flow<Int> = dataStore.data.map { prefs ->
-        prefs[SettingsKeys.LAUNCH_COUNT] ?: 0
-    }
-}
-```
-
-В Compose данные читаются через `collectAsState`:
-
-```kotlin
-@Composable
-fun SettingsScreen(viewModel: SettingsViewModel) {
-    val userName by viewModel.userName.collectAsState(initial = "Гость")
-    Text(text = "Привет, $userName")
-}
-```
-
-Запись через `edit`. Метод `edit` — `suspend`-функция, поэтому вызывать её нужно из корутины:
-
-```kotlin
-class SettingsRepository(private val dataStore: DataStore<Preferences>) {
-    suspend fun setUserName(name: String) {
-        dataStore.edit { prefs ->
-            prefs[SettingsKeys.USER_NAME] = name
-        }
-    }
-
-    suspend fun incrementLaunchCount() {
-        dataStore.edit { prefs ->
-            val current = prefs[SettingsKeys.LAUNCH_COUNT] ?: 0
-            prefs[SettingsKeys.LAUNCH_COUNT] = current + 1
-        }
-    }
-
-    suspend fun clearAll() {
-        dataStore.edit { prefs ->
-            prefs.clear()
-        }
-    }
-}
-```
-
-Важно: внутри `edit` нельзя вызывать другие `edit` того же DataStore — это приведёт к дедлоку. Все изменения в одной транзакции делайте в одной лямбде.
-
-### 1.3. Преимущества DataStore перед SharedPreferences {#preimuschestva-datastore-pered-sharedpreferences}
-
-| Критерий | SharedPreferences | Preferences DataStore |
-| --- | --- | --- |
-| Асинхронность | `apply` асинхронный, но чтение синхронное | Полностью асинхронный |
-| Главный поток | Чтение/запись могут блокировать UI | Не блокирует UI |
-| Транзакции | Нет | Атомарные изменения |
-| Типобезопасность | Строковые ключи | Типизированные `Preferences.Key` |
-| Обработка ошибок | Ошибки I/O теряются | Исключения пробрасываются |
-| Согласованность | Возможны рассинхроны | Единый источник правды через Flow |
-| Миграция | Ручная | Встроенная `SharedPreferencesMigration` |
-
-Главная причина перехода — безопасность главного потока. SharedPreferences при чтении обращается к диску (или к кэшу в памяти, но первый вызов и запись всё равно связаны с I/O). На слабых устройствах это приводит к ANR. DataStore читает данные один раз при старте и дальше отдаёт их через `Flow` из памяти.
-
-Дополнительно DataStore поддерживает обработку ошибок:
-
-```kotlin
-context.dataStore.data
-    .catch { exception ->
-        if (exception is IOException) emit(emptyPreferences())
-        else throw exception
-    }
-    .map { prefs -> prefs[SettingsKeys.USER_NAME] ?: "Гость" }
-```
-
-### 1.4. SharedPreferences в существующих и legacy-проектах {#sharedpreferences-v-suschestvuyuschih-i-legacy-proektah}
-
-SharedPreferences никуда не делся: он встречается в старом коде, в сторонних SDK и в миграционных сценариях. Задача разработчика — не писать новый код на SharedPreferences, но уметь его читать и аккуратно мигрировать.
-
-Типичные места, где вы встретите SharedPreferences:
-
-- старые проекты, написанные до появления DataStore;
-- библиотеки, которые хранят свои настройки через `getSharedPreferences`;
-- код, где DataStore ещё не подключён, а зависимость тянуть не хотят.
-
-Если проект уже использует SharedPreferences, миграцию делают постепенно: сначала оборачивают чтение в репозиторий, затем заменяют реализацию на DataStore с `SharedPreferencesMigration`, затем удаляют старый код. DataStore умеет автоматически перенести данные:
-
-```kotlin
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "settings",
-    produceMigrations = { context ->
-        listOf(SharedPreferencesMigration(context, "old_settings"))
-    }
-)
-```
-
-После миграции старый файл SharedPreferences остаётся на диске, но DataStore его больше не читает. Удалять файл вручную не нужно, но и рассчитывать на него нельзя.
-
-### 1.5. Чтение и запись в SharedPreferences (edit, apply и commit) {#chtenie-i-zapis-v-sharedpreferences-edit-apply-i-commit}
-
-Получение экземпляра:
-
-```kotlin
-val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
-```
-
-`MODE_PRIVATE` — единственный рекомендуемый режим; остальные помечены устаревшими и небезопасны.
-
-Чтение:
-
-```kotlin
-val userName = prefs.getString("user_name", "Гость") ?: "Гость"
-val darkMode = prefs.getBoolean("dark_mode", false)
-val launchCount = prefs.getInt("launch_count", 0)
-```
-
-Запись через `edit()`:
-
-```kotlin
-prefs.edit().apply {
-    putString("user_name", "Анна")
-    putBoolean("dark_mode", true)
-    putInt("launch_count", 5)
-    apply() // или commit()
-}
-```
-
-Разница `apply` и `commit`:
-
-- `apply()` — асинхронно записывает на диск в фоне, не возвращает результат, не блокирует вызывающий поток. Предпочтительный вариант.
-- `commit()` — синхронно записывает на диск и возвращает `Boolean` об успехе. Блокирует поток до завершения записи.
-
-Используйте `apply()` почти всегда. `commit()` оправдан только когда нужно гарантировать, что данные записаны до продолжения (например, перед завершением процесса).
-
-### 1.6. Ограничения и блокировки главного потока в SharedPreferences {#ogranicheniya-i-blokirovki-glavnogo-potoka-v-sharedpreferences}
-
-SharedPreferences загружает весь файл в память при первом обращении. Это чтение с диска происходит на том потоке, где вызван первый `getSharedPreferences` или `get*`. Если это главный поток, возможна задержка и ANR на больших файлах.
-
-Дополнительные проблемы:
-
-- нет транзакций: два потока могут перезаписать друг друга;
-- нет типобезопасности: ключи — строки, ошибки в имени ключа обнаружатся только в рантайме;
-- `commit()` на главном потоке блокирует UI до записи на диск;
-- данные не версионируются и не мигрируют автоматически;
-- при удалении приложения данные удаляются — это ожидаемо, но иногда путают с «вечным» хранилищем.
-
-Для диагностики блокировок используют `StrictMode`:
-
-```kotlin
-StrictMode.setThreadPolicy(
-    StrictMode.ThreadPolicy.Builder()
-        .detectDiskReads()
-        .detectDiskWrites()
-        .penaltyLog()
-        .build()
-)
-```
-
-Если в логах появляются `StrictMode policy violation`, значит SharedPreferences (или другой код) трогает диск на главном потоке.
-
-### 1.7. Поддерживаемые типы данных {#podderzhivaemye-tipy-dannyh}
-
-Preferences DataStore и SharedPreferences поддерживают одинаковый набор примитивов:
-
-- `Boolean`
-- `Float`
-- `Int`
-- `Long`
-- `Double` (только DataStore; в SharedPreferences нет)
-- `String`
-- `Set<String>`
-
-Сложные объекты (data class, списки объектов) напрямую хранить нельзя. Варианты:
-
-1. Сериализовать объект в JSON-строку и хранить как `String`:
-
-```kotlin
-val json = Json.encodeToString(user)
-prefs.edit { it[USER_JSON] = json }
-```
-
-2. Использовать Proto DataStore — отдельный вариант DataStore, который хранит типизированные protobuf-объекты. Это следующий шаг после Preferences DataStore, когда настроек много и они структурированы.
-
-3. Хранить сложные данные в Room (база данных), а в настройках держать только идентификаторы.
+`SharedPreferences` плохо масштабируется при росте числа ключей и частых записях, так как весь набор хранится в одном XML-файле. Парсинг файла и ожидание завершения фоновых задач при `apply()` или блокирующая запись при `commit()` могут задерживать главный поток.
 
 > [!WARNING]
-> **Частая ошибка:** хранить в SharedPreferences/DataStore большие объёмы данных (списки из тысяч элементов, изображения). Для этого используйте файлы или базу данных.
+> Вызов `getSharedPreferences(...)`, `commit()` или ожидание фоновой записи `SharedPreferences` на главном потоке способны вызвать торможение UI и `ANR` при большом файле или высокой нагрузке. Выносите работу с хранилищем в фоновые потоки или переходите на DataStore.
 
-### Практика: SharedPreferences и DataStore
+Также `SharedPreferences` не гарантирует строгой типобезопасности при чтении и плохо подходит для сложных структур вроде списков объектов или реляционных связей. Для связанных сущностей и поисковых запросов применяют Room или SQLite, а не сериализованные строки в preferences.
 
-1. Создайте `SettingsRepository` на Preferences DataStore с ключами `user_name` (String) и `dark_mode` (Boolean).
-2. Реализуйте чтение `userName` как `Flow<String>` и запись через `suspend`-функцию.
-3. Добавьте миграцию со старого SharedPreferences-файла.
-4. Прочитайте старый код с `prefs.edit().putString(...).apply()` и перепишите его на DataStore.
-5. Включите `StrictMode` и убедитесь, что на главном потоке нет дисковых операций.
+Выбор между DataStore и Room/SQLite зависит от природы данных: DataStore подходит для небольших настроек и флагов приложения, а Room/SQLite — для структурированных данных, фильтрации, сортировки, связей и объёмов, которые не нужно держать целиком в памяти как набор ключей.
 
-### Самопроверка: SharedPreferences и DataStore
+### 1.7 Поддерживаемые типы данных {#podderzhivaemye-tipy-dannyh}
 
-- [ ] Понимаю, почему DataStore предпочтительнее SharedPreferences.
-- [ ] Умею создавать типизированные ключи `Preferences.Key`.
-- [ ] Знаю, как читать данные через `Flow` и писать через `edit`.
-- [ ] Могу объяснить разницу `apply` и `commit`.
-- [ ] Понимаю, почему SharedPreferences может вызвать ANR.
-- [ ] Знаю, какие типы данных поддерживаются и как хранить сложные объекты.
+В `SharedPreferences` поддерживается ограниченный набор примитивов и `Set<String>`: `String`, `Int`, `Long`, `Float`, `Boolean` и `Set<String>`. При изменении элементов внутри `Set<String>` важно создавать новый набор, иначе `SharedPreferences` может не зафиксировать изменение корректно.
 
+В Preferences DataStore также поддерживаются базовые типы через соответствующие `Preferences.Key`: `Int`, `Double`, `String`, `Boolean`, `Float`, `Long` и `Set<String>` (а также `ByteArray` в актуальных версиях DataStore Preferences). Ни в обычном DataStore, ни в `SharedPreferences` нельзя хранить токены авторизации, пароли, ключи шифрования или персональные секреты в открытом виде.
+
+> [!CAUTION]
+> Никогда не храните токены доступа, refresh-токены, пароли и ключи в открытом виде в `SharedPreferences` или обычном Preferences DataStore. Файлы в каталоге приложения могут стать доступными при рут-доступе, резервных копиях или утечке устройства; для секретов используйте защищённые механизмы хранения и ключи из Android Keystore.
+
+> [!TIP]
+> Если вам нужно хранить сложный объект с несколькими полями, оцените, не проще ли разбить его на отдельные ключи настроек или перенести в базу данных Room. Сериализация больших JSON-строк внутрь preferences быстро усложняет поддержку и миграции.
+
+### Практика
+
+1. Создайте `Preferences DataStore` для экрана настроек с ключами темы (`Boolean`) и языка (`String`), реализуйте чтение через `Flow` и запись через `edit`.
+2. Добавьте обработку `IOException` при чтении `DataStore.data` с возвратом `emptyPreferences()` и проверьте поведение при отсутствии ключей.
+3. Напишите пример сохранения настройки через `SharedPreferences.edit().apply()` и сравните его с вызовом `commit()` в фоновом корутинном контексте.
+4. Перечислите три примера данных, которые подходят для DataStore, и три примера, которые нельзя класть в обычные preferences.
+5. Определите, что выбрать для списка купленных товаров с фильтрацией по дате и поиском по названию: DataStore или Room, и обоснуйте выбор.
+
+### Самопроверка
+
+* [ ] Я понимаю разницу между `SharedPreferences` и Preferences DataStore по потокам, API и реактивности.
+* [ ] Я умею объявлять типизированные ключи `Preferences.Key` и читать данные через `data` `Flow`.
+* [ ] Я умею обновлять значения в DataStore через suspend-функцию `edit`.
+* [ ] Я знаю разницу между `apply()` и `commit()` в `SharedPreferences` и понимаю риск блокировки главного потока.
+* [ ] Я знаю, какие типы данных поддерживаются в `SharedPreferences` и Preferences DataStore.
+* [ ] Я понимаю, когда стоит использовать DataStore, а когда переходить на Room или SQLite.
+* [ ] Я знаю, почему нельзя хранить токены и секреты в открытом виде в обычных preferences.
+* [ ] Я могу кратко и чётко ответить на вопросы собеседования по теме раздела за 30–60 секунд.
+
+#### Мини-шпаргалка
+- **Когда нужно создать ключ темы** — `booleanPreferencesKey("dark_theme")`
+- **Когда нужно прочитать поток настроек** — `dataStore.data.map { it[key] ?: false }`
+- **Когда нужно обновить значения** — `dataStore.edit { it[key] = value }`
+- **Когда нужна асинхронная запись prefs** — `prefs.edit().putBoolean("k", true).apply()`
+- **Когда нужна синхронная запись prefs** — `prefs.edit().putInt("k", 1).commit()`
+- **Когда нужно создать строковый ключ** — `stringPreferencesKey("locale")`
+
+> **Запомнить:** Используйте Preferences DataStore для лёгких настроек через `Flow` и `edit`, избегайте блокировок главного потока в `SharedPreferences` и никогда не храните секреты в открытом виде в обычных preferences.
 
 ## 2. Files и Storage {#files-i-storage}
 
-Файлы — основной способ хранения больших и бинарных данных: изображения, аудио, кэш ответов сервера, экспортированные документы. Android разделяет хранилище на внутреннее (приватное для приложения) и внешнее (общее или app-specific). С Android 10 действует Scoped Storage, ограничивающий прямой доступ к файлам других приложений.
+Работа с файлами в Android строится вокруг разделения на оперативную память и постоянное хранилище, а также на правила доступа к внутренним каталогам и общему пространству устройства. Ошибка в выборе каталога или неверный способ открытия потока приводят к потере данных, утечкам памяти или отказу в доступе на новых версиях Android.
+
+Понимание того, чем оперативная память отличается от постоянного хранилища, помогает правильно проектировать жизненный цикл данных. Оперативная память (`RAM`) быстрая и энергозависимая: при закрытии процесса или перезагрузке устройства данные в ней исчезают, а при нехватке памяти система может завершить процесс приложения.
+
+Постоянное хранилище (флеш-память устройства) сохраняет данные между перезапусками приложения и перезагрузками устройства, но работает медленнее RAM и требует аккуратной работы с потоками ввода-вывода. Например, список избранного пользователя нельзя хранить только в `ViewModel` или переменной в памяти — для сохранения между сессиями его записывают в постоянное хранилище (в файл или базу данных).
 
 :::cards
-- **Internal storage** — приватные файлы приложения, удаляются при удалении приложения.
-- **External storage** — общее хранилище или app-specific директория.
-- **filesDir / cacheDir** — базовые директории внутреннего хранилища.
-- **Scoped Storage** — модель доступа с Android 10, ограничивает прямой доступ.
-- **URI** — адрес ресурса, через который обращаются к файлам.
-- **SAF** — стандартный диалог выбора файлов пользователем.
+- **Internal storage** — Приватные файлы приложения, недоступные другим приложениям без специального доступа.
+- **App-specific external storage** — Каталоги на внешнем накопителе для файлов приложения, не требующие разрешений на Android 11+.
+- **filesDir и cacheDir** — Постоянные данные пользователя против временного кэша, который система может очистить.
+- **SAF и ContentResolver** — Безопасная работа с общими файлами и документами через `Uri` без прямых путей.
 :::
 
-> **Ключевая идея:** для своих данных используйте внутреннее или app-specific внешнее хранилище — разрешения не нужны. К общим файлам обращайтесь через `MediaStore` и SAF.
+### Internal storage {#internal-storage}
 
-### 2.1. Internal storage {#internal-storage}
+Internal storage — это приватная файловая область вашего приложения в постоянной памяти устройства. Другие приложения не имеют прямого доступа к этим файлам, а при удалении приложения система удаляет его внутренние файлы.
 
-Внутреннее хранилище — директория, привязанная к приложению. Файлы здесь доступны только вашему приложению (и root-пользователю). При удалении приложения данные удаляются. Разрешения не требуются.
+Этот каталог подходит для внутренних файлов приложения, которые не нужно показывать пользователю в файловом менеджере или передавать напрямую другим программам. Для доступа к файлам не требуются разрешения хранилища.
 
-Типичные сценарии: базы данных SQLite/Room, SharedPreferences/DataStore, приватные конфиги, кэш, файлы, которые не должны быть видны пользователю или другим приложениям.
+### App-specific external storage {#app-specific-external-storage}
 
-Доступ к внутреннему хранилищу:
+App-specific external storage предназначен для файлов самого приложения на внешнем накопителе (например, скачанных медиафайлов или крупных экспортов), которые логически относятся к приложению. Начиная с Android 11 (API 30) доступ к собственным каталогам приложения на внешнем хранилище через API контекста не требует разрешений на чтение и запись внешнего хранилища.
 
-```kotlin
-val file = File(context.filesDir, "notes.txt")
-file.writeText("Первая заметка")
-val text = file.readText()
-```
+Перед записью в такое хранилище полезно убедиться, что накопитель смонтирован и доступен для записи, а также учитывать, что пользователь может увидеть файлы через подключение к ПК или файловые инструменты. При удалении приложения система также очищает его каталоги на внешнем накопителе.
 
-Внутреннее хранилище ограничено размером, выделенным под приложение. Не храните там гигабайты данных.
+| Тип хранилища | Видимость и доступ | Удаление при сносе приложения | Типичный сценарий |
+| :--- | :--- | :--- | :--- |
+| Internal storage | Приватно для приложения | Удаляется полностью | Внутренние файлы и кэш приложения |
+| App-specific external | Каталог приложения на внешнем носителе | Удаляется системой | Крупные медиафайлы и экспорты приложения |
+| Общее хранилище через SAF / MediaStore | Доступ через `Uri` и разрешения/выбор пользователя | Сохраняется на устройстве | Документы, фото и файлы пользователя |
 
-### 2.2. App-specific external storage {#app-specific-external-storage}
+### filesDir и cacheDir {#filesdir-i-cachedir}
 
-Android позволяет приложению создавать файлы во внешнем хранилище в своей собственной директории. Эти файлы не требуют разрешений `READ_EXTERNAL_STORAGE`/`WRITE_EXTERNAL_STORAGE` и удаляются при удалении приложения. Другие приложения их не видят (на Android 11+).
+Внутри `Context` доступны два ключевых каталога: `filesDir` и `cacheDir`. `Context.filesDir` хранит постоянные данные приложения, которые должны оставаться до тех пор, пока их не удалит само приложение или пользователь.
 
-Получение директорий:
+`Context.cacheDir` предназначен для временных файлов и кэша, которые можно безопасно пересоздать. Система может автоматически очищать содержимое `cacheDir`, когда на устройстве заканчивается свободное место, поэтому нельзя полагаться на этот каталог как на надёжное постоянное хранилище.
 
-```kotlin
-val filesDir = context.getExternalFilesDir(null) // корень app-specific
-val picturesDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
-val downloadsDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-val cacheDir = context.externalCacheDir
-```
+### openFileInput и openFileOutput {#openfileinput-i-openfileoutput}
 
-Перед использованием проверяйте доступность внешнего хранилища:
+Методы `Context.openFileOutput(name, mode)` и `Context.openFileInput(name)` упрощают чтение и запись файлов в приватном каталоге файлов приложения. Вы передаёте имя файла без пути к директории и получаете `FileOutputStream` или `FileInputStream`.
 
-```kotlin
-if (Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED) {
-    // можно писать
-}
-```
+Эти методы удобны для небольших текстовых или бинарных файлов, когда не нужна сложная иерархия подкаталогов. Потоки важно закрывать после использования, например через `use` в Kotlin.
 
-App-specific external storage подходит для больших файлов (видео, архивы), которые не помещаются во внутреннее хранилище, но не должны быть видны в галерее.
+### FileInputStream и FileOutputStream {#fileinputstream-i-fileoutputstream}
 
-### 2.3. filesDir и cacheDir {#filesdir-i-cachedir}
+`FileInputStream` и `FileOutputStream` — это низкоуровневые потоки байтов для чтения и записи содержимого файла. Их используют при работе с `File` в `filesDir`, `cacheDir` или каталогах внешнего хранилища, а также при копировании байтов между потоками.
 
-`Context.filesDir` — директория для постоянных файлов приложения внутри внутреннего хранилища. Система не удаляет их автоматически, но пользователь может очистить данные приложения в настройках.
-
-`Context.cacheDir` — директория для временных файлов. Система может удалить их при нехватке места. Не храните там важные данные.
-
-Аналоги для внешнего хранилища: `context.externalCacheDir` и `context.getExternalFilesDir(...)`.
-
-Рекомендации:
-
-- постоянные данные → `filesDir` или `getExternalFilesDir`;
-- временные/кэш → `cacheDir` или `externalCacheDir`;
-- не смешивайте: очистка кэша не должна удалять пользовательские файлы.
-
-Очистка кэша вручную:
+При работе с потоками важно выполнять операции ввода-вывода вне главного потока (например, на `Dispatchers.IO`) и гарантированно закрывать дескрипторы. В Kotlin конструкция `.use {}` автоматически закрывает поток при выходе из блока, включая случаи выброса исключения.
 
 ```kotlin
-fun clearCache(context: Context) {
-    context.cacheDir.deleteRecursively()
-    context.externalCacheDir?.deleteRecursively()
-}
-```
-
-### 2.4. openFileInput и openFileOutput {#openfileinput-i-openfileoutput}
-
-Это старый, но всё ещё рабочий API для работы с файлами внутреннего хранилища. Методы `Context` открывают потоки по имени файла:
-
-```kotlin
-// Запись
-context.openFileOutput("notes.txt", Context.MODE_PRIVATE).use { output ->
-    output.write("Привет, файл".toByteArray())
-}
-
-// Чтение
-val text = context.openFileInput("notes.txt").use { input ->
-    input.readBytes().toString(Charsets.UTF_8)
-}
-```
-
-Режимы: `MODE_PRIVATE` (по умолчанию и рекомендуется), `MODE_APPEND` (добавление в конец). Другие режимы устарели.
-
-`use` гарантирует закрытие потока. Без него файл может остаться открытым и заблокированным.
-
-### 2.5. FileInputStream и FileOutputStream {#fileinputstream-i-fileoutputstream}
-
-Для работы с произвольными путями используют стандартные потоки Java/Kotlin. Они удобны для копирования, буферизованного чтения, работы с большими файлами:
-
-```kotlin
-import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
-
-fun copyFile(source: File, target: File) {
-    FileInputStream(source).use { input ->
-        FileOutputStream(target).use { output ->
-            input.copyTo(output, bufferSize = 8192)
+suspend fun saveFavoritesToFile(context: Context, ids: List<String>) =
+    withContext(Dispatchers.IO) {
+        val content = ids.joinToString(separator = "\n")
+        context.openFileOutput("favorites.txt", Context.MODE_PRIVATE).use { out ->
+            out.write(content.toByteArray(Charsets.UTF_8))
         }
     }
-}
+
+suspend fun readFavoritesFromFile(context: Context): List<String> =
+    withContext(Dispatchers.IO) {
+        val file = File(context.filesDir, "favorites.txt")
+        if (!file.exists()) return@withContext emptyList()
+        context.openFileInput("favorites.txt").use { input ->
+            val text = input.bufferedReader(Charsets.UTF_8).readText()
+            if (text.isBlank()) emptyList() else text.lines()
+        }
+    }
 ```
 
-Для текстовых файлов удобнее расширения Kotlin:
+Для сохранения списка избранного локально сначала выберите подходящий механизм под тип данных и запросы: для простого списка идентификаторов при малом объёме подойдёт файл в `filesDir` или DataStore, а если избранное нужно фильтровать, сортировать, связывать с сущностями или хранить сотни записей — лучше использовать Room. В практическом примере выше список избранного сохраняется в приватный файл `favorites.txt` через `openFileOutput` с `MODE_PRIVATE` на `Dispatchers.IO` и считывается обратно через `openFileInput`.
 
-```kotlin
-File(context.filesDir, "log.txt").appendText("новая строка\n")
-val lines = File(context.filesDir, "log.txt").readLines()
-```
+### Scoped Storage {#scoped-storage}
 
-Для бинарных данных (изображения, архивы) используйте потоки и буферы, а не строковые методы.
+Scoped Storage ограничивает прямой доступ приложений к произвольным путям на общем внешнем хранилище. Вместо прямых файловых путей к чужим или общим директориям приложение работает через системные API и `Uri`.
 
-### 2.6. Scoped Storage {#scoped-storage}
+Такой подход защищает данные других приложений и личные файлы пользователя от бесконтрольного сканирования и изменения. При проектировании файловой логики не зашивайте жёсткие пути вроде `/sdcard/...` — используйте системные каталоги и `Uri`.
 
-Scoped Storage — модель доступа к хранилищу, введённая в Android 10 (API 29) и обязательная с Android 11 (API 30). Её цель — защитить данные пользователя: приложение не может произвольно читать/писать чужие файлы во внешнем хранилище.
+> [!WARNING]
+> Не полагайтесь на `cacheDir` для хранения важных данных пользователя и не используйте жёсткие пути к внешнему хранилищу в обход правил Scoped Storage. Система может очистить кэш при нехватке памяти, а прямой доступ к чужим путям приведёт к ошибкам доступа на современных версиях Android.
 
-Ключевые правила:
+### URI и ContentResolver {#uri-i-contentresolver-naznachenie}
 
-- приложение имеет прямой доступ только к своей app-specific директории и к файлам, которые оно создало;
-- для доступа к медиафайлам (фото, видео, аудио) используют `MediaStore`;
-- для доступа к документам других приложений — Storage Access Framework;
-- разрешения `READ_EXTERNAL_STORAGE`/`WRITE_EXTERNAL_STORAGE` на Android 11+ не дают полного доступа (только к медиа с учётом области).
+`Uri` в Android идентифицирует ресурс — например, файл, выбранный пользователем, или запись провайдера данных — без привязки к физическому пути на диске. `ContentResolver` выступает посредником, который открывает потоки (`openInputStream`, `openOutputStream`) или запрашивает метаданные по переданному `Uri`.
 
-Последствия для кода:
+Использование `ContentResolver` и `Uri` позволяет безопасно работать с файлами, на которые приложение получило временные права доступа. Это стандартный способ читать выбранный пользователем документ или записывать экспорт в выбранное место.
 
-- нельзя использовать абсолютные пути вроде `/sdcard/DCIM/...`;
-- нельзя через `File` читать чужие файлы;
-- нужно работать через `Uri` и `ContentResolver`.
+### Storage Access Framework {#storage-access-framework-bazovoe-ponimanie}
 
-При миграции старого кода, который напрямую обращался к файлам, придётся переписать логику на `MediaStore` или SAF.
+Storage Access Framework (SAF) — это системный механизм выбора документов и каталогов через стандартные интенты (например, открытия или создания документа). Пользователь сам выбирает файл или папку в системном интерфейсе, а приложение получает `Uri` с выданными правами.
 
-### 2.7. URI и ContentResolver (назначение) {#uri-i-contentresolver-naznachenie}
+SAF избавляет приложение от необходимости запрашивать широкие разрешения на всё хранилище ради работы с отдельными документами. После получения `Uri` вы открываете поток через `contentResolver.openInputStream(uri)` или `openOutputStream(uri)` в фоновом потоке.
 
-`Uri` — унифицированный адрес ресурса. В Android файлы и данные других приложений адресуются через `content://` URI, а не через пути файловой системы.
+> [!NOTE]
+> При работе с `Uri` из SAF внимательно проверяйте время жизни прав доступа: если вам нужно возвращаться к файлу после перезапуска процесса, используйте постоянное разрешение (`takePersistableUriPermission`), когда провайдер это поддерживает.
 
-```kotlin
-val uri: Uri = Uri.parse("content://com.example.provider/files/report.pdf")
-```
+### Практика
 
-`ContentResolver` — объект, через который приложение обращается к контент-провайдерам по URI. Он умеет открывать потоки, запрашивать метаданные, вставлять и удалять записи:
+1. Реализуйте сохранение и чтение списка избранных элементов в приватном файле через `filesDir` и потоки с использованием `Dispatchers.IO` и `.use`.
+2. Напишите проверку существования файла и корректную обработку пустого файла при чтении списка избранного.
+3. Сравните запись временного файла в `cacheDir` и постоянного файла в `filesDir` и опишите, что произойдёт при нехватке места на устройстве.
+4. Опишите сценарий, когда пользователь выбирает текстовый файл через системный диалог SAF и приложение читает его через `ContentResolver`.
+5. Проверьте, что при записи в app-specific external storage код не требует лишних разрешений на Android 11+ и безопасно обрабатывает недоступность хранилища.
 
-```kotlin
-val resolver = context.contentResolver
+### Самопроверка
 
-// Открыть поток для чтения
-resolver.openInputStream(uri)?.use { input ->
-    // прочитать данные
-}
+* [ ] Я понимаю разницу между оперативной памятью (`RAM`) и постоянным хранилищем.
+* [ ] Я знаю назначение Internal storage и App-specific external storage.
+* [ ] Я различаю `filesDir` и `cacheDir` и знаю, когда `cacheDir` может быть очищен системой.
+* [ ] Я умею работать с `openFileInput`, `openFileOutput`, `FileInputStream` и `FileOutputStream`.
+* [ ] Я понимаю принципы Scoped Storage и не использую жёсткие пути к внешнему хранилищу.
+* [ ] Я понимаю роль `Uri` и `ContentResolver` при доступе к файлам.
+* [ ] Я понимаю базовый принцип работы Storage Access Framework (SAF).
+* [ ] Я могу за 30–60 секунд объяснить, чем RAM отличается от постоянного хранилища и как сохранить список избранного.
 
-// Открыть поток для записи
-resolver.openOutputStream(uri)?.use { output ->
-    // записать данные
-}
+#### Мини-шпаргалка
+- **Когда нужен постоянный файл приложения** — `File(context.filesDir, "data.txt")`
+- **Когда нужен временный файл кэша** — `File(context.cacheDir, "temp.tmp")`
+- **Когда нужен поток записи в приватный файл** — `context.openFileOutput("f", Context.MODE_PRIVATE)`
+- **Когда нужно безопасно закрыть поток** — `stream.use { /* работа с потоком */ }`
+- **Когда нужно открыть выбранный Uri** — `contentResolver.openInputStream(uri)`
 
-// Запросить метаданные
-val cursor = resolver.query(uri, null, null, null, null)
-```
-
-`ContentResolver` — это шлюз между вашим приложением и данными, принадлежащими системе или другим приложениям. Прямые пути к файлам в Scoped Storage не работают, поэтому `Uri` + `ContentResolver` — основной способ.
-
-### 2.8. Storage Access Framework (базовое понимание) {#storage-access-framework-bazovoe-ponimanie}
-
-Storage Access Framework (SAF) — стандартный механизм Android, позволяющий пользователю выбрать файл или директорию через системный диалог. Приложение получает `Uri` с правами на чтение/запись, не требуя разрешений.
-
-Типичные интенты:
-
-```kotlin
-// Выбрать файл для чтения
-val openIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-    addCategory(Intent.CATEGORY_OPENABLE)
-    type = "application/pdf"
-}
-
-// Создать новый файл
-val createIntent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-    addCategory(Intent.CATEGORY_OPENABLE)
-    type = "text/plain"
-    putExtra(Intent.EXTRA_TITLE, "notes.txt")
-}
-
-// Выбрать директорию
-val treeIntent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-```
-
-Запуск через Activity Result API:
-
-```kotlin
-val launcher = registerForActivityResult(
-    ActivityResultContracts.StartActivityForResult()
-) { result ->
-    val uri = result.data?.data
-    uri?.let { persistUriPermission(it) }
-}
-
-fun persistUriPermission(uri: Uri) {
-    val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
-        Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-    context.contentResolver.takePersistableUriPermission(uri, flags)
-}
-```
-
-`takePersistableUriPermission` сохраняет права на URI между перезапусками приложения — без него доступ пропадёт после закрытия.
-
-SAF — правильный путь, когда приложению нужно работать с файлами пользователя (документы, скачанные архивы), а не со своими внутренними данными.
-
-### Практика: Files и Storage
-
-1. Сохраните текстовую заметку во внутреннее хранилище через `openFileOutput`.
-2. Прочитайте её обратно через `openFileInput`.
-3. Скопируйте файл из внутреннего хранилища в app-specific внешнее через потоки.
-4. Очистите кэш приложения программно.
-5. Реализуйте выбор PDF-файла через SAF и прочитайте его содержимое через `ContentResolver`.
-
-### Самопроверка: Files и Storage
-
-- [ ] Понимаю разницу между внутренним и внешним хранилищем.
-- [ ] Знаю назначение `filesDir` и `cacheDir`.
-- [ ] Умею читать/писать файлы через `openFileInput`/`openFileOutput`.
-- [ ] Понимаю, зачем нужен Scoped Storage.
-- [ ] Знаю, как получить `Uri` и открыть поток через `ContentResolver`.
-- [ ] Понимаю назначение Storage Access Framework.
-
+> **Запомнить:** Оперативная память хранит данные временно в процессе выполнения, а постоянное хранилище сохраняет их между запусками — выбирайте каталог под срок жизни данных и работайте с потоками в фоне через `ContentResolver` и SAF.
 
 ## 3. SQLite и SQL Basics {#sqlite-i-sql}
 
-SQLite — встроенная реляционная база данных, доступная в Android без отдельного сервера. Она хранит структурированные данные в таблицах и позволяет выполнять запросы на SQL. Понимание SQL необходимо для работы с Room, а также для чтения и отладки данных.
+SQLite — это встраиваемая реляционная база данных, которая хранит структурированные таблицы прямо в файле на устройстве и работает внутри процесса приложения без отдельного серверного демона. Понимание базового SQL помогает осознанно проектировать схемы, писать безопасные запросы и понимать, что происходит под капотом у ORM и библиотек вроде Room.
+
+Реляционная база данных организует данные в связанные таблицы по реляционной модели: сущности описываются строками и столбцами, а связи между таблицами задаются через ключи. Такой подход уменьшает дублирование данных, поддерживает целостность связей и позволяет гибко фильтровать, сортировать и объединять записи.
 
 :::cards
-- **Реляционная модель** — данные хранятся в таблицах со связями.
-- **Таблица** — набор строк и столбцов с фиксированной схемой.
-- **Ключ** — идентификатор строки (первичный) или ссылка на другую таблицу (внешний).
-- **SQL** — язык запросов: SELECT, INSERT, UPDATE, DELETE.
-- **Транзакция** — группа операций, выполняемых атомарно.
+- **Реляционная модель** — Данные хранятся в таблицах со строгой схемой и связями между сущностями.
+- **Ключи таблиц** — Primary key уникально идентифицирует строку, foreign key связывает таблицы.
+- **Базовый SQL** — `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `WHERE`, `ORDER BY`, `LIMIT` и `JOIN`.
+- **Транзакции и безопасность** — Атомарность изменений и параметризация запросов против SQL-инъекций.
 :::
 
-> **Ключевая идея:** SQL описывает *что* нужно получить или изменить, а не *как*. База данных сама выбирает способ выполнения.
+### Реляционная модель данных {#relatsionnaya-model-dannyh}
 
-### 3.1. Реляционная модель данных {#relatsionnaya-model-dannyh}
+Реляционная база данных хранит информацию в виде набора таблиц, связанных между собой по значениям ключевых столбцов. Вместо копирования одних и тех же атрибутов в каждую запись вы выносите повторяющиеся сущности в отдельные таблицы и связываете их.
 
-Реляционная модель организует данные в таблицы (отношения). Каждая таблица описывает один тип сущностей: пользователи, заказы, товары. Связи между сущностями выражаются через ключи, а не через вложенность.
+Такая модель упрощает обновление данных в одном месте и снижает риск противоречий в состоянии приложения. Для Android-разработчика это основа понимания того, как устроены локальные базы данных и связи «один ко многим» или «многие ко многим».
 
-Преимущества:
+### Таблицы, строки и столбцы {#tablicy-stroki-i-stolbcy}
 
-- данные не дублируются: пользователь хранится один раз, а заказы ссылаются на него;
-- целостность: внешние ключи запрещают ссылки на несуществующие записи;
-- гибкие запросы: можно объединять таблицы и фильтровать по любым полям;
-- транзакции: несколько изменений применяются атомарно.
+Таблица представляет собой двумерную структуру для однотипных записей — например, пользователей или задач. Строка (запись) описывает один конкретный объект в таблице, а столбец (колонка) задаёт конкретное свойство и его тип данных.
 
-В Android SQLite реализует реляционную модель локально. Нет сервера, нет сети — база живёт в файле внутри приложения.
+Наличие чёткой схемы столбцов помогает контролировать формат значений и ускорять поиск по нужным полям. Если структура данных постоянно меняется и не имеет единого формата полей, реляционная таблица может требовать частых миграций схемы.
 
-### 3.2. Таблицы, строки и столбцы {#tablicy-stroki-i-stolbcy}
+### Первичный и внешний ключ {#pervichnyy-i-vneshniy-klyuch}
 
-Таблица состоит из строк (записей) и столбцов (полей). Схема таблицы фиксирована: у каждого столбца есть имя и тип.
+Primary key (первичный ключ) — это столбец или набор столбцов, который однозначно идентифицирует каждую строку в таблице и не допускает дублей. В SQLite часто используют целочисленный первичный ключ (`INTEGER PRIMARY KEY`), который удобно служит уникальным идентификатором записи.
 
-Создание таблицы:
+Foreign key (внешний ключ) — это столбец в одной таблице, который ссылается на первичный ключ (или уникальный ключ) другой таблицы. Внешний ключ задаёт связь между записями и помогает поддерживать ссылочную целостность, например не оставлять «осиротевшие» заказы без существующего пользователя.
 
 ```sql
 CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    email TEXT UNIQUE,
-    age INTEGER,
-    created_at INTEGER NOT NULL
+    name TEXT NOT NULL
 );
-```
 
-Типы SQLite (динамическая типизация, но рекомендуется объявлять):
-
-- `INTEGER` — целые числа;
-- `REAL` — числа с плавающей точкой;
-- `TEXT` — строки;
-- `BLOB` — бинарные данные;
-- `NULL` — отсутствие значения.
-
-Вставка строки:
-
-```sql
-INSERT INTO users (name, email, age, created_at)
-VALUES ('Анна', 'anna@example.com', 25, 1700000000);
-```
-
-Каждая строка таблицы уникально идентифицируется первичным ключом.
-
-### 3.3. Первичный и внешний ключ {#pervichnyy-i-vneshniy-klyuch}
-
-Первичный ключ (`PRIMARY KEY`) — столбец (или набор столбцов), уникально идентифицирующий строку. В Android чаще всего используют `INTEGER PRIMARY KEY AUTOINCREMENT`.
-
-Внешний ключ (`FOREIGN KEY`) — столбец, ссылающийся на первичный ключ другой таблицы. Он выражает связь «многие к одному».
-
-```sql
-CREATE TABLE orders (
+CREATE TABLE tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
-    total REAL NOT NULL,
-    status TEXT NOT NULL,
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users(id)
-        ON DELETE CASCADE
 );
 ```
 
-`ON DELETE CASCADE` означает: при удалении пользователя удалятся и его заказы. Другие варианты: `SET NULL`, `RESTRICT`, `NO ACTION`.
+### SELECT и WHERE {#select-i-where}
 
-Включение проверки внешних ключей в SQLite:
+SQL-команда `SELECT` нужна для чтения и выборки данных из одной или нескольких таблиц с указанием нужных столбцов или вычисляемых выражений. Она позволяет получать только те данные, которые нужны экрану, вместо загрузки всей таблицы целиком.
 
-```sql
-PRAGMA foreign_keys = ON;
-```
-
-Без этой команды SQLite не проверяет внешние ключи по умолчанию — частая причина «тихих» ошибок целостности.
-
-### 3.4. SELECT и WHERE {#select-i-where}
-
-`SELECT` извлекает данные. `WHERE` фильтрует строки по условию.
+Оператор `WHERE` задаёт условие фильтрации строк перед возвратом результата. Комбинируя `SELECT` и `WHERE` с параметрами, вы отбираете записи по статусу, идентификатору или диапазону значений прямо на уровне базы данных.
 
 ```sql
--- Все пользователи
-SELECT id, name, email FROM users;
-
--- С фильтром
-SELECT name, email FROM users WHERE age >= 18;
-
--- Несколько условий
-SELECT * FROM users
-WHERE age BETWEEN 18 AND 30
-  AND email LIKE '%@example.com';
-
--- Поиск по шаблону
-SELECT * FROM users WHERE name LIKE 'А%';
-
--- Проверка на NULL
-SELECT * FROM users WHERE email IS NULL;
+SELECT id, title, done
+FROM tasks
+WHERE user_id = ? AND done = ?;
 ```
 
-Операторы: `=`, `<>`, `<`, `>`, `<=`, `>=`, `BETWEEN`, `LIKE`, `IN`, `IS NULL`, `AND`, `OR`, `NOT`.
+### INSERT, UPDATE и DELETE {#insert-update-i-delete}
 
-`SELECT DISTINCT` убирает дубликаты:
+Команда `INSERT` добавляет новые строки в таблицу с указанием значений для столбцов. Команда `UPDATE` изменяет значения существующих строк, которые удовлетворяют условию `WHERE`.
+
+Команда `DELETE` удаляет строки из таблицы по заданному условию `WHERE`. При выполнении `UPDATE` и `DELETE` крайне важно указывать точное условие `WHERE`, чтобы случайно не изменить или не удалить все записи таблицы.
 
 ```sql
-SELECT DISTINCT status FROM orders;
+INSERT INTO tasks (user_id, title, done) VALUES (?, ?, 0);
+
+UPDATE tasks
+SET done = ?
+WHERE id = ?;
+
+DELETE FROM tasks
+WHERE id = ?;
 ```
 
-### 3.5. INSERT, UPDATE и DELETE {#insert-update-i-delete}
+### ORDER BY и LIMIT {#order-by-i-limit}
 
-`INSERT` добавляет строку:
+Предложение `ORDER BY` сортирует результирующий набор строк по одному или нескольким столбцам в возрастающем (`ASC`) или убывающем (`DESC`) порядке. Сортировка на стороне SQL обычно эффективнее и предсказуемее, чем ручная сортировка больших списков в памяти приложения.
+
+Оператор `LIMIT` ограничивает максимальное количество возвращаемых строк (а в сочетании с `OFFSET` позволяет сдвигать окно выборки). Это базовый инструмент для показа топ-элементов, недавних записей или постраничной загрузки.
 
 ```sql
-INSERT INTO users (name, email, age, created_at)
-VALUES ('Иван', 'ivan@example.com', 30, 1700000001);
+SELECT id, title
+FROM tasks
+WHERE user_id = ?
+ORDER BY id DESC
+LIMIT 20;
 ```
 
-`INSERT OR REPLACE` (upsert) — вставить или заменить существующую строку по ключу:
+### JOIN {#join-naznachenie-i-bazovoe-primenenie}
+
+Оператор `JOIN` объединяет строки из двух и более таблиц на основе связанного условия — чаще всего по совпадению внешнего ключа с первичным ключом. Это позволяет за один запрос получить данные из связанных таблиц, например задачи вместе с именем их владельца.
+
+Базовый `INNER JOIN` возвращает только те пары строк, для которых найдено соответствие в обеих таблицах. Понимание `JOIN` помогает избежать лишних повторных запросов в цикле и правильно проектировать связанные таблицы.
 
 ```sql
-INSERT OR REPLACE INTO users (id, name, email, age, created_at)
-VALUES (1, 'Иван Петров', 'ivan@example.com', 31, 1700000002);
+SELECT tasks.id, tasks.title, users.name AS owner_name
+FROM tasks
+INNER JOIN users ON tasks.user_id = users.id
+WHERE users.id = ?;
 ```
 
-`UPDATE` изменяет существующие строки:
+### Транзакции {#transaktsii-naznachenie}
 
-```sql
-UPDATE users
-SET age = 31, email = 'ivan.petrov@example.com'
-WHERE id = 1;
-```
+Транзакция объединяет несколько SQL-операций в единый неделимый блок выполнения. Она обеспечивает атомарность: либо все изменения внутри транзакции применяются вместе, либо при ошибке ни одно из них не сохраняется в базе.
 
-Без `WHERE` обновятся все строки — частая ошибка.
+Транзакции также повышают производительность при массовой вставке или обновлении строк, поскольку база не фиксирует каждое изменение по отдельности на диск. Если при переводе или обновлении связанных записей второй шаг упал, откат транзакции сохраняет согласованность данных.
 
-`DELETE` удаляет строки:
+> [!CAUTION]
+> Никогда не собирайте SQL-запросы через конкатенацию строк с пользовательским вводом (`"SELECT ... WHERE name = '$userInput'"`). Это открывает путь к SQL-инъекциям и ломает экранирование спецсимволов; всегда используйте параметризованные запросы (`?` или именованные параметры).
 
-```sql
-DELETE FROM users WHERE id = 1;
+| Понятие / команда | Назначение | Ключевая особенность |
+| :--- | :--- | :--- |
+| Primary key | Уникальный идентификатор строки | Не повторяется в рамках таблицы |
+| Foreign key | Связь со строкой другой таблицы | Опирается на ключ родительской таблицы |
+| `SELECT` + `WHERE` | Чтение и фильтрация строк | Возвращает выборку по условию |
+| Транзакция | Группа операций как единое целое | Либо фиксируется целиком, либо откатывается |
 
--- Удалить всё (но таблица останется)
-DELETE FROM users;
-```
+> [!TIP]
+> Проверяйте условие `WHERE` перед запуском `UPDATE` и `DELETE`: отсутствие фильтра обновляет или удаляет все строки таблицы.
 
-### 3.6. ORDER BY и LIMIT {#order-by-i-limit}
+### Практика
 
-`ORDER BY` сортирует результат:
+1. Напишите SQL-запрос создания таблицы заметок с первичным ключом и внешним ключом на таблицу категорий.
+2. Составьте `SELECT`-запрос с фильтрацией по `WHERE`, сортировкой по убыванию даты через `ORDER BY` и ограничением выборки через `LIMIT 10`.
+3. Напишите запросы `INSERT`, `UPDATE` и `DELETE` с параметрами (`?`) вместо подстановки строк напрямую.
+4. Напишите запрос с `INNER JOIN`, который возвращает список элементов и название связанной сущности из другой таблицы.
+5. Опишите сценарий, где несколько операций записи объединяются в транзакцию, чтобы избежать частичного сохранения данных при сбое.
 
-```sql
-SELECT name, age FROM users
-ORDER BY age DESC, name ASC;
-```
+### Самопроверка
 
-`LIMIT` ограничивает количество строк, `OFFSET` пропускает первые N:
+* [ ] Я могу объяснить, что такое реляционная база данных и чем она отличается от плоского списка или файла.
+* [ ] Я понимаю разницу между таблицей, строкой и столбцом.
+* [ ] Я знаю назначение первичного ключа (`primary key`) и внешнего ключа (`foreign key`).
+* [ ] Я понимаю, для чего нужна команда `SELECT` и как работает фильтрация через `WHERE`.
+* [ ] Я умею применять `INSERT`, `UPDATE`, `DELETE`, `ORDER BY`, `LIMIT` и `JOIN`.
+* [ ] Я понимаю, зачем нужны транзакции и как они защищают целостность данных.
+* [ ] Я знаю, почему параметризация запросов безопаснее строковой конкатенации.
+* [ ] Я могу за 30–60 секунд ответить на базовые вопросы по SQLite и SQL на собеседовании.
 
-```sql
--- Топ-10 самых молодых
-SELECT name, age FROM users
-ORDER BY age ASC
-LIMIT 10;
+#### Мини-шпаргалка
+- **Когда нужно прочитать строки по условию** — `SELECT * FROM items WHERE active = 1`
+- **Когда нужно добавить запись** — `INSERT INTO items(title) VALUES (?)`
+- **Когда нужно обновить запись** — `UPDATE items SET title = ? WHERE id = ?`
+- **Когда нужно удалить запись** — `DELETE FROM items WHERE id = ?`
+- **Когда нужно отсортировать и ограничить** — `SELECT * FROM items ORDER BY id DESC LIMIT 20`
+- **Когда нужно объединить таблицы** — `SELECT * FROM a JOIN b ON a.b_id = b.id`
 
--- Вторая страница по 10 записей
-SELECT name, age FROM users
-ORDER BY id ASC
-LIMIT 10 OFFSET 10;
-```
-
-Комбинация `ORDER BY` + `LIMIT` — основа пагинации. В Android для больших списков используют Paging 3, который генерирует такие запросы автоматически.
-
-### 3.7. JOIN (назначение и базовое применение) {#join-naznachenie-i-bazovoe-primenenie}
-
-`JOIN` объединяет строки из нескольких таблиц по условию связи. Основные виды:
-
-- `INNER JOIN` — только строки, для которых есть совпадение в обеих таблицах;
-- `LEFT JOIN` — все строки из левой таблицы плюс совпадения из правой (NULL, если нет);
-- `CROSS JOIN` — декартово произведение (редко нужен).
-
-Пример: получить заказы с именами пользователей:
-
-```sql
-SELECT orders.id, users.name, orders.total, orders.status
-FROM orders
-INNER JOIN users ON orders.user_id = users.id
-WHERE orders.status = 'paid';
-```
-
-`LEFT JOIN` полезен, когда нужно показать всех пользователей, даже без заказов:
-
-```sql
-SELECT users.name, COUNT(orders.id) AS order_count
-FROM users
-LEFT JOIN orders ON users.id = orders.user_id
-GROUP BY users.id;
-```
-
-JOIN позволяет не дублировать данные и получать связанные сущности одним запросом.
-
-### 3.8. Транзакции (назначение) {#transaktsii-naznachenie}
-
-Транзакция — группа SQL-операций, которая применяется атомарно: либо все изменения сохраняются, либо ни одно. Это защищает данные при ошибках и параллельном доступе.
-
-```sql
-BEGIN TRANSACTION;
-
-UPDATE accounts SET balance = balance - 100 WHERE id = 1;
-UPDATE accounts SET balance = balance + 100 WHERE id = 2;
-
-COMMIT;
-```
-
-Если между `BEGIN` и `COMMIT` произойдёт ошибка, вызывают `ROLLBACK` — все изменения отменяются.
-
-В Android транзакции используются в Room (аннотация `@Transaction`) и при прямой работе с `SQLiteDatabase`. Типичный сценарий: перенос средств между счетами, массовое обновление кэша, импорт данных.
-
-Свойства ACID:
-
-- **Atomicity** — атомарность: всё или ничего;
-- **Consistency** — согласованность: данные остаются валидными;
-- **Isolation** — изоляция: параллельные транзакции не мешают друг другу;
-- **Durability** — долговечность: после COMMIT данные сохранены.
-
-> [!WARNING]
-> **Частая ошибка:** выполнять несколько связанных `INSERT`/`UPDATE` без транзакции. При сбое на середине данные окажутся в несогласованном состоянии.
-
-### Практика: SQLite и SQL
-
-1. Создайте таблицы `users` и `orders` с внешним ключом.
-2. Вставьте несколько пользователей и заказов.
-3. Напишите запрос: заказы со статусом `paid` с именем пользователя, отсортированные по сумме.
-4. Оберните перевод средств между двумя счетами в транзакцию.
-5. Проверьте, что внешние ключи включены (`PRAGMA foreign_keys`).
-
-### Самопроверка: SQLite и SQL
-
-- [ ] Понимаю реляционную модель и связи между таблицами.
-- [ ] Умею создавать таблицы с первичным и внешним ключом.
-- [ ] Пишу SELECT с WHERE, ORDER BY, LIMIT.
-- [ ] Знаю разницу между INSERT, UPDATE, DELETE.
-- [ ] Понимаю INNER JOIN и LEFT JOIN.
-- [ ] Объясняю назначение транзакций и ACID.
-
+> **Запомнить:** Реляционная модель связывает таблицы через первичные и внешние ключи, команда `SELECT` извлекает нужные данные, а транзакции и параметризованные запросы обеспечивают целостность и безопасность.
 
 ## 4. Room Basics {#room-basics}
 
-Room — библиотека Jetpack, которая оборачивает SQLite и даёт типобезопасный доступ к базе данных из Kotlin. Она проверяет SQL-запросы на этапе компиляции, генерирует шаблонный код и интегрируется с корутинами и Flow. Room — стандартный способ работы с локальной базой данных в современных Android-приложениях.
+Room — это библиотека абстракции над SQLite в Android Jetpack, которая проверяет SQL-запросы на этапе компиляции и генерирует шаблонный код работы с базой данных. Она снижает количество ошибок с именами столбцов и типов по сравнению с сырым SQLite API и удобно интегрируется с корутинами и `Flow`.
+
+На практике Room часто используют как локальный кэш сетевых данных или как локальное хранилище состояния приложения. Важно чётко понимать разницу между кэшем и источником истины: кэш ускоряет доступ и помогает работать офлайн, но если данные приходят с сервера, сервер остаётся источником истины, а кэш должен уметь обновляться и инвалидироваться.
 
 :::cards
-- **@Entity** — класс, описывающий таблицу.
-- **@PrimaryKey** — поле, уникально идентифицирующее строку.
-- **@Dao** — интерфейс с методами доступа к данным.
-- **@Query** — SQL-запрос, привязанный к методу.
-- **@Database** — класс базы данных, объединяющий сущности и DAO.
-- **Flow / suspend** — асинхронное получение данных.
+- **@Entity и @PrimaryKey** — Описание таблицы и уникального ключа сущности на Kotlin.
+- **@Dao и @Query** — Декларативный доступ к данным и проверка SQL во время компиляции.
+- **@Database и миграции** — Регистрация сущностей, версионирование схемы и перенос данных между версиями.
+- **suspend и Flow** — Безопасные асинхронные запросы и реактивное наблюдение за изменениями таблицы.
 :::
 
-> **Ключевая идея:** Room генерирует реализацию DAO на этапе компиляции. Вы пишете интерфейс и SQL, Room пишет остальное.
+### @Entity {#entity}
 
-### 4.1. @Entity {#entity}
+Аннотация `@Entity` помечает data-класс (или другой класс модели таблицы), по которому Room создаёт таблицу в базе данных SQLite. По умолчанию имя таблицы совпадает с именем класса, а каждое свойство становится столбцом, если не задано иное через `@ColumnInfo`.
 
-`@Entity` помечает data class как таблицу базы данных. Каждое поле класса становится столбцом:
+Использование `@Entity` позволяет описывать схему данных в коде на Kotlin с сохранением типов. Для сложных вложенных структур или связей важно заранее продумать структуру полей и индексов.
+
+### @PrimaryKey {#primarykey}
+
+Аннотация `@PrimaryKey` указывает столбец, который служит первичным ключом таблицы и уникально идентифицирует каждую запись. Часто используется параметр `autoGenerate = true` для автоматической генерации целочисленного идентификатора при вставке.
+
+Без корректного `@PrimaryKey` Room не сможет однозначно сопоставлять строки и обновлять или заменять записи. При синхронизации с сервером важно решить, используете ли вы серверный `id` или локальный ключ.
+
+### @Dao {#dao}
+
+Data Access Object (`@Dao`) — это интерфейс или абстрактный класс, где вы описываете операции чтения и записи в базу данных. Room генерирует реализацию DAO на этапе сборки и следит за тем, чтобы запросы выполнялись корректно.
+
+Разделение логики доступа к данным по DAO помогает изолировать SQL и работу с базой от UI и бизнес-логики. Один DAO обычно отвечает за одну логическую группу сущностей.
+
+### @Query {#query}
+
+Аннотация `@Query` задаёт SQL-запрос для метода внутри `@Dao`. Преимущество Room в том, что компилятор проверяет синтаксис SQL и соответствие возвращаемого типа и параметров схеме сущностей ещё на этапе сборки.
+
+Параметры из функции Kotlin можно безопасно передавать в SQL-запрос, не собирая строку запроса вручную. Это уменьшает вероятность опечаток и защищает от базовых ошибок подстановки значений.
+
+### @Insert, @Update и @Delete {#insert-update-i-delete-room}
+
+Аннотации `@Insert`, `@Update` и `@Delete` позволяют выполнять стандартные операции вставки, обновления и удаления сущностей без ручного написания простого SQL. Для `@Insert` можно указать стратегию конфликта (`onConflict`), например `OnConflictStrategy.REPLACE`.
+
+Учитывайте, что `OnConflictStrategy.REPLACE` фактически удаляет старую строку и вставляет новую, что при наличии внешних ключей может вызвать каскадные эффекты. Выбирайте стратегию конфликта осознанно под конкретную модель данных.
+
+### @Database {#database}
+
+Аннотация `@Database` задаёт класс базы данных, наследующий `RoomDatabase`, перечисляет все сущности (`entities`), задаёт номер версии (`version`) и экспортирует схему при необходимости. Через абстрактные методы класса базы приложение получает экземпляры DAO.
+
+Создавать экземпляр `RoomDatabase` стоит как синглтон на уровне приложения или графа зависимостей, чтобы не открывать лишние соединения к файлу базы. Передавать `allowMainThreadQueries()` в продакшен-коде не следует.
 
 ```kotlin
-import androidx.room.Entity
-import androidx.room.PrimaryKey
-
-@Entity(tableName = "users")
-data class User(
-    @PrimaryKey val id: Long,
-    val name: String,
-    val email: String,
-    val age: Int
-)
-```
-
-Если `tableName` не указан, используется имя класса. Поля могут иметь значения по умолчанию. Вложенные объекты требуют `@Embedded` или отдельной таблицы.
-
-Индексы и уникальность задаются через параметры `@Entity`:
-
-```kotlin
-@Entity(
-    tableName = "users",
-    indices = [Index(value = ["email"], unique = true)]
-)
-data class User(...)
-```
-
-### 4.2. @PrimaryKey {#primarykey}
-
-`@PrimaryKey` отмечает поле первичного ключа. Часто ключ генерируется автоматически:
-
-```kotlin
-@Entity
-data class User(
+@Entity(tableName = "notes")
+data class NoteEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val name: String
+    val title: String,
+    val isPinned: Boolean = false
 )
-```
-
-`autoGenerate = true` создаёт `INTEGER PRIMARY KEY AUTOINCREMENT` в SQLite. При вставке передавайте `id = 0` (или не передавайте, если значение по умолчанию), Room подставит сгенерированное значение.
-
-Составной ключ задаётся на уровне `@Entity`:
-
-```kotlin
-@Entity(primaryKeys = ["userId", "courseId"])
-data class Enrollment(
-    val userId: Long,
-    val courseId: Long,
-    val enrolledAt: Long
-)
-```
-
-### 4.3. @Dao {#dao}
-
-DAO (Data Access Object) — интерфейс, описывающий операции с таблицей. Room генерирует реализацию на этапе компиляции:
-
-```kotlin
-import androidx.room.Dao
 
 @Dao
-interface UserDao {
-    @Query("SELECT * FROM users")
-    fun getAll(): Flow<List<User>>
+interface NoteDao {
+    @Query("SELECT * FROM notes ORDER BY isPinned DESC, id DESC")
+    fun observeNotes(): Flow<List<NoteEntity>>
 
-    @Query("SELECT * FROM users WHERE id = :id")
-    suspend fun getById(id: Long): User?
+    @Query("SELECT * FROM notes WHERE id = :id")
+    suspend fun getNoteById(id: Long): NoteEntity?
 
-    @Insert
-    suspend fun insert(user: User): Long
-
-    @Update
-    suspend fun update(user: User)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertNote(note: NoteEntity): Long
 
     @Delete
-    suspend fun delete(user: User)
+    suspend fun deleteNote(note: NoteEntity)
 }
-```
 
-DAO может быть интерфейсом или абстрактным классом. Методы могут быть `suspend` (для разовых операций) или возвращать `Flow` (для реактивного наблюдения).
-
-### 4.4. @Query {#query}
-
-`@Query` привязывает SQL-запрос к методу. Room проверяет запрос на этапе компиляции: если таблица или столбец не существует, сборка упадёт.
-
-```kotlin
-@Dao
-interface UserDao {
-    @Query("SELECT * FROM users ORDER BY name ASC")
-    fun getAllSorted(): Flow<List<User>>
-
-    @Query("SELECT * FROM users WHERE age >= :minAge")
-    fun getUsersOlderThan(minAge: Int): Flow<List<User>>
-
-    @Query("SELECT COUNT(*) FROM users")
-    suspend fun count(): Int
-
-    @Query("DELETE FROM users WHERE age < :minAge")
-    suspend fun deleteYoungerThan(minAge: Int): Int
-}
-```
-
-Параметры метода подставляются в запрос через `:paramName`. Поддерживаются примитивы, списки (для `IN (:ids)`), и объекты с `@Embedded`.
-
-Возвращаемые типы: `List<T>`, `T?`, `Flow<List<T>>`, `Flow<T?>`, `LiveData`, `Cursor`, примитивы.
-
-### 4.5. @Insert, @Update и @Delete {#insert-update-i-delete-room}
-
-Эти аннотации генерируют SQL автоматически — писать запрос не нужно.
-
-`@Insert`:
-
-```kotlin
-@Insert
-suspend fun insert(user: User): Long // возвращает rowId
-
-@Insert
-suspend fun insertAll(users: List<User>): List<Long>
-
-@Insert(onConflict = OnConflictStrategy.REPLACE)
-suspend fun upsert(user: User)
-```
-
-Стратегии конфликта: `ABORT` (по умолчанию, ошибка), `REPLACE` (заменить), `IGNORE` (пропустить), `ROLLBACK`.
-
-`@Update`:
-
-```kotlin
-@Update
-suspend fun update(user: User): Int // количество изменённых строк
-```
-
-Обновляет строку по первичному ключу. Если объект изменился частично, обновятся все поля.
-
-`@Delete`:
-
-```kotlin
-@Delete
-suspend fun delete(user: User): Int
-```
-
-Удаляет строку по первичному ключу.
-
-### 4.6. @Database {#database}
-
-Класс базы данных объединяет сущности и DAO. Он абстрактный и наследует `RoomDatabase`:
-
-```kotlin
-import androidx.room.Database
-import androidx.room.RoomDatabase
-
-@Database(
-    entities = [User::class, Order::class],
-    version = 1,
-    exportSchema = true
-)
+@Database(entities = [NoteEntity::class], version = 1, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
-    abstract fun userDao(): UserDao
-    abstract fun orderDao(): OrderDao
+    abstract fun noteDao(): NoteDao
 }
 ```
 
-Создание экземпляра (обычно через DI, один на приложение):
+### Получение данных через suspend и Flow {#poluchenie-dannyh-cherez-suspend-i-flow-bazovoe-ponimanie}
 
-```kotlin
-val db = Room.databaseBuilder(
-    context.applicationContext,
-    AppDatabase::class.java,
-    "app.db"
-).build()
-```
+Одноразовые операции чтения и записи в Room удобно оформлять как `suspend`-функции, чтобы вызывать их из корутин без блокировки вызывающего потока. Room автоматически переводит выполнение таких запросов на фоновый пул потоков.
 
-`exportSchema = true` включает экспорт схемы в JSON — полезно для миграций и код-ревью, но файл реально пишется только при настроенном `room.schemaLocation` (или Room Gradle plugin); без этой настройки флаг ничего не сохраняет. Файлы схемы хранятся в `schemas/`.
+Если интерфейс должен обновляться автоматически при изменении данных в таблице, методы `@Query` могут возвращать `Flow<T>`. Каждый раз, когда в затронутых таблицах происходит запись или удаление, Room перевычисляет запрос и отправляет новое значение в `Flow`.
 
-Базу данных создают один раз и переиспользуют. Не создавайте её в каждом Activity.
+Кэш — это временная копия данных, сохранённая для ускорения повторного чтения или работы при слабой/отсутствующей сети. Кэш не должен становиться случайным источником истины, если актуальные данные владеет сервер: устаревший кэш без механизма обновления и инвалидации приводит к показу неактуальных цен, статусов или удалённых записей. Поэтому важно задавать правила актуальности, обновлять кэш при синхронизации и очищать или перезаписывать устаревшие данные при изменении состояния.
 
-### 4.7. Получение данных через suspend и Flow (базовое понимание) {#poluchenie-dannyh-cherez-suspend-i-flow-bazovoe-ponimanie}
+### Версионирование базы данных {#versionirovanie-bazy-dannyh}
 
-Room поддерживает два стиля работы:
+Номер `version` в `@Database` отражает текущую версию схемы базы данных в приложении. При изменении структуры таблиц или добавлении новой сущности необходимо увеличить версию базы, иначе Room сообщит о несоответствии схемы.
 
-1. Разовые операции — `suspend`-функции. Вызываются из корутины, возвращают результат один раз:
+Увеличение версии сигнализирует системе о необходимости привести файл базы пользователя к новой структуре. Для отслеживания изменений схемы полезно сохранять экспортируемые схемы и проверять их в системе контроля версий.
 
-```kotlin
-suspend fun loadUser(id: Long): User? = userDao.getById(id)
-```
+### Назначение миграций {#naznachenie-migratsiy}
 
-2. Реактивное наблюдение — `Flow`. Room автоматически переэмитит данные при изменении таблицы:
+Миграция описывает, как перейти со старой версии схемы базы данных на новую без потери пользовательских данных. Обычно для этого создают объект `Migration(startVersion, endVersion)` и выполняют нужные SQL-команды (например, `ALTER TABLE`).
 
-```kotlin
-fun observeUsers(): Flow<List<User>> = userDao.getAll()
-
-// В ViewModel
-val users: StateFlow<List<User>> = userDao.getAll()
-    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-```
-
-Flow-запросы Room выполняются на фоновом потоке (I/O dispatcher) автоматически. `suspend`-запросы тоже не блокируют вызывающий поток, если вызваны из корутины.
-
-Выбор:
-
-- нужны актуальные данные в UI → `Flow`;
-- разовое действие (вставка, удаление, проверка) → `suspend`.
-
-### 4.8. Версионирование базы данных {#versionirovanie-bazy-dannyh}
-
-Поле `version` в `@Database` — номер версии схемы. При изменении структуры (добавление таблицы, столбца) увеличивайте версию:
-
-```kotlin
-@Database(
-    entities = [User::class, Order::class, Tag::class],
-    version = 2
-)
-abstract class AppDatabase : RoomDatabase() { ... }
-```
-
-При увеличении версии Room ожидает миграцию. Без неё приложение упадёт с `IllegalStateException` при открытии базы (если не использовать `fallbackToDestructiveMigration`).
-
-Правила:
-
-- увеличивайте версию при любом изменении схемы;
-- не меняйте версию «просто так»;
-- храните историю миграций в коде;
-- экспортируйте схемы (`exportSchema = true`) для сравнения.
-
-### 4.9. Назначение миграций {#naznachenie-migratsiy}
-
-Миграция — код, который переводит базу данных с одной версии схемы на другую без потери данных пользователя. В Room миграция описывается как `Migration(startVersion, endVersion)`:
-
-```kotlin
-val MIGRATION_1_2 = object : Migration(1, 2) {
-    override fun migrate(db: SupportSQLiteDatabase) {
-        db.execSQL(
-            "ALTER TABLE users ADD COLUMN phone TEXT"
-        )
-    }
-}
-
-val db = Room.databaseBuilder(context, AppDatabase::class.java, "app.db")
-    .addMigrations(MIGRATION_1_2)
-    .build()
-```
-
-Если миграции нет и версия выросла, Room бросит исключение. Альтернатива — `fallbackToDestructiveMigration()`: база пересоздаётся с нуля, данные теряются. Допустимо для кэша, недопустимо для пользовательских данных.
-
-Сложные миграции (переименование таблицы, изменение типа столбца) требуют создания новой таблицы, копирования данных и удаления старой:
-
-```kotlin
-override fun migrate(db: SupportSQLiteDatabase) {
-    db.execSQL("CREATE TABLE users_new (...)")
-    db.execSQL("INSERT INTO users_new (...) SELECT ... FROM users")
-    db.execSQL("DROP TABLE users")
-    db.execSQL("ALTER TABLE users_new RENAME TO users")
-}
-```
+> [!CAUTION]
+> Не используйте `fallbackToDestructiveMigration` как «решение» вместо написания миграций в продакшене. Деструктивный откат удаляет таблицы и пересоздаёт базу с нуля, что приводит к потере локальных данных пользователя при обновлении приложения.
 
 > [!WARNING]
-> **Частая ошибка:** использовать `fallbackToDestructiveMigration` в продакшене для базы с пользовательскими данными. Пользователь потеряет всё при обновлении приложения.
+> Не путайте локальный кэш с единственным источником истины там, где данные меняются на сервере или в других клиентах. Если вы не обновляете и не инвалидируете кэш, пользователь увидит устаревшее состояние и примет его за актуальное.
 
-### Практика: Room Basics
+| Компонент / понятие | Роль в Room | Основное правило |
+| :--- | :--- | :--- |
+| `@Entity` + `@PrimaryKey` | Описание таблицы и ключа | Задаёт структуру строки и уникальный ключ |
+| `@Dao` + `@Query` | Контракт запросов к БД | SQL проверяется на этапе компиляции |
+| `suspend` / `Flow` | Асинхронность и реактивность | Разовый вызов vs поток изменений |
+| `Migration` | Обновление схемы между версиями | Сохраняет данные при росте `version` |
 
-1. Создайте `@Entity User` с автогенерируемым `id`.
-2. Опишите `UserDao` с методами: получить всех (Flow), найти по id (suspend), вставить, обновить, удалить.
-3. Создайте `AppDatabase` версии 1.
-4. Добавьте второй `@Entity Tag` и миграцию 1→2, добавляющую таблицу.
-5. Подключите базу через DI и прочитайте список пользователей в ViewModel как `StateFlow`.
+> [!TIP]
+> При добавлении нового столбца через `ALTER TABLE` учитывайте значения по умолчанию и `NOT NULL`, чтобы миграция прошла гладко на существующих строках.
 
-### Самопроверка: Room Basics
+### Практика
 
-- [ ] Понимаю назначение `@Entity`, `@PrimaryKey`, `@Dao`, `@Query`, `@Database`.
-- [ ] Умею описать CRUD-методы через аннотации.
-- [ ] Знаю разницу между `suspend` и `Flow` в DAO.
-- [ ] Понимаю, зачем нужна версия базы данных.
-- [ ] Могу написать простую миграцию через `Migration`.
-- [ ] Знаю последствия `fallbackToDestructiveMigration`.
+1. Опишите `@Entity` для сущности задачи со столбцами `id`, `title` и `completed`, задав автогенерируемый `@PrimaryKey`.
+2. Создайте `@Dao` с методом наблюдения за списком через `Flow`, разовым получением через `suspend` и вставкой через `@Insert`.
+3. Объявите абстрактный класс `@Database` с подключённой сущностью и версией `1`.
+4. Напишите пример миграции с версии `1` на версию `2`, добавляющей новый столбец через `ALTER TABLE`.
+5. Разберите ситуацию, когда закэшированный список устарел после обновления на сервере, и опишите стратегию обновления и инвалидации кэша.
 
+### Самопроверка
+
+* [ ] Я знаю, зачем нужны аннотации `@Entity` и `@PrimaryKey` в Room.
+* [ ] Я понимаю роль `@Dao` и преимущества проверки SQL-запросов в `@Query` при сборке.
+* [ ] Я умею описывать операции вставки, обновления и удаления через `@Insert`, `@Update` и `@Delete`.
+* [ ] Я понимаю назначение `@Database` и роль номера версии схемы.
+* [ ] Я различаю использование `suspend`-функций для разовых операций и `Flow` для наблюдения за изменениями.
+* [ ] Я понимаю, зачем нужны миграции и почему нельзя полагаться на деструктивное пересоздание базы.
+* [ ] Я могу объяснить, почему кэш не должен становиться случайным источником истины.
+* [ ] Я могу за 30–60 секунд ответить на вопросы по Room и кэшированию на собеседовании.
+
+#### Мини-шпаргалка
+- **Когда нужно задать таблицу Room** — `@Entity(tableName = "items")`
+- **Когда нужно задать ключ с автогенерацией** — `@PrimaryKey(autoGenerate = true) val id: Long = 0`
+- **Когда нужно наблюдать за списком** — `@Query("SELECT * FROM items") fun observeAll(): Flow<List<ItemEntity>>`
+- **Когда нужно выполнить разовый запрос** — `@Query("SELECT * FROM items WHERE id = :id") suspend fun getById(id: Long): ItemEntity?`
+- **Когда нужно вставить запись** — `@Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(item: ItemEntity)`
+- **Когда нужно описать миграцию** — `object : Migration(1, 2) { override fun migrate(db: SupportSQLiteDatabase) { /* SQL */ } }`
+
+> **Запомнить:** Room связывает Kotlin-модели с SQLite через `@Entity`, `@Dao` и `@Database`, поддерживает `suspend` и `Flow`, а целостность данных при обновлении схемы требует настоящих миграций и продуманной логики кэша.
 
 ## 5. JSON и Serialization {#json-i-serialization}
 
-JSON (JavaScript Object Notation) — текстовый формат обмена данными, который стал де-факто стандартом для REST API. Он лёгкий, читается человеком и поддерживается всеми языками и платформами. В Android данные с сервера приходят именно в JSON, и задача приложения — превратить этот текст в Kotlin-объекты (десериализация) и, при отправке на сервер, собрать объекты обратно в текст (сериализация). Ошибки на этом этапе — одна из частых причин крашей в продакшене: опечатка в имени поля, несовпадение типов, внезапный null.
+JSON (JavaScript Object Notation) — это текстовый формат обмена данными, который широко используется между мобильным клиентом и сервером. В Android-разработке вам постоянно приходится превращать объекты Kotlin в JSON-строки при отправке запросов и разбирать JSON-ответы обратно в объекты.
+
+Сериализация — это преобразование объекта в памяти в формат передачи или хранения (например, в строку JSON), а десериализация — обратное преобразование JSON-данных в объекты приложения. Ошибка при разборе ответа сервера или неверный учёт `null` и отсутствующих полей способны привести к падению экрана или потере данных.
 
 :::cards
-- **Формат** — текст, набор пар «ключ-значение» и массивов; легко читать и отлаживать.
-- **Сериализация** — превращение Kotlin-объекта в JSON-строку для отправки.
-- **Десериализация** — разбор JSON-строки в Kotlin-объект.
-- **Gson** — legacy-библиотека от Google, работает через рефлексию.
-- **Kotlinx Serialization** — рекомендуемый вариант, кодогенерация, null-safety.
-- **Контракт** — имена полей и типы должны совпадать с тем, что присылает сервер.
+- **Структура JSON** — Лёгкий текстовый формат с парами ключ-значение, объектами и массивами.
+- **Serialization и deserialization** — Преобразование между объектами Kotlin и JSON-текстом в оба направления.
+- **Kotlinx Serialization vs Gson** — Рекомендуемый современный подход с плагином компилятора против legacy-библиотеки.
+- **Безопасность парсинга** — Аккуратная работа с `null`, отсутствующими полями и исключениями разбора.
 :::
-
-> **Ключевая идея:** JSON — это просто текст. Библиотека сериализации — мост между текстом и типобезопасными Kotlin-объектами. Выбирайте Kotlinx Serialization для новых проектов и оставляйте Gson только для поддержки legacy-кода.
 
 ### Структура JSON {#json-structure}
 
-JSON состоит из двух базовых конструкций: объекта (набор пар «ключ: значение» в фигурных скобках) и массива (упорядоченный список значений в квадратных скобках). Значением может быть строка, число, булево значение, null, объект или массив. Ключи всегда строки в двойных кавычках. Комментарии в JSON не поддерживаются — это частая ловушка при ручном редактировании конфигов.
+JSON строится из базовых значений: строк в двойных кавычках, чисел, булевых значений (`true`/`false`), `null`, а также составных структур — объектов и массивов. Ключи в JSON-объектах — это строки, отделённые от значений двоеточием, а элементы внутри структур разделяются запятыми.
 
-```json
-{
-  "id": 42,
-  "name": "Алексей",
-  "active": true,
-  "rating": 4.5,
-  "tags": ["android", "kotlin"],
-  "profile": {
-    "city": "Москва",
-    "age": null
-  }
-}
-```
-
-Важные правила: запятые стоят между элементами, но не после последнего; строковые значения только в двойных кавычках (одинарные недопустимы); числа без кавычек. При парсинге любое нарушение синтаксиса приводит к ошибке — библиотека не «догадается», что вы имели в виду.
+Формат не зависит от языка программирования и легко читается человеком при отладке сетевых запросов. Однако у JSON нет встроенной строгой схемы типов как у протоколов со строгой типизацией, поэтому контракты API нужно проверять в коде.
 
 ### JSON Object и JSON Array {#json-object-array}
 
-JSON Object — неупорядоченная коллекция пар «ключ: значение», аналог Kotlin `Map<String, Any?>` или data class. JSON Array — упорядоченный список, аналог `List`. При десериализации объект маппится на класс с полями, массив — на `List<T>` или `Array<T>`.
+JSON Object записывается в фигурных скобках `{ ... }` и представляет собой набор пар «ключ: значение». Обычно он соответствует модели сущности или объекту ответа API.
 
-Различие важно для моделирования: один пользователь — объект, список пользователей — массив объектов. Если сервер возвращает объект там, где ожидался массив (или наоборот), парсер бросит исключение. Поэтому всегда сверяйтесь с реальным ответом сервера, а не с документацией, которая может устареть.
+JSON Array записывается в квадратных скобках `[ ... ]` и представляет собой упорядоченный список значений (строк, чисел, объектов или других массивов). В Kotlin массиву JSON чаще всего соответствует `List<T>`.
 
-```text
-// объект
-{ "id": 1, "title": "Kotlin" }
-
-// массив объектов
-[
-  { "id": 1, "title": "Kotlin" },
-  { "id": 2, "title": "Android" }
-]
-
-// массив примитивов
-["kotlin", "java", "xml"]
+```json
+{
+  "page": 1,
+  "items": [
+    { "id": 101, "title": "Kotlin Basics", "discount": null }
+  ]
+}
 ```
-
-Типичная ошибка — попытаться распарсить массив как один объект: `{"error":"not found"}` вместо `[]`. Проверяйте, что именно возвращает эндпоинт, особенно для пустых результатов.
 
 ### Сериализация и десериализация {#serialization-deserialization}
 
-Сериализация — преобразование Kotlin-объекта в строку JSON. Десериализация — обратный процесс: строка JSON → объект. Библиотека использует метаданные класса (поля, типы, аннотации) для сопоставления.
+JSON serialization/deserialization — это процесс преобразования данных между структурой в памяти приложения (объектом Kotlin) и текстовым представлением JSON. Десериализация превращает входящий JSON из ответа сети или файла в типизированные объекты, а сериализация формирует JSON из объектов для отправки в теле запроса или сохранения.
+
+В Android это нужно, чтобы бизнес-логика и UI работали с понятными типами Kotlin (`Int`, `Boolean`, списки, классы), а не парсили строки вручную. Граница применения проста: сериализация и десериализация нужны везде, где данные пересекают границу между памятью приложения и текстовым/сетевым форматом JSON (например, при получении ответа REST API).
 
 ```kotlin
-// десериализация
-val user: User = json.decodeFromString(jsonString)
+@Serializable
+data class CourseDto(
+    val id: Int,
+    val title: String
+)
 
-// сериализация
-val text: String = json.encodeToString(user)
+fun parseCourse(rawJson: String): CourseDto {
+    val json = Json { ignoreUnknownKeys = true }
+    return json.decodeFromString(rawJson)
+}
 ```
-
-Важно разделять два потока: входящие данные (ответ сервера) десериализуются, исходящие (тело запроса) сериализуются. Ошибки часто возникают при смешении: например, поле, которое сервер возвращает, но не принимает при создании, попадает в запрос и вызывает 400. Модели для чтения и записи иногда разделяют (Request/Response DTO).
 
 ### Gson Basics {#gson-basics}
 
-Gson — библиотека Google, долгое время стандарт для Android. Работает через рефлексию: читает поля класса во время выполнения, не требует кодогенерации. Подключается одной зависимостью, прост в использовании.
+Gson — популярная в прошлом библиотека сериализации и десериализации JSON, которая во многом опирается на рефлексию во время выполнения. Во многих существующих Android-проектах Gson всё ещё встречается, поэтому важно уметь читать и поддерживать такой код.
 
-```kotlin
-val gson = Gson()
-val user = gson.fromJson(jsonString, User::class.java)
-val text = gson.toJson(user)
-```
-
-Плюсы Gson: минимум настройки, работает с любыми классами, включая без аннотаций. Минусы: рефлексия медленнее кодогенерации; хуже работает с Kotlin-null-safety (поля могут оказаться null без предупреждения компилятора); не поддерживает data class-конструкторы с значениями по умолчанию без дополнительных адаптеров; проблемы с ProGuard/R8 (нужны keep-правила). В новых проектах Gson считается legacy-вариантом.
+При этом для новых проектов на Kotlin Gson считается legacy-подходом: из-за рефлексии он хуже дружит с nullability Kotlin и особенностями компиляции/оптимизации кода. Если вы начинаете новый модуль на Kotlin, предпочтительнее выбирать Kotlinx Serialization.
 
 ### Kotlinx Serialization Basics {#kotlinx-serialization-basics}
 
-Kotlinx Serialization — официальная библиотека JetBrains/Kotlin. Работает через кодогенерацию на этапе компиляции: компилятор генерирует сериализаторы для классов, помеченных `@Serializable`. Это быстрее рефлексии, типобезопасно и дружелюбно к R8.
+Kotlinx Serialization (`kotlinx.serialization`) — официальная библиотека сериализации от JetBrains, тесно интегрированная с языком Kotlin и его системой типов. Она генерирует сериализаторы на этапе компиляции с помощью плагина, не полагаясь на тяжёлую рефлексию в рантайме.
 
-```kotlin
-@Serializable
-data class User(
-    val id: Int,
-    val name: String
-)
-
-val json = Json { ignoreUnknownKeys = true }
-val user = json.decodeFromString<User>(jsonString)
-val text = json.encodeToString(user)
-```
-
-Класс должен быть помечен `@Serializable`, иначе компилятор не сгенерирует сериализатор. Поддерживаются значения по умолчанию, sealed-классы, полиморфизм, кастомные сериализаторы. Для Android подключается плагин Kotlin Serialization в Gradle.
+Библиотека хорошо понимает особенности Kotlin: `data class`, значения по умолчанию, nullable-типы и sealed-иерархии. Для новых проектов на Kotlin она является рекомендуемым стандартом работы с JSON.
 
 ### Аннотации сериализации {#serialization-annotations}
 
-Аннотации управляют тем, как поля маппятся между Kotlin и JSON. Основные:
+Аннотации позволяют связать имена полей в JSON и свойства в классах Kotlin, если они отличаются по стилю именования (например, `snake_case` на сервере и `camelCase` в Kotlin). В Kotlinx Serialization для этого применяют `@Serializable` на классе и `@SerialName("created_at")` на свойстве.
 
-- `@SerialName("user_name")` — задаёт имя поля в JSON, отличное от имени свойства Kotlin.
-- `@Serializable` — помечает класс как сериализуемый.
-- `@Transient` — поле не участвует в сериализации.
-- `@Optional` — experimental-аннотация; она не заменяет значение по умолчанию, поэтому отсутствующее необязательное поле объявляйте nullable и задавайте ему default.
-
-```kotlin
-@Serializable
-data class User(
-    @SerialName("user_id") val id: Int,
-    val name: String,
-    val email: String? = null,
-    @Transient val cachedAt: Long = 0L
-)
-```
-
-Имена полей на сервере часто в snake_case, а в Kotlin принято camelCase. `@SerialName` решает это без переименования свойств. Без него поле `userName` будет искать ключ `userName` в JSON и не найдёт `user_name`.
+Использование явных анноций защищает код от переименований свойств в Kotlin и делает контракт с API прозрачным. Не стоит полагаться на случайные совпадения имён, если API может изменить формат поля.
 
 ### Nullable и отсутствующие поля {#json-nullable-missing}
 
-API часто возвращает не все поля или возвращает null. Модель должна это отражать: nullable-типы (`String?`) для полей, которые могут отсутствовать или быть null. Значения по умолчанию спасают от отсутствующих полей.
+В JSON важно различать ситуацию, когда поле присутствует со значением `null`, и ситуацию, когда ключ вовсе отсутствует в объекте. Если свойство в Kotlin не помечено как nullable (`String`), а сервер прислал `null`, десериализатор выбросит ошибку.
 
-```kotlin
-@Serializable
-data class Profile(
-    val id: Int,
-    val name: String,
-    val avatarUrl: String? = null,
-    val bio: String = ""
-)
-```
-
-Различайте «поле отсутствует» и «поле равно null»: оба случая Kotlinx Serialization обрабатывает корректно, если тип nullable или есть default. Если поле non-null без default и его нет в JSON — будет ошибка парсинга. Не делайте все поля nullable «на всякий случай»: это убивает типобезопасность и переносит проверки в runtime.
+Если поле может отсутствовать в ответе сервера, в Kotlinx Serialization полезно задавать значение по умолчанию (например, `val subtitle: String? = null` или `val tags: List<String> = emptyList()`) и настраивать `ignoreUnknownKeys = true` для новых полей со стороны сервера. Так клиент остаётся устойчивым к эволюции API.
 
 ### Обработка ошибок парсинга {#json-parse-errors}
 
-Парсинг внешних данных всегда может завершиться ошибкой: неверный JSON, несовпадение типов, отсутствие обязательного поля. Оборачивайте парсинг в `try/catch` или `runCatching` и возвращайте понятный результат.
+Если сервер вернул повреждённый JSON, не тот тип поля или неожиданный формат ответа, парсинг выбросит исключение (например, `SerializationException` или `JsonSyntaxException`). Необработанное исключение при разборе ответа способно привести к падению корутины или всего приложения.
 
-```kotlin
-fun parseUser(jsonString: String): Result<User> = runCatching {
-    json.decodeFromString<User>(jsonString)
-}
-```
+Оборачивайте десериализацию в безопасную обработку ошибок и переводите сбой разбора в доменный результат ошибки, чтобы UI мог показать понятное сообщение пользователю. Никогда не считайте, что сервер всегда пришлёт идеально валидный JSON.
 
-Типичные ошибки: `SerializationException` (несовпадение структуры), `JsonDecodingException` (синтаксис JSON), `IllegalArgumentException` при null в non-null поле. Логируйте исходный текст при ошибке (без чувствительных данных) — это сильно упрощает отладку. Не глотайте исключения молча: как минимум покажите пользователю сообщение и отправьте отчёт в краш-репортинг.
+> [!WARNING]
+> Ошибки парсинга при необработанном вызове десериализатора легко роняют приложение или ломают поток данных. Всегда учитывайте возможность битого JSON, несовпадения типов и отсутствующих полей, особенно при изменениях на стороне бэкенда.
 
-**Самопроверка:**
-- [ ] Чем объект отличается от массива в JSON?
-- [ ] Зачем нужен `@SerialName`?
-- [ ] Как обработать отсутствующее поле?
-- [ ] Почему Kotlinx Serialization предпочтительнее Gson в новых проектах?
-- [ ] Как безопасно распарсить JSON и не упасть?
+> [!CAUTION]
+> Не оставляйте десериализатор в строгом режиме без обработки исключений, если API может добавлять новые поля или присылать `null`. Настройте устойчивое поведение для неизвестных и опциональных полей и перехватывайте ошибки парсинга.
 
+| Аспект | Kotlinx Serialization | Gson (legacy) |
+| :--- | :--- | :--- |
+| Подход | Генерация на этапе компиляции | Преимущественно рефлексия в рантайме |
+| Интеграция с Kotlin | Нативная поддержка типов и nullability | Требует осторожности с nullable и типами |
+| Статус для нового кода | Рекомендуемый выбор | Встречается в старых проектах |
+| Неизвестные поля | Настраивается через `Json { ignoreUnknownKeys = true }` | Настраивается через `GsonBuilder` |
+
+> [!TIP]
+> Настройте `ignoreUnknownKeys = true` в `Json` при работе с развивающимся API, чтобы добавление новых полей на сервере не ломало старые версии приложения.
+
+### Практика
+
+1. Опишите `@Serializable` data-класс с полем в `snake_case` через `@SerialName` и значением по умолчанию для опционального поля.
+2. Напишите функцию десериализации JSON-строки с обработкой ошибки парсинга и возвратом `Result` или sealed-ошибки.
+3. Подготовьте пример JSON-объекта с вложенным JSON-массивом и разберите его в модель Kotlin.
+4. Покажите разницу между полем со значением `null` в JSON и полностью отсутствующим ключом при десериализации.
+5. Сравните использование Kotlinx Serialization в новом модуле с чтением legacy-кода на Gson.
+
+### Самопроверка
+
+* [ ] Я понимаю базовую структуру JSON, а также разницу между JSON Object и JSON Array.
+* [ ] Я могу объяснить, что такое сериализация и десериализация и где они применяются.
+* [ ] Я понимаю разницу между Kotlinx Serialization (рекомендуемый подход) и Gson (legacy).
+* [ ] Я умею использовать аннотации сериализации для сопоставления имён полей.
+* [ ] Я различаю `null`-значение поля и отсутствующее поле в JSON.
+* [ ] Я знаю, как обрабатывать ошибки парсинга, чтобы они не роняли приложение.
+* [ ] Я могу за 30–60 секунд ответить на вопрос о JSON serialization/deserialization на собеседовании.
+
+#### Мини-шпаргалка
+- **Когда нужно пометить модель для Kotlinx** — `@Serializable data class UserDto(val id: Int)`
+- **Когда нужно задать имя ключа из JSON** — `@SerialName("user_name") val userName: String`
+- **Когда нужно игнорировать лишние поля** — `Json { ignoreUnknownKeys = true }`
+- **Когда нужно распарсить строку в объект** — `json.decodeFromString<UserDto>(rawJson)`
+- **Когда нужно превратить объект в JSON** — `json.encodeToString(userDto)`
+
+> **Запомнить:** Сериализация и десериализация переводят данные между памятью приложения и JSON; для нового кода на Kotlin предпочитайте Kotlinx Serialization, учитывайте `null` и отсутствующие поля и обязательно обрабатывайте ошибки парсинга.
 
 ## 6. HTTP и REST Basics {#http-i-rest}
 
-HTTP (HyperText Transfer Protocol) — протокол прикладного уровня для обмена данными между клиентом и сервером. REST (Representational State Transfer) — архитектурный стиль, использующий HTTP для работы с ресурсами. Понимание HTTP — фундамент сетевого слоя любого Android-приложения: без него невозможно правильно использовать Retrofit, OkHttp, диагностировать ошибки и общаться с бэкендом.
+Большинство мобильных приложений обмениваются данными с удалёнными серверами по протоколу HTTP/HTTPS поверх клиент-серверной модели. Понимание того, как устроены запросы, ответы, методы, коды состояния, параметры и ошибки сети, помогает писать предсказуемый сетевой слой и правильно реагировать на сбои.
+
+В реальном мобильном окружении сеть нестабильна: связь обрывается, сервер отвечает медленно или возвращает ошибки, а запросы нельзя выполнять на главном потоке. Грамотная обработка таймаутов, типов ошибок и состояния экрана напрямую влияет на качество пользовательского опыта.
 
 :::cards
-- **Клиент-сервер** — клиент запрашивает, сервер отвечает.
-- **Запрос/ответ** — структурированные сообщения со статусом и телом.
-- **Методы** — GET, POST, PUT, PATCH, DELETE описывают действие.
-- **Статусы** — 2xx успех, 4xx ошибка клиента, 5xx ошибка сервера.
-- **REST** — ресурсы, адресуемые URL, операции через HTTP-методы.
-- **HTTPS** — HTTP поверх TLS, шифрование и проверка подлинности.
+- **Клиент-сервер и REST** — Приложение запрашивает ресурсы у сервера по HTTP и работает с их представлениями.
+- **Методы и статусы** — `GET`, `POST`, `PUT`, `PATCH`, `DELETE` и группы кодов `2xx`, `3xx`, `4xx`, `5xx`.
+- **HTTPS и безопасность** — Шифрование канала и проверка подлинности сервера в отличие от открытого HTTP.
+- **Надёжность в UI** — Запрет сети на Main thread, таймауты, различение ошибок и повтор запроса.
 :::
-
-> **Ключевая идея:** HTTP — это просто текстовый диалог «запрос-ответ». REST накладывает на этот диалог правила: ресурсы имеют адреса (URL), а действия выражаются методами. Поняв этот диалог, вы понимаете любой API.
 
 ### Клиент-серверная модель {#client-server-model}
 
-В клиент-серверной модели есть две стороны: клиент (ваше Android-приложение) инициирует запрос, сервер его обрабатывает и возвращает ответ. Сервер не «знает» о клиенте между запросами — HTTP по своей природе stateless: каждый запрос независим. Состояние (сессия, токен) передаётся в каждом запросе, чаще всего в заголовках.
+Клиент-серверная архитектура разделяет приложение на клиента (мобильное приложение, которое отправляет запросы и отображает интерфейс) и сервер (систему, которая хранит данные, исполняет бизнес-логику и отвечает на запросы). Клиент не имеет прямого доступа к базе данных сервера и общается с ним через согласованный протокол.
 
-Клиент может быть браузером, мобильным приложением, другим сервером. Сервер — любая программа, слушающая порт и отвечающая по протоколу. В Android клиентом выступает OkHttp/Retrofit, который открывает TCP-соединение, отправляет текст запроса и читает ответ.
+Такое разделение позволяет обновлять клиент и сервер независимо, масштабировать серверную часть и защищать логику и данные на стороне сервера. Мобильный клиент при этом отвечает за отображение состояния, локальное кэширование и корректную обработку сетевых событий.
 
 ### HTTP request и response {#http-request-response}
 
-HTTP-сообщение состоит из стартовой строки, заголовков и тела. Запрос: метод + путь + версия протокола, затем заголовки, пустая строка, тело. Ответ: версия + статус-код + причина, заголовки, пустая строка, тело.
+HTTP request (запрос) — это сообщение, которое клиент отправляет серверу: оно содержит метод (например, `GET`), целевой путь/ресурс, заголовки и при необходимости тело запроса. HTTP response (ответ) — это сообщение сервера клиенту со строкой статуса (например, `200 OK`), заголовками и телом ответа.
 
-```text
-GET /users/42 HTTP/1.1
-Host: api.example.com
-Accept: application/json
-Authorization: Bearer <token>
-
-HTTP/1.1 200 OK
-Content-Type: application/json
-Content-Length: 58
-
-{"id":42,"name":"Алексей"}
-```
-
-Заголовки и тело разделяются пустой строкой — это важно при ручном разборе. Тело может быть пустым (например, для GET или 204 No Content).
+Обмен всегда инициируется клиентом: сервер не начинает HTTP-запрос к мобильному устройству сам. Каждый запрос и ответ несут метаданные в заголовках и полезную нагрузку в теле.
 
 ### HTTP methods {#http-methods}
 
-Метод указывает, что клиент хочет сделать с ресурсом:
+HTTP-методы описывают намерение клиента относительно ресурса. `GET` запрашивает данные без изменения состояния ресурса на сервере, `POST` создаёт новый ресурс или отправляет действие на обработку, `PUT` заменяет ресурс целиком (или создаёт по известному идентификатору), `PATCH` частично обновляет поля ресурса, а `DELETE` удаляет ресурс.
 
-- `GET` — получить ресурс (без тела запроса).
-- `POST` — создать новый ресурс.
-- `PUT` — полностью заменить ресурс.
-- `PATCH` — частично обновить ресурс.
-- `DELETE` — удалить ресурс.
-
-Семантика методов важна: GET должен быть безопасным (не менять состояние) и идемпотентным; PUT и DELETE — идемпотентны. Неправильный выбор метода приводит к неожиданному поведению кэшей и прокси. На практике PUT и PATCH часто путают: PUT требует полное тело, PATCH — только изменяемые поля.
+В отличие от `POST`, методы вроде `PUT` и `DELETE` обычно проектируют как идемпотентные — повторный одинаковый запрос не должен создавать дубликаты сущностей. `GET` также безопасен и не должен менять данные на сервере.
 
 ### HTTP status codes {#http-status-codes}
 
-Статус-код — трёхзначное число в ответе, описывающее результат:
+HTTP status codes — это трёхзначные коды ответа сервера, сгруппированные по первой цифре. Группа `2xx` означает успешную обработку запроса (например, `200 OK` или `201 Created`), а `3xx` — перенаправление (редирект, например `301` или `302`).
 
-- `2xx` — успех: `200 OK`, `201 Created`, `204 No Content`.
-- `3xx` — перенаправление: `301`, `302`, `304 Not Modified`.
-- `4xx` — ошибка клиента: `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `422 Unprocessable Entity`, `429 Too Many Requests`.
-- `5xx` — ошибка сервера: `500 Internal Server Error`, `502 Bad Gateway`, `503 Service Unavailable`.
-
-Клиент должен реагировать по-разному: 401 — обновить токен/разлогинить, 404 — показать «не найдено», 5xx — предложить повторить. Не сводите все ошибки к «что-то пошло не так» — пользователь и отладка потеряют информацию.
+Группа `4xx` указывает на ошибку на стороне клиента — неверный запрос, отсутствие авторизации (`401`), запрет доступа (`403`) или ненайденный ресурс (`404`). Группа `5xx` означает ошибку на стороне сервера при обработке запроса (например, `500 Internal Server Error` или `503 Service Unavailable`).
 
 ### URL, path и query parameters {#url-path-query}
 
-URL состоит из схемы, хоста, пути и query-строки: `https://api.example.com/users/42?include=profile&lang=ru`. Path-параметры (`/users/42`) идентифицируют ресурс; query-параметры (`?include=profile`) уточняют запрос (фильтрация, сортировка, пагинация).
+URL (Uniform Resource Locator) задаёт адрес ресурса в сети, включая схему (`https`), хост и путь. Path parameters — это части пути самого ресурса, например `/users/42`, где `42` идентифицирует конкретного пользователя.
 
-Кодировать значения нужно через `URLEncoder` или доверять Retrofit/OkHttp, который кодирует автоматически. Ручная конкатенация строк с параметрами — источник багов с пробелами и спецсимволами.
+Query parameters передаются после знака `?` в виде пар `ключ=значение` (например, `/users?page=2&limit=20`) и обычно используются для фильтрации, поиска, сортировки или пагинации. Путь определяет ресурс, а query-параметры уточняют параметры выборки.
 
 ### HTTP headers {#http-headers}
 
-Заголовки — метаданные запроса/ответа. Ключевые для Android:
+HTTP headers — это пары «имя: значение» в запросе и ответе, передающие служебную информацию о сообщении и соединении. Примеры заголовков: `Content-Type` (формат тела, например `application/json`), `Accept` (ожидаемый формат ответа) и `Authorization` (данные авторизации).
 
-- `Content-Type` — формат тела (`application/json`).
-- `Accept` — желаемый формат ответа.
-- `Authorization` — токен (`Bearer <token>`).
-- `Cache-Control` — правила кэширования.
-- `User-Agent` — идентификация клиента.
-
-Заголовки регистронезависимы по спецификации, но принято писать в Camel-Case. В OkHttp заголовки добавляются через `addHeader`/`header`; Retrofit — через `@Header` или interceptor.
+Заголовки позволяют клиенту и серверу договориться о кодировке, формате данных, кэшировании и правах доступа, не смешивая метаданные с телом запроса.
 
 ### Request body и response body {#request-response-body}
 
-Тело запроса несёт данные для POST/PUT/PATCH: обычно JSON. Тело ответа — данные от сервера. Тип контента согласуется через `Content-Type`/`Accept`. Размер тела влияет на трафик и батарею — не передавайте лишние поля.
+Request body — это тело HTTP-запроса, в котором передаются полезные данные, например JSON-объект при `POST` или `PATCH` (у `GET` тела обычно нет). Response body — это тело ответа сервера, содержащее запрошенные данные или описание ошибки.
 
-Пустое тело (204 No Content) часто возвращается при DELETE. Парсер должен уметь обработать пустой ответ, иначе упадёт на пустой строке.
+Формат тела должен соответствовать заголовку `Content-Type`, чтобы сервер или клиент корректно разобрали данные.
 
 ### REST API и ресурсы {#rest-api-resources}
 
-REST строится вокруг ресурсов: `/users`, `/users/42`, `/users/42/orders`. URL идентифицирует ресурс, метод — действие. Ответы обычно JSON. Хороший API предсказуем: имена ресурсов во множественном числе, вложенность отражает связи.
+REST API — это архитектурный стиль построения сетевых сервисов поверх HTTP, где ключевым понятием выступает ресурс (например, пользователь, заказ, статья), доступный по URI. Над одним ресурсом выполняются разные операции за счёт стандартных HTTP-методов (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) и представлений данных (обычно JSON).
 
-Stateless-подход: сервер не хранит состояние клиента между запросами; аутентификация через токен в каждом запросе. Это упрощает масштабирование и кэширование.
+REST опирается на stateless-взаимодействие: каждый запрос содержит всю нужную для его обработки информацию, а сервер не хранит сеансовое состояние клиента между запросами в рамках протокола.
 
 ### HTTPS и отличие от HTTP {#https}
 
-HTTPS — HTTP поверх TLS. TLS шифрует трафик и проверяет подлинность сервера через сертификаты. В Android по умолчанию разрешены только HTTPS-соединения (cleartext отключён с Android 9). HTTP без шифрования передаёт данные открыто — любой в сети может их прочитать.
+HTTPS — это протокол HTTP поверх защищённого транспортного слоя (`TLS`), который шифрует передаваемые данные и проверяет подлинность сервера с помощью сертификатов. Обычный HTTP передаёт трафик открытым текстом, поэтому злоумышленник в той же сети может перехватить или подменить данные.
 
-Для разработки иногда нужен HTTP (локальный сервер): разрешается через `network_security_config.xml` или `android:usesCleartextTraffic`. В продакшене — только HTTPS. Никогда не отключайте проверку сертификатов в продакшене (не используйте TrustAllCerts).
+Для мобильных приложений HTTPS обязателен: он защищает запросы, токены и пользовательские данные при передаче по сети.
 
-Типичные ошибки HTTP-слоя: считать любой не-2xx ответ «сетевой ошибкой» и показывать «нет интернета»; не обрабатывать 401 (токен устарел) и 429 (лимит запросов); строить URL конкатенацией строк без кодирования; игнорировать `Content-Type` и парсить ответ как текст; включать cleartext в релизной сборке. Помните, что HTTP stateless: сервер не помнит предыдущие запросы, поэтому токен/сессия передаются каждый раз в заголовках. Соединения переиспользуются через keep-alive и HTTP/2, что экономит батарею и время — OkHttp делает это автоматически.
+### Практические сценарии сетевого слоя
 
-**Самопроверка:**
-- [ ] Чем GET отличается от POST?
-- [ ] Что означает статус 401 и как на него реагировать?
-- [ ] Чем path-параметр отличается от query-параметра?
-- [ ] Зачем нужен HTTPS?
-- [ ] Какие заголовки важны для JSON API?
+Timeout (таймаут) — это максимальное время ожидания, после которого операция подключения, чтения данных или записи прерывается с ошибкой, чтобы запрос не висел бесконечно. Разделяют таймауты на установку соединения (`connect`), чтение ответа (`read`) и запись запроса (`write`).
 
+Отличить HTTP error, network error и parsing error можно по этапу, на котором произошёл сбой. Network error возникает при проблемах с сетью или соединением (нет интернета, недоступен хост, сработал таймаут), HTTP error — когда сервер вернул ответ с кодом вне `2xx` (например, `404` или `500`), а parsing error — когда ответ пришёл, но не удалось десериализовать тело в нужную модель.
+
+Когда загрузка падает, в UI стоит показать понятное сообщение об ошибке и дать кнопку повтора («Повторить»), которая перезапускает тот же запрос или обновление состояния. Важный trade-off: при сетевых ошибках и временных сбоях сервера (`5xx`, таймаут) повтор запроса часто помогает, тогда как при клиентских ошибках вроде `401` или `400` слепой повтор без исправления причины бесполезен и может зациклиться.
+
+Выполнять сетевой запрос на Main thread нельзя, потому что сетевой ввод-вывод непредсказуем по времени и блокирует поток отрисовки интерфейса. Блокировка главного потока приводит к подвисанию анимаций, потере реакции на касания и `ANR` (Application Not Responding), из-за чего система может предложить пользователю закрыть приложение.
+
+> [!WARNING]
+> Выполнение сетевых запросов на Main thread блокирует интерфейс и вызывает `ANR`. Всегда запускайте сетевые вызовы в фоновых потоках через корутины (`Dispatchers.IO` или suspend-функции сетевого слоя).
+
+> [!CAUTION]
+> Не используйте открытый HTTP для передачи пользовательских данных и авторизации: трафик можно перехватить или изменить по пути. Всегда используйте HTTPS и проверяйте конфигурацию сетевой безопасности.
+
+| Группа / понятие | Назначение | Пример |
+| :--- | :--- | :--- |
+| Методы `GET` / `POST` / `PATCH` / `DELETE` | Чтение, создание, частичное обновление, удаление | `GET /items`, `PATCH /items/1` |
+| Коды `2xx` / `4xx` / `5xx` | Успех, ошибка клиента, ошибка сервера | `200`, `404`, `500` |
+| `HTTP` vs `HTTPS` | Открытый текст vs шифрование `TLS` и проверка узла | Защита трафика от перехвата |
+| `Network` vs `HTTP` vs `Parsing` error | Сбой связи vs код `4xx/5xx` vs ошибка разбора тела | Разная реакция UI и логики повтора |
+
+> [!TIP]
+> Показывайте пользователю кнопку повтора при ошибке загрузки и блокируйте повторное нажатие на время активного запроса, чтобы не отправлять дубликаты.
+
+### Практика
+
+1. Опишите разницу между методами `GET`, `POST`, `PUT`, `PATCH` и `DELETE` на примере ресурса задач `/tasks`.
+2. Сгруппируйте коды состояния `200`, `302`, `401`, `404` и `500` по семействам `2xx`, `3xx`, `4xx`, `5xx` и объясните смысл каждой группы.
+3. Разберите пример URL с path-параметром и query-параметрами и укажите, где что находится.
+4. Опишите состояние экрана загрузки с ошибкой и кнопкой повтора, включая trade-off повторного запроса при `500` и `400`.
+5. Объясните, как отличить network error, HTTP error и parsing error при обработке ответа API.
+
+### Самопроверка
+
+* [ ] Я понимаю клиент-серверную архитектуру и роли клиента и сервера.
+* [ ] Я знаю различия между `GET`, `POST`, `PUT`, `PATCH` и `DELETE`.
+* [ ] Я понимаю значения групп HTTP status codes `2xx`, `3xx`, `4xx` и `5xx`.
+* [ ] Я различаю URL, path parameters и query parameters, а также понимаю headers и body.
+* [ ] Я понимаю, что такое REST API и ресурсы, и чем HTTPS отличается от HTTP.
+* [ ] Я знаю, что такое timeout и как отличить HTTP error, network error и parsing error.
+* [ ] Я умею описать показ ошибки загрузки с кнопкой повтора и учесть trade-off повторов.
+* [ ] Я могу объяснить, почему сетевые запросы нельзя выполнять на Main thread.
+
+#### Мини-шпаргалка
+- **Когда нужно получить список с фильтром** — `GET /items?status=open`
+- **Когда нужно создать ресурс** — `POST /items` с телом запроса
+- **Когда нужно частично обновить поля** — `PATCH /items/10`
+- **Когда нужно удалить ресурс** — `DELETE /items/10`
+- **Когда нужно зашифровать канал связи** — Использовать `https://` вместо `http://`
+
+> **Запомнить:** REST API строит работу вокруг ресурсов по HTTP/HTTPS; держите сеть вне Main thread, задавайте таймауты, различайте сетевые, HTTP- и ошибки парсинга и давайте пользователю осознанный повтор запроса.
 
 ## 7. Retrofit Basics {#retrofit-basics}
 
-Retrofit — типобезопасный HTTP-клиент для Android/JVM от Square. Вы описываете API как Kotlin-интерфейс с аннотациями, а Retrofit генерирует реализацию, выполняющую запросы через OkHttp. Вместе с Kotlinx Serialization и корутинами это стандартный стек сетевого слоя современного Android-приложения.
+Retrofit — это популярная библиотека для Android и JVM, которая превращает интерфейс с аннотациями HTTP-запросов в типобезопасный сетевой клиент. Она избавляет от ручной сборки URL, заголовков и парсинга потоков байтов для каждого запроса.
+
+Понимание связки Retrofit и OkHttp помогает правильно настраивать сеть, логирование и таймауты. При этом важно помнить про роли библиотек: Retrofit выступает декларативным API-слоем поверх транспортного клиента OkHttp (а в качестве альтернативы в экосистеме Kotlin также используется Ktor Client).
 
 :::cards
-- **Интерфейс** — вы описываете методы и аннотации, Retrofit делает реализацию.
-- **Аннотации** — @GET, @POST, @Path, @Query, @Body описывают запрос.
-- **suspend** — запросы как корутины, без коллбэков.
-- **Converter** — превращает JSON в Kotlin-объекты.
-- **OkHttpClient** — транспорт, таймауты, логирование, интерсепторы.
-- **Response** — обёртка с кодом, заголовками и телом.
+- **Retrofit и OkHttp** — Декларативный интерфейс запросов поверх транспортного клиента и пула соединений.
+- **Аннотации запросов** — `@GET`, `@POST`, `@Path`, `@Query` и `@Body` задают параметры вызова.
+- **suspend и Response** — Удобные корутинные вызовы и явная проверка успешности HTTP-ответа.
+- **Конвертеры, логи и таймауты** — Подключение JSON-конвертера, отладочное логирование и таймауты.
 :::
-
-> **Ключевая идея:** Retrofit не выполняет сетевые запросы сам — он строит запрос и делегирует OkHttp. Ваша задача — описать контракт API интерфейсом и правильно обработать результат.
 
 ### Retrofit builder {#retrofit-builder}
 
-Retrofit создаётся через builder: указываете базовый URL и converter factory. Базовый URL должен заканчиваться на `/`.
+`Retrofit.Builder()` используется для создания экземпляра `Retrofit`, где задаётся базовый адрес сервера (`baseUrl`), конвертер тела и при необходимости кастомный `OkHttpClient`. Базовый URL обычно заканчивается косой чертой `/`, чтобы корректно разрешались относительные пути в методах интерфейса.
 
-```kotlin
-val retrofit = Retrofit.Builder()
-    .baseUrl("https://api.example.com/")
-    .addConverterFactory(Json.asConverterFactory("application/json".toMediaType()))
-    .client(okHttpClient)
-    .build()
-```
-
-`baseUrl` — корень всех эндпоинтов. Если эндпоинт начинается с `/`, он заменяет путь базового URL; если без `/` — дописывается. Это частый источник багов: `baseUrl("https://api.example.com/v1")` без завершающего слэша Retrofit не примет — он бросит `IllegalArgumentException`, поэтому корректно писать `https://api.example.com/v1/`.
+Экземпляр `Retrofit` и созданные через него сервисы обычно переиспользуют в приложении как синглтоны. Повторное создание клиента на каждый запрос тратит ресурсы.
 
 ### Создание API interface {#retrofit-api-interface}
 
-API описывается интерфейсом. Каждый метод — один эндпоинт. Retrofit генерирует реализацию через динамический прокси.
+API-интерфейс описывает сетевые эндпоинты в виде методов Kotlin с аннотациями HTTP-методов и параметров. Retrofit сам генерирует реализацию интерфейса во время выполнения, подставляя аргументы и преобразуя ответ.
 
-```kotlin
-interface UserApi {
-    @GET("users/{id}")
-    suspend fun getUser(@Path("id") id: Int): User
-
-    @GET("users")
-    suspend fun getUsers(@Query("page") page: Int): List<User>
-}
-```
-
-Интерфейс получают через `retrofit.create(UserApi::class.java)`. Не создавайте реализацию руками. Держите интерфейсы узкими: один интерфейс — одна группа эндпоинтов (Users, Orders). Это упрощает тестирование и мокирование.
+Держите интерфейс сфокусированным на конкретном наборе эндпоинтов, чтобы код оставался читаемым и легко тестируемым.
 
 ### @GET и @POST {#retrofit-get-post}
 
-`@GET` и `@POST` задают HTTP-метод и относительный путь. Есть также `@PUT`, `@PATCH`, `@DELETE`, `@HEAD`, `@OPTIONS`.
+Аннотация `@GET("users")` задаёт `GET`-запрос по указанному относительному пути, а `@POST("users")` — `POST`-запрос. Выбор аннотации определяет HTTP-метод, с которым уйдёт запрос на сервер.
 
-```kotlin
-@GET("users")
-suspend fun getUsers(): List<User>
-
-@POST("users")
-suspend fun createUser(@Body user: CreateUserRequest): User
-```
-
-Путь может содержать параметры в фигурных скобках (`{id}`), которые заполняются через `@Path`. Относительный путь не должен начинаться со слэша, иначе базовый URL будет проигнорирован.
+Указывайте путь аккуратно: если путь начинается с `/`, он может переопределить часть пути из `baseUrl`, поэтому важно следить за соглашениями в проекте.
 
 ### @Path и @Query {#retrofit-path-query}
 
-`@Path` подставляет значение в путь URL. `@Query` добавляет query-параметр. Несколько `@Query` объединяются в query-строку.
+Аннотация `@Path("id")` подставляет значение параметра в плейсхолдер `{id}` внутри пути запроса (например, `users/{id}` превратится в `users/7`). Аннотация `@Query("page")` добавляет параметр строки запроса после `?` (например, `?page=2`).
 
-```kotlin
-@GET("users/{id}/orders")
-suspend fun getOrders(
-    @Path("id") userId: Int,
-    @Query("status") status: String?,
-    @Query("page") page: Int = 1
-): List<Order>
-```
-
-Nullable-параметр с null не добавляется в URL. Значения по умолчанию позволяют не передавать параметр. Для списков используйте `@QueryMap` или повторяющиеся `@Query`.
+`@Path` используют для идентификатора самого ресурса в пути, а `@Query` — для необязательных параметров фильтрации, поиска или постраничной навигации.
 
 ### @Body {#retrofit-body}
 
-`@Body` помечает параметр, который сериализуется в тело запроса. Обычно это DTO. Тип контента определяется converter'ом (по умолчанию JSON).
+Аннотация `@Body` передаёт объект Kotlin в тело запроса (например, при `POST` или `PUT`), сериализуя его через подключённый конвертер в JSON. Это стандартный способ отправить структурированные данные на сервер.
 
-```kotlin
-@POST("users")
-suspend fun createUser(@Body request: CreateUserRequest): User
-```
-
-Тело может быть только одно. Для multipart/form-data используют `@Multipart` и `@Part`. Не передавайте доменные модели напрямую — используйте Request DTO, чтобы не отправить лишние поля.
+Убедитесь, что подключённый конвертер поддерживает сериализацию передаваемого типа и задан заголовок `Content-Type` (обычно конвертер выставляет `application/json` автоматически).
 
 ### Вызовы через suspend-функции {#retrofit-suspend}
 
-Retrofit поддерживает `suspend`-функции: запрос выполняется в корутине, результат возвращается напрямую. Это самый современный и удобный способ.
+Объявление метода API как `suspend fun` позволяет вызывать его напрямую из корутин без ручных колбэков. Retrofit автоматически выполняет сетевой вызов в фоновом потоке и возвращает результат в корутину.
+
+При использовании `suspend`-функций следите за обработкой исключений сети и отмены корутины (`CancellationException` нельзя проглатывать).
 
 ```kotlin
-@GET("users/{id}")
-suspend fun getUser(@Path("id") id: Int): User
+interface NotesApi {
+    @GET("notes")
+    suspend fun getNotes(@Query("page") page: Int): Response<List<NoteDto>>
+
+    @GET("notes/{id}")
+    suspend fun getNoteById(@Path("id") id: Long): NoteDto
+
+    @POST("notes")
+    suspend fun createNote(@Body request: CreateNoteRequest): NoteDto
+}
 ```
 
-Вызов: `val user = api.getUser(42)` внутри корутины. При ошибке HTTP Retrofit бросает `HttpException`. При сетевой ошибке — `IOException`. Оборачивайте в try/catch или используйте `Response<T>`.
+### Call и Response {#retrofit-call-response}
 
-### Call и Response (назначение) {#retrofit-call-response}
+`Call<T>` — это исходный вызов Retrofit, который можно выполнить синхронно (`execute()`) или асинхронно через колбэк (`enqueue(...)`). В современном коде на корутинах `Call<T>` чаще заменяют на `suspend`-функции.
 
-`Call<T>` — обёртка асинхронного запроса в старом API (до корутин): `call.enqueue(callback)` или `call.execute()`. В современном коде с suspend-функциями не нужен, но встречается в legacy и в некоторых библиотеках.
-
-`Response<T>` — обёртка результата с кодом, заголовками и телом. Возвращает и успех, и ошибку без исключений.
-
-```kotlin
-@GET("users/{id}")
-suspend fun getUser(@Path("id") id: Int): Response<User>
-```
-
-Используйте `Response<T>`, когда нужно прочитать статус-код или заголовки ответа, а не только тело. Иначе проще возвращать сам объект.
+`Response<T>` — это обёртка над HTTP-ответом, содержащая метаданные ответа (код статуса, заголовки, ошибку) и тело типа `T`. Возврат `Response<T>` удобен, когда вам нужно явно проанализировать HTTP-код или тело ошибки при неуспешном статусе.
 
 ### Обработка успешного и неуспешного HTTP-ответа {#retrofit-success-error}
 
-Успешный ответ (2xx) десериализуется в объект. Неуспешный (4xx/5xx) бросает `HttpException` при возврате объекта, либо доступен через `Response.errorBody()` при возврате `Response<T>`.
+Если метод возвращает `Response<T>`, перед чтением тела нужно проверить `response.isSuccessful` (истина для кодов `2xx`). При `response.isSuccessful == false` обращаться к `response.body()` как к готовым данным нельзя — он будет `null`, а подробности ошибки лежат в `response.code()` и `response.errorBody()`.
+
+Если же метод возвращает напрямую `T` (или `List<T>`), при статусе вне `2xx` Retrofit сам выбросит `HttpException`, которую нужно перехватить и обработать.
 
 ```kotlin
-try {
-    val user = api.getUser(42)
-} catch (e: HttpException) {
-    val errorBody = e.response()?.errorBody()?.string()
-    // обработка по коду e.code()
-} catch (e: IOException) {
-    // нет сети / таймаут
+suspend fun loadNotesPage(api: NotesApi, page: Int): Result<List<NoteDto>> {
+    return try {
+        val response = api.getNotes(page)
+        if (response.isSuccessful) {
+            val body = response.body()
+            if (body != null) Result.success(body)
+            else Result.failure(IllegalStateException("Empty response body"))
+        } else {
+            Result.failure(IllegalStateException("HTTP ${response.code()}"))
+        }
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        Result.failure(e)
+    }
 }
 ```
-
-Разделяйте сетевые ошибки (IOException) и HTTP-ошибки (HttpException). Показывайте пользователю понятное сообщение: «Нет соединения» vs «Пользователь не найден». Не выводите сырой errorBody пользователю — он может содержать внутренности сервера.
 
 ### Подключение JSON Converter {#retrofit-converter}
 
-Converter преобразует тело запроса/ответа между Kotlin-объектами и байтами. Для Kotlinx Serialization используют `kotlinx-serialization-converter` или `Json.asConverterFactory`.
+Converter factory сообщает Retrofit, как превращать тело ответа в объекты Kotlin и объекты запроса — в тело запроса. Например, подключают конвертер для Kotlinx Serialization или конвертер для Gson в зависимости от стека проекта.
 
-```kotlin
-val contentType = "application/json".toMediaType()
-val retrofit = Retrofit.Builder()
-    .baseUrl(BASE_URL)
-    .addConverterFactory(Json.asConverterFactory(contentType))
-    .build()
-```
+Если конвертер не подключён или не подходит под тип модели, Retrofit не сможет сериализовать или десериализовать тело запроса/ответа.
 
-Без converter'а Retrofit вернёт `ResponseBody`/`RequestBody` — вам придётся парсить вручную. Подключайте ровно один converter для JSON. Несколько converter'ов пробуются по порядку — это может скрыть ошибки.
+### OkHttpClient {#retrofit-okhttp}
 
-### OkHttpClient и базовая настройка клиента {#retrofit-okhttp}
+Retrofit, OkHttp и Ktor Client решают задачи сетевого взаимодействия на разных уровнях или как альтернативные стеки. Retrofit — это декларативный API-слой поверх транспортного клиента OkHttp: Retrofit описывает эндпоинты интерфейсом и аннотациями, а OkHttp выполняет реальные HTTP/HTTPS-запросы, управляет соединениями, кэшем HTTP и интерсепторами. Ktor Client — самостоятельный многоплатформенный HTTP-клиент от JetBrains, который часто выбирают для Kotlin Multiplatform или когда нужен единый клиент на Kotlin без связки Retrofit + OkHttp.
 
-OkHttpClient — транспортный слой Retrofit. Настраивается отдельно и передаётся в builder. Здесь задаются таймауты, интерсепторы, кэш.
+### HttpLoggingInterceptor {#retrofit-logging}
 
-```kotlin
-val client = OkHttpClient.Builder()
-    .connectTimeout(15, TimeUnit.SECONDS)
-    .readTimeout(20, TimeUnit.SECONDS)
-    .addInterceptor(loggingInterceptor)
-    .build()
+`HttpLoggingInterceptor` — это интерсептор OkHttp, который выводит в лог детали запроса и ответа: URL, метод, заголовки и тело. Он незаменим при отладке интеграции с API, но опасен при бездумном включении в релизных сборках.
 
-val retrofit = Retrofit.Builder()
-    .baseUrl(BASE_URL)
-    .client(client)
-    .addConverterFactory(...)
-    .build()
-```
-
-Создавайте один OkHttpClient на приложение (singleton) — он управляет пулом соединений. Несколько клиентов = несколько пулов = лишняя память и соединения.
-
-### HttpLoggingInterceptor для отладки запросов {#retrofit-logging}
-
-`HttpLoggingInterceptor` (из OkHttp) логирует запросы и ответы в Logcat. Незаменим при отладке API.
-
-```kotlin
-val logging = HttpLoggingInterceptor().apply {
-    level = HttpLoggingInterceptor.Level.BODY
-}
-
-val client = OkHttpClient.Builder()
-    .addInterceptor(logging)
-    .build()
-```
-
-Уровни: `NONE`, `BASIC` (метод+URL+код), `HEADERS`, `BODY` (всё включая тело). В продакшене ставьте `NONE` или убирайте interceptor — логирование тел запросов с токенами в релизе — утечка данных. Включайте только в debug-сборках через `BuildConfig.DEBUG`.
+> [!CAUTION]
+> Не включайте `HttpLoggingInterceptor` с логированием тел или заголовков (`BODY` / `HEADERS`) в релизных сборках: в логах могут оказаться токены авторизации, персональные данные или чувствительные параметры запросов, а избыточное логирование замедляет приложение.
 
 ### Таймауты подключения и чтения {#retrofit-timeouts}
 
-Таймауты защищают от зависания при плохой сети:
+В `OkHttpClient.Builder()` настраиваются таймауты: `connectTimeout` (время на установку соединения с сервером), `readTimeout` (максимальное ожидание очередного фрагмента данных при чтении ответа) и `writeTimeout` (ограничение при отправке тела запроса). Правильные таймауты защищают приложение от зависания на «мёртвых» соединениях.
 
-- `connectTimeout` — время на установление соединения.
-- `readTimeout` — время ожидания данных после соединения.
-- `writeTimeout` — время отправки тела запроса.
-
-```kotlin
-OkHttpClient.Builder()
-    .connectTimeout(10, TimeUnit.SECONDS)
-    .readTimeout(30, TimeUnit.SECONDS)
-    .writeTimeout(30, TimeUnit.SECONDS)
-```
-
-Значения по умолчанию (10 секунд) часто слишком малы для медленных сетей или больших файлов. Подбирайте под сценарий: для загрузки списка — 15–30 секунд, для скачивания файла — дольше или используйте отдельный клиент. При срабатывании таймаута бросается `SocketTimeoutException` (подкласс IOException).
-
-Типичные ошибки Retrofit: baseUrl без завершающего `/`, из-за чего Retrofit бросает `IllegalArgumentException`; эндпоинт с ведущим `/`, из-за чего baseUrl игнорируется; возврат non-null объекта при ответе 204 (пустое тело) — краш парсера; смешение `Call` и suspend в одном интерфейсе без нужды; создание нового Retrofit/OkHttpClient на каждый запрос (утечка пулов соединений); логирование BODY в релизе (утечка токенов); отсутствие обработки `IOException` отдельно от `HttpException`. Держите интерфейсы узкими, один клиент на приложение, и всегда оборачивайте сетевой вызов в try/catch с раздельной обработкой сетевых и HTTP-ошибок. Тестируйте API-слой с помощью MockWebServer, подменяя ответы и проверяя, что маппинг и обработка кодов работают корректно.
-
-**Самопроверка:**
-- [ ] Как задать базовый URL и почему он должен оканчиваться на `/`?
-- [ ] Чем `@Path` отличается от `@Query`?
-- [ ] Как обработать 4xx/5xx при использовании suspend-функции?
-- [ ] Зачем нужен HttpLoggingInterceptor и почему его отключают в релизе?
-- [ ] Какие таймауты настраивают в OkHttpClient?
-
-
-## 8. DTO и Data Mapping {#dto-i-data-mapping}
-
-DTO (Data Transfer Object) — объект, представляющий данные в том виде, в котором они передаются по сети. Разделение сетевых моделей (DTO) и моделей приложения (Domain) — ключевой принцип чистой архитектуры. API меняется, поля добавляются и удаляются; если UI зависит напрямую от сетевой модели, любое изменение бэкенда ломает интерфейс. DTO изолирует эту нестабильность.
-
-:::cards
-- **DTO** — модель, повторяющая структуру ответа сервера.
-- **Domain** — модель, удобная для UI и бизнес-логики.
-- **Маппинг** — преобразование DTO → Domain и обратно.
-- **Extension-функции** — удобный способ описать преобразование.
-- **Nullable** — API часто возвращает неполные данные; модель должна это учитывать.
-- **Изоляция** — UI зависит от Domain, а не от формы ответа сервера.
-:::
-
-> **Ключевая идея:** DTO — это «язык сервера», Domain — «язык приложения». Маппинг между ними — граница, которая позволяет менять API и UI независимо.
-
-### Назначение DTO {#dto-purpose}
-
-DTO существует для транспорта данных: он повторяет форму JSON-ответа, включая имена полей (через `@SerialName`) и типы. DTO не содержит бизнес-логики, вычисляемых свойств или методов, специфичных для UI. Его задача — точно описать, что присылает сервер, и не более того.
-
-Использование DTO даёт: стабильный контракт с бэкендом, возможность версионировать модели, место для обработки особенностей API (nullable, алиасы полей). Без DTO сетевая модель «протекает» в UI и бизнес-логику.
-
-### Сетевые модели и Domain-модели {#dto-network-vs-domain}
-
-Сетевая модель (DTO) повторяет ответ сервера: поля могут быть nullable, имена в snake_case, есть технические поля (`created_at`, `etag`). Domain-модель описывает сущность предметной области: non-null где возможно, удобные типы (например, `LocalDate` вместо строки), без технических деталей.
+> [!WARNING]
+> Не проверяйте `response.body()` без предварительной проверки `response.isSuccessful` при работе с `Response<T>`. При неуспешном HTTP-статусе тело ответа отсутствует или содержит ошибку, а игнорирование статуса приводит к ложным `null` и скрытым багам.
 
 ```kotlin
-// DTO — зеркало ответа сервера
-@Serializable
-data class UserDto(
-    @SerialName("user_id") val userId: Int,
-    @SerialName("full_name") val fullName: String?,
-    @SerialName("created_at") val createdAt: String
-)
+fun createNotesRetrofit(baseUrl: String, isDebug: Boolean): Retrofit {
+    val logging = HttpLoggingInterceptor().apply {
+        level = if (isDebug) {
+            HttpLoggingInterceptor.Level.BODY
+        } else {
+            HttpLoggingInterceptor.Level.NONE
+        }
+    }
+    val okHttp = OkHttpClient.Builder()
+        .addInterceptor(logging)
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
+        .build()
 
-// Domain — модель приложения
-data class User(
-    val id: Int,
-    val name: String,
-    val createdAt: Instant
-)
-```
-
-Разница в том, что DTO зависит от формы API, а Domain — от потребностей приложения. Один Domain-объект может собираться из нескольких DTO; один DTO может маппиться в разные Domain-модели для разных экранов.
-
-### Преобразование DTO в Domain {#dto-to-domain}
-
-Маппинг — это функция, которая принимает DTO и возвращает Domain. Она должна обрабатывать null, значения по умолчанию, преобразование типов (строка даты → `Instant`).
-
-```kotlin
-fun UserDto.toDomain(): User = User(
-    id = userId,
-    name = fullName ?: "Без имени",
-    createdAt = Instant.parse(createdAt)
-)
-```
-
-`Instant` из `java.time` доступен на API 26+; на более старых версиях Android нужен core library desugaring.
-
-Маппинг вызывается в репозитории: сетевой слой возвращает DTO, репозиторий — Domain. UI и ViewModel работают только с Domain. Это позволяет менять API (новое поле, переименование) без изменения UI — достаточно обновить DTO и маппинг.
-
-### Extension-функции для маппинга {#dto-mapping-extensions}
-
-Extension-функции — удобный и читаемый способ описать маппинг. Они живут рядом с моделями или в отдельном файле `*Mapper.kt`.
-
-```kotlin
-fun UserDto.toDomain(): User = ...
-fun List<UserDto>.toDomain(): List<User> = map { it.toDomain() }
-
-fun User.toDto(): UserDto = ...
-```
-
-Расширения на коллекции (`List<UserDto>.toDomain()`) избавляют от повторяющегося `map`. Держите маппинг в одном месте, не размазывайте по ViewModel. Тестируйте маппинг отдельно — это чистые функции без зависимостей.
-
-### Обработка nullable-полей API {#dto-nullable}
-
-API часто возвращает null или опускает поля. В DTO это отражается nullable-типами. При маппинге решайте, какое значение использовать по умолчанию и нужно ли вообще показывать сущность без обязательных данных.
-
-```kotlin
-fun UserDto.toDomainOrNull(): User? {
-    val name = fullName ?: return null
-    return User(id = userId, name = name, createdAt = Instant.parse(createdAt))
+    return Retrofit.Builder()
+        .baseUrl(baseUrl)
+        .client(okHttp)
+        .build()
 }
 ```
 
-Не все nullable-поля должны стать non-null в Domain: если поле опционально по смыслу (аватар, описание), оставьте его nullable и обработайте в UI (placeholder). Если поле критично и без него сущность бессмысленна — фильтруйте такие элементы при маппинге списка.
+| Инструмент / понятие | Роль | Ключевая деталь |
+| :--- | :--- | :--- |
+| Retrofit | Декларативный API-слой | Генерирует реализацию интерфейса по аннотациям |
+| OkHttp | Транспортный HTTP-клиент | Соединения, интерсепторы, таймауты, кэш |
+| Ktor Client | Альтернативный HTTP-клиент | Популярен в Kotlin / KMP как единый клиент |
+| `Response<T>` | Обёртка HTTP-ответа | Всегда проверяйте `isSuccessful` перед `body()` |
+
+> [!TIP]
+> Привязывайте уровень логирования `HttpLoggingInterceptor` к флагам отладки сборки (`isDebug`), чтобы в продакшене уровень оставался `NONE`.
+
+### Практика
+
+1. Соберите экземпляр `Retrofit` с `baseUrl`, настроенным `OkHttpClient` и заданными таймаутами подключения, чтения и записи.
+2. Опишите интерфейс API с методами `@GET`, `@POST`, `@Path`, `@Query` и `@Body` в виде `suspend`-функций.
+3. Напишите обработку `Response<T>` с проверкой `isSuccessful`, обработкой пустого тела и неуспешного кода ответа.
+4. Настройте `HttpLoggingInterceptor` так, чтобы подробные логи включались только в debug-режиме.
+5. Сравните роли Retrofit и OkHttp и объясните, в каких случаях выбирают Ktor Client.
+
+### Самопроверка
+
+* [ ] Я умею собирать клиент через `Retrofit.Builder()` с `baseUrl` и `OkHttpClient`.
+* [ ] Я понимаю назначение аннотаций `@GET`, `@POST`, `@Path`, `@Query` и `@Body`.
+* [ ] Я умею описывать запросы через `suspend`-функции и понимать разницу между `Call<T>` и `Response<T>`.
+* [ ] Я всегда проверяю `response.isSuccessful` перед использованием `response.body()`.
+* [ ] Я знаю, как подключается конвертер JSON и зачем нужен `HttpLoggingInterceptor`.
+* [ ] Я понимаю, как задаются таймауты `connectTimeout`, `readTimeout` и `writeTimeout`.
+* [ ] Я могу чётко разграничить роли Retrofit, OkHttp и Ktor Client на собеседовании.
+* [ ] Я понимаю риски логирования трафика в релизной сборке.
+
+#### Мини-шпаргалка
+- **Когда нужен GET с параметром пути** — `@GET("items/{id}") suspend fun getItem(@Path("id") id: String): ItemDto`
+- **Когда нужен GET с query-параметром** — `@GET("items") suspend fun list(@Query("page") page: Int): Response<List<ItemDto>>`
+- **Когда нужно отправить тело запроса** — `@POST("items") suspend fun create(@Body body: CreateItemDto): ItemDto`
+- **Когда нужно проверить успешный ответ** — `if (response.isSuccessful) response.body()`
+- **Когда нужно задать таймауты** — `.connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS)`
+
+> **Запомнить:** Retrofit описывает сетевые запросы декларативно поверх транспортного движка OkHttp; используйте `suspend`, проверяйте `isSuccessful`, задавайте таймауты и отключайте детальное логирование в релизе.
+
+## 8. DTO и Data Mapping {#dto-i-data-mapping}
+
+DTO (Data Transfer Object) — это модель данных, описывающая формат обмена с внешним источником (например, JSON-ответ или запрос REST API). Разделение сетевых моделей и внутренних моделей приложения защищает бизнес-логику и UI от изменений внешнего контракта и особенностей формата транспорта.
+
+Преобразование данных между слоями (маппинг) делает границы архитектуры явными: сетевой слой отвечает за транспорт и формат API, доменный слой — за чистые правила работы с данными, а UI — за отображение состояния. Это снижает связность и упрощает тестирование и рефакторинг.
+
+:::cards
+- **Назначение DTO** — Точное отражение формата сетевого запроса или ответа без примеси UI-логики.
+- **DTO vs Domain** — Отделение внешнего контракта API от внутренних моделей приложения.
+- **Маппинг через extensions** — Явные функции преобразования DTO в доменные модели.
+- **Защита UI** — Изоляция экрана от `null`, лишних полей и деталей сетевого формата.
+:::
+
+### Назначение DTO {#dto-purpose}
+
+DTO предназначен для представления данных в том виде, в котором они приходят из сети или отправляются на сервер. Он служит буфером между «сырым» внешним форматом и внутренними моделей приложения. Применяется DTO в сетевом слое при десериализации ответов и формировании тел запросов. Частая ошибка — перекладывать в DTO логику форматирования или отображения и считать его основной моделью всего приложения.
+
+### Сетевые и Domain-модели {#dto-network-vs-domain}
+
+Сетевые модели отражают структуру и имена полей конкретного API, а Domain-модели описывают сущности в терминах предметной области приложения. Разделение применяют, когда приложение развивается дольше одного эндпоинта или когда схема API отличается от логики работы с данными. Частая ошибка — смешивать поля транспорта (например, служебные статусы запроса или сырые строки дат) с доменной моделью.
+
+### Преобразование DTO в Domain {#dto-to-domain}
+
+Преобразование DTO в Domain переводит внешние данные в валидную и удобную для приложения форму на границе репозитория или дата-сорса. Оно применяется сразу после получения успешного ответа сети перед передачей данных выше по слоям. Частая ошибка — выполнять маппинг хаотично в разных местах UI или откладывать его до момента отрисовки экрана.
+
+### Extension-функции для маппинга {#dto-mapping-extensions}
+
+Extension-функции вида `fun ArticleDto.toDomain(): Article` позволяют удобно и наглядно описывать преобразование конкретной модели. Их применяют, когда маппинг прост, читаем и не требует тяжёлых внешних зависимостей. Частая ошибка — прятать сложную бизнес-логику или побочные эффекты внутри extension-функции маппинга.
+
+```kotlin
+data class ArticleDto(
+    val id: String?,
+    val title: String?,
+    val viewsCount: Int?,
+    val extraDebugInfo: String? = null
+)
+
+data class Article(
+    val id: String,
+    val title: String,
+    val viewsCount: Int
+)
+
+fun ArticleDto.toDomain(): Article? {
+    val safeId = id?.takeIf { it.isNotBlank() } ?: return null
+    return Article(
+        id = safeId,
+        title = title?.takeIf { it.isNotBlank() } ?: "Без названия",
+        viewsCount = (viewsCount ?: 0).coerceAtLeast(0)
+    )
+}
+```
+
+### Обработка nullable-полей API {#dto-nullable}
+
+Внешние API нередко присылают `null` там, где в приложении ожидается осмысленное значение или безопасный фолбэк. Обработка nullable-полей применяется при маппинге DTO в Domain через безопасные вызовы, значения по умолчанию или отбраковку невалидных записей. Частая ошибка — использовать принудительное разыменование `!!` на полях ответа API, что приводит к `NullPointerException` при изменении данных на сервере.
 
 ### Отсутствующие и дополнительные поля ответа {#dto-missing-extra}
 
-Отсутствующее обязательное поле → ошибка парсинга (если тип non-null без default). Отсутствующее опциональное поле → default или null. Дополнительные поля (которых нет в DTO) игнорируются при `ignoreUnknownKeys = true` — иначе парсер упадёт.
+Сервер может добавить новые поля в ответ или опустить необязательное поле в части записей. Этот подход применяется при настройке десериализатора и маппера так, чтобы лишние поля не ломали разбор, а отсутствующие получали безопасные значения по умолчанию. Частая ошибка — считать, что формат ответа сервера никогда не изменится, и падать при появлении нового ключа или отсутствии старого.
+
+### Почему не следует использовать DTO в UI напрямую {#dto-not-in-ui}
+
+Использование DTO напрямую в UI связывает экран со структурой сетевого протокола и заставляет UI зависеть от полей вроде `snake_case`-ключей, `null`-заглушек или транспортных признаков. Передавать в UI стоит подготовленные модели состояния или доменные модели, а не сырые DTO. Частая ошибка — прокидывать DTO из сетевого клиента прямо в composable-функцию или `ViewHolder`, из-за чего любое изменение контракта API ломает компоненты интерфейса.
+
+> [!WARNING]
+> Никогда не используйте оператор `!!` для полей сетевых DTO: бэкенд может прислать `null` в поле, которое раньше казалось обязательным, и приложение упадёт с `NullPointerException`. Всегда задавайте безопасные значения по умолчанию или проверяйте обязательные поля при маппинге.
+
+> [!CAUTION]
+> Не передавайте сырые DTO напрямую в UI-слой: это размывает границы слоёв, тащит детали транспорта в интерфейс и усложняет рефакторинг при изменении API или подключении локального кэша.
+
+| Слой / модель | Основная задача | Чего в ней быть не должно |
+| :--- | :--- | :--- |
+| DTO | Представление формата запроса/ответа API | UI-логика и необработанные `!!` |
+| Domain-модель | Сущность предметной области | Сырые транспортные поля API |
+| Маппинг (`toDomain`) | Перевод и нормализация данных | Скрытые побочные эффекты и сетевые вызовы |
+| UI state | Отображение данных на экране | Прямая зависимость от контракта API |
+
+> [!TIP]
+> При маппинге списков из API решайте заранее, что делать с невалидным элементом: заменять поля значениями по умолчанию или отфильтровывать запись, если отсутствует обязательный идентификатор.
+
+### Практика
+
+1. Опишите сетевой `Dto` с nullable-полями и доменную модель `Domain` для одной сущности.
+2. Напишите extension-функцию `toDomain()` с безопасной обработкой `null` и отрицательных или пустых значений.
+3. Покажите преобразование списка DTO в список доменных моделей с фильтрацией записей без обязательного идентификатора.
+4. Опишите, как поведёт себя приложение при появлении в ответе сервера нового поля, которого нет в `Dto`.
+5. Объясните на конкретном примере, почему передача DTO в UI усложняет поддержку при изменении формата ответа API.
+
+### Самопроверка
+
+* [ ] Я понимаю назначение DTO и его место в сетевом слое.
+* [ ] Я вижу разницу между сетевыми DTO и Domain-моделями.
+* [ ] Я умею выполнять преобразование DTO в Domain на границе слоёв.
+* [ ] Я умею писать extension-функции для маппинга без лишних побочных эффектов.
+* [ ] Я безопасно обрабатываю nullable-поля API без использования `!!`.
+* [ ] Я знаю, как обрабатывать отсутствующие и дополнительные поля ответа.
+* [ ] Я понимаю, почему не следует использовать DTO в UI напрямую.
+* [ ] Я могу чётко сформулировать принципы работы с DTO и маппингом на собеседовании.
+
+#### Мини-шпаргалка
+- **Когда нужно описать формат API** — `data class UserDto(val id: String?, val name: String?)`
+- **Когда нужно перевести DTO в модель домена** — `fun UserDto.toDomain(): User`
+- **Когда нужно задать безопасный фолбэк** — `name?.takeIf { it.isNotBlank() } ?: "Гость"`
+- **Когда нужно защититься от `null`** — Избегать `!!` и задавать дефолты при маппинге
+- **Когда нужно отдать данные в UI** — Передавать доменную модель или UI-модель, а не DTO
+
+> **Запомнить:** DTO описывает транспортный формат, а маппинг переводит его в доменные модели с безопасной обработкой `null` и изменений контракта, оставляя UI изолированным от сети.
+
+## 9. Paging Basics {#paging-basics}
+
+Когда данных много — ленты новостей, каталоги товаров, журналы событий или списки сообщений — загружать и отрисовывать весь набор сразу невыгодно. Пагинация разбивает данные на порции (страницы) и подгружает следующие части по мере того, как пользователь прокручивает список.
+
+В Android для этого используют библиотеку Paging (Paging 3), которая помогает координировать загрузку страниц, следить за состояниями загрузки и ошибок и связывать поток данных с UI. Понимание ключей страниц, состояний загрузки и проблем при изменении данных на сервере помогает избежать дублей, пропусков и зависших списков.
+
+:::cards
+- **Зачем нужна пагинация** — Экономия трафика, памяти и времени отклика вместо загрузки всего списка целиком.
+- **PagingSource и PagingData** — Источник порций данных по ключам страниц и поток страниц для UI.
+- **PagingConfig и LoadState** — Размер страницы, предзагрузка и состояния загрузки, ошибки и конца списка.
+- **Обновления и retry** — Повтор запроса при сбое и учёт изменений данных между страницами.
+:::
+
+### 9.1 Зачем нужна пагинация {#zachem-nuzhna-paginaciya}
+
+Пагинация нужна для поэтапной загрузки больших наборов данных небольшими порциями вместо скачивания всего списка за один запрос. Загрузка всего списка сразу увеличивает трафик, замедляет первый отклик экрана, расходует больше памяти под объекты и нагружает UI при отрисовке большого числа элементов.
+
+Разбивая выборку на страницы, приложение быстрее показывает первые элементы пользователю и тратит ресурсы только на те данные, до которых пользователь действительно доходит. Это особенно важно в мобильных сетях с ограниченной пропускной способностью и на устройствах с ограниченной оперативной памятью.
+
+### 9.2 PagingSource и PagingData {#pagingsource-i-pagingdata}
+
+`PagingSource<Key, Value>` — это компонент, который отвечает за загрузку одной порции данных по ключу страницы (`load(params)`), а также определяет ключ следующей или предыдущей страницы (`getRefreshKey(state)`) при обновлении. Он инкапсулирует сам источник данных (например, сетевой API или базу данных) и возвращает `LoadResult.Page`, `LoadResult.Error` или `LoadResult.Invalid`.
+
+`PagingData<Value>` — это контейнер, представляющий снимок пагинированных данных во времени, который передаётся в UI-слой (обычно через `Flow<PagingData<Value>>`). `PagingSource` загружает конкретную страницу, а `PagingData` доставляет обновляемые порции данных в список на экране.
 
 ```kotlin
-val json = Json { ignoreUnknownKeys = true }
+class FeedPagingSource(
+    private val api: FeedApi
+) : PagingSource<Int, FeedItem>() {
+
+    override fun getRefreshKey(state: PagingState<Int, FeedItem>): Int? {
+        return state.anchorPosition?.let { anchor ->
+            state.closestPageToPosition(anchor)?.prevKey?.plus(1)
+                ?: state.closestPageToPosition(anchor)?.nextKey?.minus(1)
+        }
+    }
+
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, FeedItem> {
+        val page = params.key ?: 1
+        return try {
+            val items = api.getFeed(page = page, size = params.loadSize)
+            LoadResult.Page(
+                data = items,
+                prevKey = if (page == 1) null else page - 1,
+                nextKey = if (items.isEmpty()) null else page + 1
+            )
+        } catch (e: Exception) {
+            LoadResult.Error(e)
+        }
+    }
+}
 ```
 
-`ignoreUnknownKeys = true` — почти всегда нужен в продакшене: бэкенд добавляет поля, и приложение не должно падать. Но не игнорируйте неизвестные поля молча в критичных местах — логируйте их, чтобы заметить изменения API. Отсутствие обязательного поля — повод вернуть ошибку и показать «данные устарели».
+### 9.3 PagingConfig: pageSize и prefetchDistance {#pagingconfig-pagesize-i-prefetchdistance}
 
-### Почему не следует напрямую использовать DTO в UI {#dto-not-in-ui}
+`PagingConfig` задаёт параметры того, как Paging запрашивает и держит данные в памяти. Page size (`pageSize`) — это базовый размер одной страницы элементов, на который ориентируется пагинация при загрузке порций.
 
-Если UI зависит от DTO, то любое изменение API (переименование поля, новый обязательный параметр, смена типа) ломает экраны и бизнес-логику. DTO также тащит в UI технические детали (snake_case, null-поля, серверные идентификаторы), что усложняет код и тестирование.
+`prefetchDistance` задаёт расстояние в элементах от края уже загруженных данных, при достижении которого запускается загрузка следующей страницы заранее. Благодаря предзагрузке пользователь реже видит пустой индикатор ожидания при быстрой прокрутке списка.
 
-Domain-модель стабильна: она описывает то, что нужно приложению, а не то, что присылает сервер. Маппинг — единственное место, где нужно реагировать на изменения API. Это снижает стоимость изменений и упрощает тестирование: ViewModel тестируется с чистыми Domain-объектами без JSON.
+Page key — это ключ текущей запрашиваемой страницы (например, номер страницы `Int` или позиция смещения), по которому источник знает, какую порцию загрузить. Continuation token (часто связанный с cursor-based пагинацией) — это маркер/курсор от сервера (например, строка или ID последнего элемента), указывающий, откуда продолжить чтение следующей страницы.
 
-Типичные ошибки маппинга: использовать DTO напрямую в UI «чтобы сэкономить время» — потом любое изменение API ломает экраны; делать все поля nullable «на всякий случай» и терять типобезопасность; игнорировать неизвестные поля без логирования и не замечать изменений контракта; маппить дату-строку в `Long` без валидации и падать на неожиданном формате; забывать про default-значения для опциональных полей. Держите маппинг в одном файле рядом с моделями, покрывайте его unit-тестами на реальных ответах сервера (включая edge-кейсы: null, отсутствующие поля, лишние поля). При изменении API обновляйте только DTO и маппер — UI и бизнес-логика остаются нетронутыми.
+В offset-based пагинации смещение или номер страницы задаётся явно (`offset`/`limit` или `page`), что удобно при простом счёте страниц, но при вставке или удалении элементов выше текущей позиции смещение может сдвинуться. В cursor-based пагинации сервер возвращает курсор/токен продолжения, привязанный к позиции в потоке записей, что устойчивее к вставкам новых элементов в начало ленты, хотя сложнее при произвольном переходе на произвольную страницу.
 
-**Самопроверка:**
-- [ ] Чем DTO отличается от Domain-модели?
-- [ ] Где должен происходить маппинг DTO → Domain?
-- [ ] Как обработать nullable-поле при маппинге?
-- [ ] Зачем нужен `ignoreUnknownKeys = true`?
-- [ ] Почему UI не должен знать про DTO?
+```kotlin
+val pagingConfig = PagingConfig(
+    pageSize = 20,
+    prefetchDistance = 5,
+    enablePlaceholders = false
+)
+```
 
+### 9.4 LoadState: loading, error и end {#loadstate-loading-error-i-end}
+
+`LoadState` описывает текущее состояние загрузки для разных этапов пагинации: первоначальной загрузки (`refresh`), подгрузки предыдущих элементов (`prepend`) и подгрузки следующих элементов (`append`). Состояние может быть `LoadState.Loading` (идёт запрос), `LoadState.NotLoading(endOfPaginationReached = ...)` или `LoadState.Error(error)` (произошла ошибка).
+
+Состояние конца списка (`end`) отражается через `LoadState.NotLoading(endOfPaginationReached = true)` (или отсутствие ключа следующей страницы): когда достигнут конец данных, новые страницы больше не запрашиваются и список не показывает бесконечный спиннер. Отдельно для `refresh` и `append` можно показывать полноэкранную загрузку/ошибку в начале или индикатор внизу списка при догрузке.
+
+### 9.5 UI-интеграция Paging {#ui-integraciya-paging}
+
+В UI поток `Flow<PagingData<T>>` подключается к адаптеру списка (`PagingDataAdapter` в `RecyclerView`) или к ленивому списку в Jetpack Compose (`LazyColumn` через `collectAsLazyPagingItems()`). Компонент списка получает элементы по индексу, а библиотека сама запрашивает нужные страницы при прокрутке.
+
+В Compose `LazyPagingItems<T>` предоставляет доступ к элементам (`items[index]`, `itemCount`) и к состояниям загрузки (`loadState.refresh`, `loadState.append`), чтобы отображать индикаторы загрузки, ошибки и элементы списка.
+
+```kotlin
+@Composable
+fun FeedScreen(pagingFlow: Flow<PagingData<FeedItem>>) {
+    val items = pagingFlow.collectAsLazyPagingItems()
+    LazyColumn {
+        items(count = items.itemCount) { index ->
+            val item = items[index]
+            if (item != null) {
+                Text(text = item.title)
+            }
+        }
+        if (items.loadState.append is LoadState.Error) {
+            item {
+                Button(onClick = { items.retry() }) {
+                    Text("Повторить")
+                }
+            }
+        }
+    }
+}
+```
+
+### 9.6 Ошибки и retry {#oshibki-i-retry}
+
+При сбое сети или сервера во время загрузки страницы `PagingSource` возвращает `LoadResult.Error`, и соответствующий `LoadState` переходит в состояние `LoadState.Error`. Пользователю нужно показать понятный сигнал об ошибке и дать возможность повторить неудачный запрос (`retry()`), не сбрасывая весь прогресс без необходимости при ошибке догрузки (`append`).
+
+Когда данные на сервере или в источнике меняются между запросами страниц, возникают типичные проблемы: появление новых записей в начале ленты сдвигает номера страниц или смещение (`offset`), удаление или изменение элементов приводит к дублям или пропускам при следующей догрузке, а устаревшие страницы оказываются несогласованными. Решают это инвалидацией текущего `PagingSource` (например, вызовом `invalidate()` при обновлении данных/фильтров и пересчётом `refreshKey`), использованием курсоров там, где поток активно пополняется, и синхронизацией источника истины при явном обновлении списка.
+
+> [!WARNING]
+> При изменении данных между запросами страниц offset-пагинация может давать дубли или пропуски элементов, а устаревший `PagingSource` без инвалидации будет отдавать несогласованные порции. При обновлении источников данных или фильтров запускайте обновление (`invalidate()` / `refresh()`).
+
+> [!CAUTION]
+> Не оставляйте `LoadState.Error` без действия для пользователя и не игнорируйте `endOfPaginationReached = true`: без обработки конца списка пользователь может ждать бесконечной догрузки, а без `retry()` — застрять на ошибке сети.
+
+| Сравнение / состояние | Особенность в Paging | Практический вывод |
+| :--- | :--- | :--- |
+| Offset vs Cursor | Смещение/номер страницы vs токен/курсор | Cursor устойчивее к вставкам в начало ленты |
+| `pageSize` и `prefetchDistance` | Размер страницы и порог предзагрузки | Снижают паузы при прокрутке списка |
+| `LoadState.Loading` / `Error` / `NotLoading` | Статус запроса и флаг конца списка (`end`) | Управляет спиннером, кнопкой `retry` и стоп-сигналом |
+| Изменения между страницами | Сдвиги, дубли, пропуски, устаревший кэш | Нужна инвалидация источника и корректный ключ |
+
+> [!TIP]
+> Разделяйте отображение ошибки первоначальной загрузки (`loadState.refresh`) и ошибки подгрузки следующей страницы (`loadState.append`), чтобы не скрывать уже загруженный список при сбое на нижней странице.
+
+### Практика
+
+1. Реализуйте `PagingSource<Int, FeedItem>` с загрузкой страницы по ключу, вычислением `prevKey`/`nextKey` и реализацией `getRefreshKey`.
+2. Настройте `Pager` с `PagingConfig`, задав `pageSize` и `prefetchDistance`, и получите поток `Flow<PagingData<FeedItem>>`.
+3. Подключите поток пагинации к UI-списку (в `LazyColumn` или `PagingDataAdapter`) и обработайте состояния `Loading`, `Error` и конец списка.
+4. Добавьте кнопку повтора по `retry()` при ошибке `append` и проверьте поведение при восстановлении сети.
+5. Разберите сценарий, когда между запросами первой и второй страницы на сервере добавились новые записи, и опишите способы избежать дублей или пропусков.
+
+### Самопроверка
+
+* [ ] Я понимаю, зачем нужна пагинация и какие проблемы она решает по сравнению с загрузкой всего списка.
+* [ ] Я различаю offset-based и cursor-based пагинацию.
+* [ ] Я понимаю значения терминов `page key`, `page size` и `continuation token`.
+* [ ] Я знаю, какие состояния загрузки, ошибки и конца списка бывают у пагинированного списка.
+* [ ] Я понимаю роль `PagingSource` и `PagingData` и умею настраивать `PagingConfig` с `prefetchDistance`.
+* [ ] Я знаю, как интегрировать пагинацию с UI и реализовывать `retry` при ошибках.
+* [ ] Я понимаю, какие проблемы возникают при изменении данных между запросами страниц и как их учитывать.
+* [ ] Я могу за 30–60 секунд ответить на вопросы по пагинации на собеседовании.
+
+#### Мини-шпаргалка
+- **Когда нужен источник порций по ключу** — `class ItemPagingSource : PagingSource<Int, Item>()`
+- **Когда нужно задать размер и предзагрузку** — `PagingConfig(pageSize = 20, prefetchDistance = 5)`
+- **Когда нужно создать поток пагинации** — `Pager(config) { ItemPagingSource(...) }.flow`
+- **Когда нужно повторить неуспешную загрузку** — `lazyPagingItems.retry()`
+- **Когда нужно обновить источник данных** — `pagingSource.invalidate()` или `lazyPagingItems.refresh()`
+
+> **Запомнить:** Пагинация экономит память, трафик и время отклика за счёт порционной загрузки через `PagingSource` и `PagingData`, требует аккуратной обработки `LoadState` и `retry` и учитывает изменения данных между страницами.
 
 ## Итоговая самопроверка категории {#itogovaya-samoproverka}
 
-- [ ] Умею парсить JSON через Kotlinx Serialization и обрабатывать ошибки.
-- [ ] Понимаю структуру HTTP-запроса и ответа, методы и статус-коды.
-- [ ] Умею описать API через Retrofit-интерфейс и настроить OkHttpClient.
-- [ ] Настраиваю HttpLoggingInterceptor и таймауты, отключаю логирование в релизе.
-- [ ] Разделяю DTO и Domain-модели, пишу маппинг через extension-функции.
-- [ ] Обрабатываю nullable и отсутствующие поля API без крашей.
-- [ ] Понимаю разницу Gson (legacy) и Kotlinx Serialization (рекомендуемый).
+* [ ] Я умею подбирать подходящее локальное хранилище под задачу: Preferences DataStore, файлы, Room/SQLite или пагинацию.
+* [ ] Я понимаю риски блокировки главного потока при работе с диском и сетью и выношу такие операции в фоновые потоки.
+* [ ] Я не храню токены, пароли и секреты в открытом виде в обычных preferences и защищаю трафик через HTTPS.
+* [ ] Я понимаю основы реляционной модели, SQL-запросов, транзакций, миграций Room и разницы между кэшем и источником истины.
+* [ ] Я умею сериализовать и десериализовать JSON с учётом `null`, отсутствующих полей и ошибок парсинга.
+* [ ] Я понимаю работу HTTP/REST, методы, коды ответов, таймауты, разницу между типами ошибок и логику повтора запроса.
+* [ ] Я умею настраивать клиент с Retrofit и OkHttp, проверять успешность ответа и не включать детальное логирование в релизе.
+* [ ] Я разделяю сетевые DTO и доменные модели, безопасно выполняю маппинг и не передаю DTO напрямую в UI.
+* [ ] Я понимаю устройство пагинации (`PagingSource`, `PagingData`, `PagingConfig`, `LoadState`), обработку ошибок и `retry` и проблемы при изменении данных между страницами.
 
 ## Источники и документация {#istochniki-i-dokumentaciya}
 
 ### Официальная документация
 
-- [Kotlin Serialization](https://kotlinlang.org/docs/serialization.html)
-- [Kotlinx Serialization GitHub](https://github.com/Kotlin/kotlinx.serialization)
-- [Retrofit](https://square.github.io/retrofit/)
-- [OkHttp](https://square.github.io/okhttp/)
-- [Android — Network security config](https://developer.android.com/training/articles/security-config)
-- [Android — Data and file storage overview](https://developer.android.com/training/data-storage)
-- [MDN — HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP)
+* [Kotlin Serialization](https://kotlinlang.org/docs/serialization.html)
+* [Kotlinx Serialization GitHub](https://github.com/Kotlin/kotlinx.serialization)
+* [Retrofit](https://square.github.io/retrofit/)
+* [OkHttp](https://square.github.io/okhttp/)
+* [Android — Network security config](https://developer.android.com/training/articles/security-config)
+* [Android — Data and file storage overview](https://developer.android.com/training/data-storage)
+* [Paging 3](https://developer.android.com/topic/libraries/architecture/paging/v3-overview)
+* [MDN — HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP)
 
 ### Статьи
 
-- [Gson User Guide](https://github.com/google/gson/blob/master/UserGuide.md)
-- [Retrofit — converter factories](https://square.github.io/retrofit/#converters)
-- [OkHttp — Interceptors](https://square.github.io/okhttp/interceptors/)
-- [Android Developers — Security best practices](https://developer.android.com/privacy-and-security/security-best-practices)
+* [Gson User Guide](https://github.com/google/gson/blob/master/UserGuide.md)
+* [Retrofit — converter factories](https://square.github.io/retrofit/#converters)
+* [OkHttp — Interceptors](https://square.github.io/okhttp/interceptors/)
+* [Android Developers — Security best practices](https://developer.android.com/privacy-and-security/security-best-practices)
