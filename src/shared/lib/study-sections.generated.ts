@@ -1681,36 +1681,40 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "1.1. Структура Kotlin-файла",
-          "anchor": "struktura-kotlin-fayla"
+          "title": "Структура Kotlin-файла",
+          "anchor": "struktura-kotlin-faila"
         },
         {
-          "title": "1.2. Строки и шаблонные строки",
+          "title": "Строки и шаблонные строки",
           "anchor": "stroki-i-shablonnye-stroki"
         },
         {
-          "title": "1.3. Комментарии",
+          "title": "Комментарии",
           "anchor": "kommentarii"
         },
         {
-          "title": "1.4. Точка с запятой и её необязательность",
+          "title": "Точка с запятой и её необязательность",
           "anchor": "tochka-s-zapyatoy-i-ee-neobyazatelnost"
         },
         {
-          "title": "1.5. Выражения и инструкции",
-          "anchor": "vyrazheniya-i-instruktsii"
+          "title": "Выражения и инструкции",
+          "anchor": "vyrazheniya-i-instrukcii"
         },
         {
-          "title": "1.6. Проверка типа (`is`, `!is`)",
-          "anchor": "proverka-tipa-is-is"
-        },
-        {
-          "title": "1.7. Smart Casts",
+          "title": "Smart Casts",
           "anchor": "smart-casts"
         },
         {
-          "title": "1.8. Проверка принадлежности диапазону (`in`, `!in`)",
+          "title": "Проверка типа (is, !is)",
+          "anchor": "proverka-tipa-is-is"
+        },
+        {
+          "title": "Проверка принадлежности диапазону (in, !in)",
           "anchor": "proverka-prinadlezhnosti-diapazonu-in-in"
+        },
+        {
+          "title": "Чем List отличается от MutableList? Гарантирует ли List глубокую неизменяемость?",
+          "anchor": "list-i-mutablelist"
         }
       ]
     },
@@ -1720,35 +1724,51 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "2.1. Nullable и non-null типы",
+          "title": "Nullable и non-null типы",
           "anchor": "nullable-i-non-null-tipy"
         },
         {
-          "title": "2.2. Safe call operator (`?.`)",
+          "title": "Чем nullable type отличается от non-null type?",
+          "anchor": "chem-nullable-type-otlichaetsya-ot-non-null-type"
+        },
+        {
+          "title": "Safe call operator (?.)",
           "anchor": "safe-call-operator"
         },
         {
-          "title": "2.3. Elvis operator (`?:`)",
+          "title": "Elvis operator (?:)",
           "anchor": "elvis-operator"
         },
         {
-          "title": "2.4. Not-null assertion (`!!`)",
+          "title": "Not-null assertion (!!)",
           "anchor": "not-null-assertion"
         },
         {
-          "title": "2.5. Safe cast (`as?`)",
+          "title": "Что произойдёт при вызове !! для null?",
+          "anchor": "chto-proizoydet-pri-vyzove-dlya-null"
+        },
+        {
+          "title": "Safe cast (as?)",
           "anchor": "safe-cast-as"
         },
         {
-          "title": "2.6. `let` для обработки nullable-значений",
+          "title": "Что делают операторы safe-call (?.), Elvis (?:), not-null assertion (!!) и safe cast (as?)?",
+          "anchor": "operatory-null-safety"
+        },
+        {
+          "title": "let для обработки nullable-значений",
           "anchor": "let-dlya-obrabotki-nullable-znacheniy"
         },
         {
-          "title": "2.7. Smart Cast и проверка на null",
+          "title": "Smart Cast и проверка на null",
           "anchor": "smart-cast-i-proverka-na-null"
         },
         {
-          "title": "2.8. Платформенные типы при взаимодействии с Java",
+          "title": "Что такое smart cast и при каких условиях он применяется?",
+          "anchor": "chto-takoe-smart-cast-i-pri-kakikh-usloviyakh-on-primenyaetsya"
+        },
+        {
+          "title": "Платформенные типы при взаимодействии с Java",
           "anchor": "platformennye-tipy-pri-vzaimodeystvii-s-java"
         }
       ]
@@ -1759,31 +1779,43 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "3.1. Синтаксис `data class`",
+          "title": "Синтаксис data class",
           "anchor": "sintaksis-data-class"
         },
         {
-          "title": "3.2. `copy()` и копирование объектов",
+          "title": "copy() и копирование объектов",
           "anchor": "copy-i-kopirovanie-obektov"
         },
         {
-          "title": "3.3. Деструктуризация (`componentN`)",
-          "anchor": "destrukturizatsiya-componentn"
+          "title": "Деструктуризация (componentN)",
+          "anchor": "destrukturizaciya-componentn"
         },
         {
-          "title": "3.4. `equals()` и сравнение по значению",
+          "title": "equals() и сравнение по значению",
           "anchor": "equals-i-sravnenie-po-znacheniyu"
         },
         {
-          "title": "3.5. `hashCode()` и `toString()`",
+          "title": "Чем == отличается от ===?",
+          "anchor": "chem-otlichaetsya-ot"
+        },
+        {
+          "title": "hashCode() и toString()",
           "anchor": "hashcode-i-tostring"
         },
         {
-          "title": "3.6. Правила генерации методов",
-          "anchor": "pravila-generatsii-metodov"
+          "title": "Как связаны equals() и hashCode()?",
+          "anchor": "kak-svyazany-equals-i-hashcode"
         },
         {
-          "title": "3.7. Ограничения data class",
+          "title": "Чем data class отличается от обычного класса и какие методы генерируются?",
+          "anchor": "data-class-i-metody"
+        },
+        {
+          "title": "Правила генерации методов",
+          "anchor": "pravila-generacii-metodov"
+        },
+        {
+          "title": "Ограничения data class",
           "anchor": "ogranicheniya-data-class"
         }
       ]
@@ -1794,28 +1826,32 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "4.1. Объявление свойств (`val` и `var`)",
+          "title": "Объявление свойств (val и var)",
           "anchor": "obyavlenie-svoystv-val-i-var"
         },
         {
-          "title": "4.2. Getter и Setter",
+          "title": "Чем val отличается от var?",
+          "anchor": "chem-val-otlichaetsya-ot-var"
+        },
+        {
+          "title": "Getter и Setter",
           "anchor": "getter-i-setter"
         },
         {
-          "title": "4.3. Custom accessors",
+          "title": "Custom accessors",
           "anchor": "custom-accessors"
         },
         {
-          "title": "4.4. Backing field (`field`)",
+          "title": "Backing field (field)",
           "anchor": "backing-field-field"
         },
         {
-          "title": "4.5. Visibility setter",
+          "title": "Visibility setter",
           "anchor": "visibility-setter"
         },
         {
-          "title": "4.6. Разница между свойством и полем",
-          "anchor": "raznitsa-mezhdu-svoystvom-i-polem"
+          "title": "Разница между свойством и полем",
+          "anchor": "raznica-mezhdu-svoystvom-i-polem"
         }
       ]
     },
@@ -1825,32 +1861,36 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "5.1. Object declaration",
+          "title": "Object declaration",
           "anchor": "object-declaration"
         },
         {
-          "title": "5.2. Singleton в Kotlin",
+          "title": "Singleton в Kotlin",
           "anchor": "singleton-v-kotlin"
         },
         {
-          "title": "5.3. Object expression",
+          "title": "Object expression",
           "anchor": "object-expression"
         },
         {
-          "title": "5.4. Companion object",
+          "title": "Companion object",
           "anchor": "companion-object"
         },
         {
-          "title": "5.5. Обращение к членам companion object",
+          "title": "Обращение к членам companion object",
           "anchor": "obraschenie-k-chlenam-companion-object"
         },
         {
-          "title": "5.6. Именованный companion object",
+          "title": "Именованный companion object",
           "anchor": "imenovannyy-companion-object"
         },
         {
-          "title": "5.7. Отличие object от обычного класса",
+          "title": "Отличие object от обычного класса",
           "anchor": "otlichie-object-ot-obychnogo-klassa"
+        },
+        {
+          "title": "Чем object declaration отличается от companion object?",
+          "anchor": "chem-object-declaration-otlichaetsya-ot-companion-object"
         }
       ]
     },
@@ -1860,31 +1900,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "6.1. Синтаксис extension functions",
+          "title": "Синтаксис extension functions",
           "anchor": "sintaksis-extension-functions"
         },
         {
-          "title": "6.2. Receiver и receiver type",
+          "title": "Receiver и receiver type",
           "anchor": "receiver-i-receiver-type"
         },
         {
-          "title": "6.3. Extension properties",
+          "title": "Extension properties",
           "anchor": "extension-properties"
         },
         {
-          "title": "6.4. Nullable receiver",
+          "title": "Nullable receiver",
           "anchor": "nullable-receiver"
         },
         {
-          "title": "6.5. Вызов extension-функций",
-          "anchor": "vyzov-extension-funktsiy"
+          "title": "Вызов extension-функций",
+          "anchor": "vyzov-extension-funkciy"
         },
         {
-          "title": "6.6. Ограничения extension-функций",
-          "anchor": "ogranicheniya-extension-funktsiy"
+          "title": "Ограничения extension-функций",
+          "anchor": "ogranicheniya-extension-funkciy"
         },
         {
-          "title": "6.7. Статическое разрешение расширений",
+          "title": "Что такое extension function и чего она не может делать?",
+          "anchor": "chto-takoe-extension-function-i-chego-ona-ne-mozhet-delat"
+        },
+        {
+          "title": "Статическое разрешение расширений",
           "anchor": "staticheskoe-razreshenie-rasshireniy"
         }
       ]
@@ -1895,35 +1939,39 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "7.1. Синтаксис lambda expression",
+          "title": "Синтаксис lambda expression",
           "anchor": "sintaksis-lambda-expression"
         },
         {
-          "title": "7.2. Типы функций (`Function0`, `Function1`, `Function2` и др.)",
-          "anchor": "tipy-funktsiy-function0-function1-function2-i-dr"
+          "title": "Типы функций (Function1, Function2 и др.)",
+          "anchor": "tipy-funkciy-function1-function2-i-dr"
         },
         {
-          "title": "7.3. Неявный параметр `it`",
+          "title": "Неявный параметр it",
           "anchor": "neyavnyy-parametr-it"
         },
         {
-          "title": "7.4. Trailing lambda",
+          "title": "Trailing lambda",
           "anchor": "trailing-lambda"
         },
         {
-          "title": "7.5. Замыкания (closures)",
+          "title": "Что такое lambda и higher-order function?",
+          "anchor": "chto-takoe-lambda-i-higher-order-function"
+        },
+        {
+          "title": "Замыкания (closures)",
           "anchor": "zamykaniya-closures"
         },
         {
-          "title": "7.6. Лямбды с несколькими параметрами",
+          "title": "Лямбды с несколькими параметрами",
           "anchor": "lyambdy-s-neskolkimi-parametrami"
         },
         {
-          "title": "7.7. Анонимные функции",
-          "anchor": "anonimnye-funktsii"
+          "title": "Анонимные функции",
+          "anchor": "anonimnye-funkcii"
         },
         {
-          "title": "7.8. Локальный и нелокальный `return`",
+          "title": "Локальный и нелокальный return",
           "anchor": "lokalnyy-i-nelokalnyy-return"
         }
       ]
@@ -1934,27 +1982,27 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "8.1. Функция как параметр",
-          "anchor": "funktsiya-kak-parametr"
+          "title": "Функция как параметр",
+          "anchor": "funkciya-kak-parametr"
         },
         {
-          "title": "8.2. Функция как возвращаемое значение",
-          "anchor": "funktsiya-kak-vozvraschaemoe-znachenie"
+          "title": "Функция как возвращаемое значение",
+          "anchor": "funkciya-kak-vozvraschaemoe-znachenie"
         },
         {
-          "title": "8.3. Function types",
+          "title": "Function types",
           "anchor": "function-types"
         },
         {
-          "title": "8.4. Передача именованных функций по ссылке (`::`)",
-          "anchor": "peredacha-imenovannyh-funktsiy-po-ssylke"
+          "title": "Передача именованных функций по ссылке (::)",
+          "anchor": "peredacha-imenovannykh-funkciy-po-ssylke"
         },
         {
-          "title": "8.5. Функции-обработчики коллекций",
-          "anchor": "funktsii-obrabotchiki-kollektsiy"
+          "title": "Функции-обработчики коллекций",
+          "anchor": "funkcii-obrabotchiki-kollekciy"
         },
         {
-          "title": "8.6. Lambda with receiver (базовое понимание)",
+          "title": "Lambda with receiver (базовое понимание)",
           "anchor": "lambda-with-receiver-bazovoe-ponimanie"
         }
       ]
@@ -1965,36 +2013,40 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "9.1. `let`",
+          "title": "let",
           "anchor": "let"
         },
         {
-          "title": "9.2. `run`",
+          "title": "run",
           "anchor": "run"
         },
         {
-          "title": "9.3. `with`",
+          "title": "with",
           "anchor": "with"
         },
         {
-          "title": "9.4. `apply`",
+          "title": "apply",
           "anchor": "apply"
         },
         {
-          "title": "9.5. `also`",
+          "title": "also",
           "anchor": "also"
         },
         {
-          "title": "9.6. Контекстный объект: `this` vs `it`",
+          "title": "Контекстный объект: this vs it",
           "anchor": "kontekstnyy-obekt-this-vs-it"
         },
         {
-          "title": "9.7. Возвращаемое значение каждой функции",
-          "anchor": "vozvraschaemoe-znachenie-kazhdoy-funktsii"
+          "title": "Возвращаемое значение каждой функции",
+          "anchor": "vozvrashaemoe-znachenie-kazhdoy-funkcii"
         },
         {
-          "title": "9.8. Выбор функции под конкретную задачу",
-          "anchor": "vybor-funktsii-pod-konkretnuyu-zadachu"
+          "title": "Чем let, run, with, apply и also отличаются по receiver и результату?",
+          "anchor": "scope-funkcii-receiver"
+        },
+        {
+          "title": "Выбор функции под конкретную задачу",
+          "anchor": "vybor-funkcii-pod-konkretnuyu-zadachu"
         }
       ]
     },
@@ -2004,31 +2056,35 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "10.1. Синтаксис `enum class`",
+          "title": "Синтаксис enum class",
           "anchor": "sintaksis-enum-class"
         },
         {
-          "title": "10.2. Свойства и конструкторы enum",
+          "title": "Свойства и конструкторы enum",
           "anchor": "svoystva-i-konstruktory-enum"
         },
         {
-          "title": "10.3. Методы enum",
+          "title": "Методы enum",
           "anchor": "metody-enum"
         },
         {
-          "title": "10.4. Реализация интерфейсов",
-          "anchor": "realizatsiya-interfeysov"
+          "title": "Реализация интерфейсов",
+          "anchor": "realizaciya-interfeysov"
         },
         {
-          "title": "10.5. `name` и `ordinal`",
+          "title": "name и ordinal",
           "anchor": "name-i-ordinal"
         },
         {
-          "title": "10.6. Перебор значений (`entries`)",
+          "title": "Перебор значений (entries)",
           "anchor": "perebor-znacheniy-entries"
         },
         {
-          "title": "10.7. Сравнение enum с другими способами моделирования состояний",
+          "title": "Для чего используются enum class и sealed class/interface?",
+          "anchor": "dlya-chego-ispolzuyutsya-enum-class-i-sealed-classinterface"
+        },
+        {
+          "title": "Сравнение enum с другими способами моделирования состояний",
           "anchor": "sravnenie-enum-s-drugimi-sposobami-modelirovaniya-sostoyaniy"
         }
       ]
@@ -2039,28 +2095,32 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "11.1. Синтаксис sealed class",
+          "title": "Синтаксис sealed class",
           "anchor": "sintaksis-sealed-class"
         },
         {
-          "title": "11.2. Синтаксис sealed interface",
+          "title": "Синтаксис sealed interface",
           "anchor": "sintaksis-sealed-interface"
         },
         {
-          "title": "11.3. Ограничения наследования",
+          "title": "Ограничения наследования",
           "anchor": "ogranicheniya-nasledovaniya"
         },
         {
-          "title": "11.4. Exhaustive when",
+          "title": "Exhaustive when",
           "anchor": "exhaustive-when"
         },
         {
-          "title": "11.5. Сравнение с enum",
+          "title": "Сравнение с enum",
           "anchor": "sravnenie-s-enum"
         },
         {
-          "title": "11.6. Моделирование состояний и результатов операций",
-          "anchor": "modelirovanie-sostoyaniy-i-rezultatov-operatsiy"
+          "title": "Для чего используются enum class и sealed class/interface?",
+          "anchor": "dlya-chego-ispolzuyutsya-enum-class-i-sealed-classinterface-1"
+        },
+        {
+          "title": "Моделирование состояний и результатов операций",
+          "anchor": "modelirovanie-sostoyaniy-i-rezultatov-operaciy"
         }
       ]
     },
@@ -2070,36 +2130,40 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "12.1. Объявление пакета",
+          "title": "Объявление пакета",
           "anchor": "obyavlenie-paketa"
         },
         {
-          "title": "12.2. Импорты (`import`)",
+          "title": "Импорты (import)",
           "anchor": "importy-import"
         },
         {
-          "title": "12.3. Алиасы импорта",
+          "title": "Алиасы импорта",
           "anchor": "aliasy-importa"
         },
         {
-          "title": "12.4. `public`",
+          "title": "public",
           "anchor": "public"
         },
         {
-          "title": "12.5. `private`",
+          "title": "private",
           "anchor": "private"
         },
         {
-          "title": "12.6. `protected`",
+          "title": "protected",
           "anchor": "protected"
         },
         {
-          "title": "12.7. `internal`",
+          "title": "internal",
           "anchor": "internal"
         },
         {
-          "title": "12.8. Видимость на уровне файла и класса",
+          "title": "Видимость на уровне файла и класса",
           "anchor": "vidimost-na-urovne-fayla-i-klassa"
+        },
+        {
+          "title": "Разница internal и private на примере многомодульного Android-проекта",
+          "anchor": "internal-i-private"
         }
       ]
     },
@@ -2109,28 +2173,32 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "isService": false,
       "subsections": [
         {
-          "title": "13.1. Параметры типов (`T`, `E`, `K`, `V`)",
+          "title": "Параметры типов (T, E, K, V)",
           "anchor": "parametry-tipov-t-e-k-v"
         },
         {
-          "title": "13.2. Generic-классы",
+          "title": "Generic-классы",
           "anchor": "generic-klassy"
         },
         {
-          "title": "13.3. Generic-функции",
-          "anchor": "generic-funktsii"
+          "title": "Generic-функции",
+          "anchor": "generic-funkcii"
         },
         {
-          "title": "13.4. Ограничения типа (`T : SomeType`)",
+          "title": "Ограничения типа (T : SomeType)",
           "anchor": "ogranicheniya-tipa-t-sometype"
         },
         {
-          "title": "13.5. Использование generic-коллекций",
-          "anchor": "ispolzovanie-generic-kollektsiy"
+          "title": "Использование generic-коллекций",
+          "anchor": "ispolzovanie-generic-kollekciy"
         },
         {
-          "title": "13.6. Преимущества типобезопасности",
+          "title": "Преимущества типобезопасности",
           "anchor": "preimuschestva-tipobezopasnosti"
+        },
+        {
+          "title": "Чем Sequence отличается от Collection при цепочке операций?",
+          "anchor": "chem-sequence-otlichaetsya-ot-collection-pri-cepochke-operaciy"
         }
       ]
     },
@@ -2147,8 +2215,8 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
       "subsections": []
     },
     {
-      "title": "Итоговый список официальной документации Kotlin",
-      "anchor": "itogovyy-spisok-ofitsialnoy-dokumentatsii-kotlin",
+      "title": "Источники и документация",
+      "anchor": "istochniki-i-dokumentaciya",
       "isService": true,
       "subsections": []
     }
@@ -2734,7 +2802,7 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
     },
     {
       "title": "Источники и документация",
-      "anchor": "istochniki-i-dokumentatsiya",
+      "anchor": "istochniki-i-dokumentaciya",
       "isService": true,
       "subsections": []
     }
