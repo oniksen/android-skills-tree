@@ -1064,8 +1064,8 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
           "anchor": "thread-blocking-nonblocking"
         },
         {
-          "title": "Типичные ошибки",
-          "anchor": "thread-errors"
+          "title": "JVM-основы для многопоточности",
+          "anchor": "jvm-osnovy"
         }
       ]
     },
@@ -1101,10 +1101,6 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         {
           "title": "Типичные сценарии использования",
           "anchor": "handler-typical-scenarios"
-        },
-        {
-          "title": "Типичные ошибки",
-          "anchor": "handler-errors"
         }
       ]
     },
@@ -1136,10 +1132,6 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         {
           "title": "Почему не требуется вручную создавать Looper для обычной разработки",
           "anchor": "looper-manual"
-        },
-        {
-          "title": "Типичные ошибки",
-          "anchor": "looper-errors"
         }
       ]
     },
@@ -1179,10 +1171,6 @@ export const STUDY_MATERIAL_SECTIONS: Record<string, StudyMaterialSectionInfo[]>
         {
           "title": "Structured Concurrency",
           "anchor": "coroutines-structured-concurrency"
-        },
-        {
-          "title": "Типичные ошибки",
-          "anchor": "coroutines-errors"
         }
       ]
     },

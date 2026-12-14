@@ -17,10 +17,10 @@ describe("study page data", () => {
       moduleId: "junior-osnovy",
       anchor: "peremennye",
     });
-    // Topic without a material section: redirect target without an anchor.
+    // Topic with a material section: redirect target carries its anchor.
     expect(await getTopicStudyPageData("android", "junior", "junior-data-paging")).toEqual({
       moduleId: "junior-data",
-      anchor: undefined,
+      anchor: "paging-basics",
     });
   });
 });

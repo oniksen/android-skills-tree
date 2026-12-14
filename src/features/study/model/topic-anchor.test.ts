@@ -26,7 +26,7 @@ describe("topic anchors", () => {
         topicOrder: 1,
       }),
     ).toBe("/tree/android/junior/module/junior-osnovy/study#peremennye");
-    // Topic without a material section: link to the material start.
+    // Topic with a material section: link to its anchor.
     expect(
       topicStudyHref({
         trackId: "android",
@@ -35,7 +35,7 @@ describe("topic anchors", () => {
         materialId: "data-and-storage-basics",
         topicOrder: 9,
       }),
-    ).toBe("/tree/android/junior/module/junior-data/study");
+    ).toBe("/tree/android/junior/module/junior-data/study#paging-basics");
     // Module without material: no link (the stub page exists only as a route).
     expect(
       topicStudyHref({

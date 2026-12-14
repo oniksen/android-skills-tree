@@ -106,7 +106,7 @@ const MATERIAL = [
 ].join("\n");
 
 const GUIDE = readFileSync(
-  new URL("../../../../STUDY_MATERIALS_FORMATTING.txt", import.meta.url),
+  new URL("../../../../STUDY_MATERIAL_PROMPT_TEMPLATE.md", import.meta.url),
   "utf8",
 ).replace(/\r\n?/g, "\n");
 

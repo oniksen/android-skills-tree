@@ -15,7 +15,7 @@ describe("module materials", () => {
       const topics = getTopicsByModuleId(mod.id);
       // Gap topics added to the catalog without a material section: their
       // study link falls back to the start of the material (Review Focus 2).
-      const WITHOUT_SECTION = new Set(["junior-data-paging", "junior-tools-communication"]);
+      const WITHOUT_SECTION = new Set(["junior-tools-communication"]);
       for (const topic of topics) {
         const anchor = resolveTopicAnchor(mod.materialId!, topic.order);
         if (WITHOUT_SECTION.has(topic.id)) {
