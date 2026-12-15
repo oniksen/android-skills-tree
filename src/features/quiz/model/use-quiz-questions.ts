@@ -14,6 +14,7 @@ export { gradeLevelOrder } from "./quiz-question-loader";
 export function useQuizQuestions(
   userLevelOrder: number,
   trackId: string,
+  enabled = true,
 ): { questions: Question[]; loading: boolean } {
   const key = `${userLevelOrder}:${trackId}`;
   const [state, setState] = useState<{ key: string; questions: Question[] }>({
@@ -22,6 +23,7 @@ export function useQuizQuestions(
   });
 
   useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
     void loadQuestions(userLevelOrder, trackId).then((loaded) => {
       if (!cancelled) setState({ key, questions: loaded });
@@ -29,8 +31,8 @@ export function useQuizQuestions(
     return () => {
       cancelled = true;
     };
-  }, [userLevelOrder, trackId, key]);
+  }, [enabled, userLevelOrder, trackId, key]);
 
-  const fresh = state.key === key;
-  return { questions: fresh ? state.questions : [], loading: !fresh };
+  const fresh = enabled && state.key === key;
+  return { questions: fresh ? state.questions : [], loading: enabled && !fresh };
 }

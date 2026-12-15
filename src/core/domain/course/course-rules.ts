@@ -11,18 +11,17 @@ export interface SelectQuizPoolInput<Q extends CourseQuestion> {
 
 /**
  * Track-scoped quiz pool: prefer questions from completed topics at or below
- * the user's level; fall back to every question of the track when that
- * preferred pool is empty. Foreign-track questions are never included.
+ * the user's level; fall back to every track question at or below that level.
+ * Questions above the user's level or from foreign tracks are never included.
  */
 export function selectQuizPool<Q extends CourseQuestion>(input: SelectQuizPoolInput<Q>): Q[] {
   const { questions, userLevelOrder, trackId } = input;
   const completed = new Set(input.completedTopicIds);
-  const preferred = questions.filter(
+  const allowed = questions.filter(
     (q) =>
       q.trackId === trackId &&
-      (LEVEL_ORDER[q.level] ?? Number.MAX_SAFE_INTEGER) <= userLevelOrder &&
-      completed.has(q.topicId),
+      (LEVEL_ORDER[q.level] ?? Number.MAX_SAFE_INTEGER) <= userLevelOrder,
   );
-  if (preferred.length > 0) return preferred;
-  return questions.filter((q) => q.trackId === trackId);
+  const preferred = allowed.filter((q) => completed.has(q.topicId));
+  return preferred.length > 0 ? preferred : allowed;
 }

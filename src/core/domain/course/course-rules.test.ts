@@ -14,10 +14,21 @@ describe("selectQuizPool", () => {
       selectQuizPool({ questions: qs, userLevelOrder: 1, trackId: "android", completedTopicIds: [] }).map(
         (q) => q.id,
       ),
-    ).toEqual(["a", "c"]);
+    ).toEqual(["a"]);
     expect(
       selectQuizPool({ questions: qs, userLevelOrder: 1, trackId: "graphics", completedTopicIds: [] }),
     ).toHaveLength(0);
+  });
+
+  it("never returns questions above the user's level in the fallback pool", () => {
+    expect(
+      selectQuizPool({
+        questions: qs,
+        userLevelOrder: 1,
+        trackId: "android",
+        completedTopicIds: ["t3"],
+      }).map((q) => q.id),
+    ).toEqual(["a"]);
   });
 
   it("prefers level- and completion-scoped questions when the preferred pool is non-empty", () => {

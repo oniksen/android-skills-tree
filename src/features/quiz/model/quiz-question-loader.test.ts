@@ -3,13 +3,19 @@ import type { Question } from "@/data/questions/types";
 import { loadQuestions, filterQuizPool, getTrackIdForLevel } from "./quiz-question-loader";
 
 describe("loadQuestions", () => {
-  it("loads only the questions of the requested track and level", async () => {
+  it("loads questions of the requested track up to the current level", async () => {
     const android = await loadQuestions(3, "android");
     const kmp = await loadQuestions(1, "kmp");
     expect(android).toHaveLength(640);
     expect(android.every((q) => q.trackId === "android")).toBe(true);
     expect(kmp.every((q) => q.trackId === "kmp" && q.level === "junior")).toBe(true);
     expect(android.some((q) => q.id.startsWith("special."))).toBe(false);
+  });
+
+  it("includes lower levels and excludes higher levels for a middle user", async () => {
+    const middle = await loadQuestions(2, "android");
+    expect(middle).toHaveLength(471);
+    expect(new Set(middle.map((q) => q.level))).toEqual(new Set(["junior", "middle"]));
   });
 
   it("returns an empty pool instead of foreign-track questions", () => {

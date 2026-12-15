@@ -9,6 +9,11 @@ import {
   getTrackIdForLevel,
 } from "@/features/quiz/model/quiz-question-loader";
 import { useQuizQuestions } from "@/features/quiz/model/use-quiz-questions";
+import {
+  activeQuizQuestion,
+  quizPoolKey,
+  type QuizSelection,
+} from "@/features/quiz/model/quiz-session";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { levels } from "@/data/levels";
 import { useUserSettings } from "@/hooks/useUserSettings";
@@ -45,24 +50,29 @@ export default function QuizConsole() {
   const router = useRouter();
   const { settings, loading: settingsLoading, getTodayCount, incrementDailyCount } = useUserSettings();
   const { assessmentMap, loading: assessmentsLoading } = useAssessments();
-  const { progress } = useUserProgress();
+  const { progress, loading: progressLoading } = useUserProgress();
 
+  const currentLevelId = progress?.currentLevelId ?? "junior";
   const userLevelOrder =
-    levels.find((l) => l.id === (progress?.currentLevelId ?? "junior"))?.levelOrder ?? 1;
-  const trackId = getTrackIdForLevel(progress?.currentLevelId ?? "junior");
+    levels.find((l) => l.id === currentLevelId)?.levelOrder ?? 1;
+  const trackId = getTrackIdForLevel(currentLevelId);
+  const poolKey = quizPoolKey(currentLevelId, trackId);
   const completedTopicIds = new Set(
     Object.entries(assessmentMap)
       .filter(([, a]) => a?.subtopics && Object.values(a.subtopics).some(Boolean))
       .map(([topicId]) => topicId),
   );
 
-  const { questions, loading: questionsLoading } = useQuizQuestions(userLevelOrder, trackId);
-  const allowedQuestions = filterQuizPool(questions, {
+  const { questions, loading: questionsLoading } = useQuizQuestions(
+    userLevelOrder,
+    trackId,
+    !progressLoading,
+  );
+  const questionPool = filterQuizPool(questions, {
     userLevelOrder,
     trackId,
     completedTopicIds,
   });
-  const questionPool = allowedQuestions.length > 0 ? allowedQuestions : questions;
 
   function pickWeightedQuestion(pool: Question[]) {
     const weights = pool.map((q) => Math.max(1, 6 - (q.priority ?? 3)));
@@ -75,7 +85,8 @@ export default function QuizConsole() {
     return pool[pool.length - 1];
   }
 
-  const [question, setQuestion] = useState<Question | null>(null);
+  const [selection, setSelection] = useState<QuizSelection | null>(null);
+  const question = activeQuizQuestion(selection, poolKey);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -84,12 +95,13 @@ export default function QuizConsole() {
   const [limits, setLimits] = useState("");
 
   // Questions arrive from a dynamic import after mount, so the initial
-  // question must be derived once the asynchronous data is available.
+  // question must be derived once the progress, assessments and pool are ready.
   useEffect(() => {
-    if (question || questionPool.length === 0) return;
+    if (progressLoading || assessmentsLoading || questionsLoading) return;
+    if (questionPool.length === 0 || question) return;
     const next = pickWeightedQuestion(questionPool);
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setQuestion(next);
+    setSelection({ key: poolKey, question: next });
     setMessages([
       {
         id: Date.now(),
@@ -100,7 +112,14 @@ export default function QuizConsole() {
         typeLabel: getQuestionTypeLabel(next.type),
       },
     ]);
-  }, [questionPool, question]);
+  }, [
+    progressLoading,
+    assessmentsLoading,
+    questionsLoading,
+    questionPool,
+    poolKey,
+    question,
+  ]);
 
   const savedKey = settings?.groqApiKey;
   const savedLast4 = settings?.groqKeyLast4;
@@ -168,7 +187,7 @@ export default function QuizConsole() {
   function handleNewQuestion() {
     if (questionPool.length === 0) return;
     const next = pickWeightedQuestion(questionPool);
-    setQuestion(next);
+    setSelection({ key: poolKey, question: next });
     setMessages([{ id: Date.now(), role: "system", text: next.question, grade: next.level, priority: next.priority, typeLabel: getQuestionTypeLabel(next.type) }]);
     setInput("");
     setStatus("idle");
@@ -188,7 +207,17 @@ export default function QuizConsole() {
     .reverse()
     .find((message) => message.role === "assistant");
 
-  if (!questionsLoading && !assessmentsLoading && !question && questionPool.length === 0) {
+  if (progressLoading || assessmentsLoading || settingsLoading || questionsLoading) {
+    return (
+      <QuizShell panel={<QuizPanelSkeleton />}>
+        <div className="term-panel m-4 rounded-lg p-8 text-center font-mono text-sm text-slate-400">
+          loading...
+        </div>
+      </QuizShell>
+    );
+  }
+
+  if (!question && questionPool.length === 0) {
     return (
       <QuizShell panel={<QuizPanelSkeleton />}>
         <div className="term-panel m-4 rounded-lg p-8 text-center font-mono text-sm text-slate-400">
@@ -230,16 +259,6 @@ export default function QuizConsole() {
       onNew={handleNewQuestion}
     />
   );
-
-  if (assessmentsLoading || settingsLoading) {
-    return (
-      <QuizShell panel={<QuizPanelSkeleton />}>
-        <div className="term-panel m-4 rounded-lg p-8 text-center font-mono text-sm text-slate-400">
-          loading...
-        </div>
-      </QuizShell>
-    );
-  }
 
   if (!hasCompletedSubtopic) {
     return (
