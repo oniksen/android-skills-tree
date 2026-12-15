@@ -324,8 +324,9 @@ flat `GapList` stays below `xl`.
 
 ## Routing, auth and caching
 
-- Protected routes are enforced in `src/proxy.ts` (`protectedRoutes`), not in page components. Pages stay static (○) / SSG (●) so `<Link>` can prefetch the whole page; do not add `cookies()`/`headers()` to a page under `(app)`.
-- Adding a new protected page: add its path to `protectedRoutes` in `src/proxy.ts`.
+- Access is enforced in `src/proxy.ts` through `isProtectedPath` in `src/shared/lib/access-policy.ts`, not in page components. The skill tree (`/tree`, levels, modules, topics) is public; `/tree/**/study`, the interview Q&A and every main menu tab (`/dashboard`, `/projects`, `/roadmap`, `/shop`, `/quiz`, `/achievements`, `/profile`) require a session. Pages stay static (○) / SSG (●) so `<Link>` can prefetch the whole page; do not add `cookies()`/`headers()` to a page under `(app)`.
+- Adding a new protected page: extend `isProtectedPath` in `src/shared/lib/access-policy.ts` and its test, then verify the proxy still redirects unauthenticated requests to `/login?redirect=<path>`.
+- The session cookie is only minted from a verified Firebase ID token (`verifyFirebaseIdToken` in `src/adapters/auth/firebase-id-token.ts`); never trust a uid sent by the client.
 - `experimental.staleTimes` (30s dynamic / 300s static) keeps the client router cache warm for dynamic `/tree/**` routes.
 - Server components under `(app)` must not await slow network calls: the layout version lookup is bounded by `AbortSignal.timeout(2s)` and memoized.
 - Study material text is looked up on the server (`fetchStudyMaterial`); never import `study-material.ts` / `study-materials.generated.ts` from a client component — it pulls ~1 MB into the bundle.

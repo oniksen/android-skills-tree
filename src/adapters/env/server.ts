@@ -8,6 +8,8 @@ const serverEnvSchema = z.object({
 
 const parsed = serverEnvSchema.safeParse({
   AUTH_SECRET: process.env.AUTH_SECRET,
+  GROQ_API_KEY: process.env.GROQ_API_KEY,
+  GROQ_MODEL: process.env.GROQ_MODEL,
 });
 
 if (!parsed.success) {

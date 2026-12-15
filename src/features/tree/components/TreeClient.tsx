@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useUserProgress, useAssessments } from "@/hooks";
+import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { getLevelsByDirection, getLevelByDirectionAndSlug, levelDirectionId } from "@/data/levels";
 import { getCategoriesByLevelId } from "@/data/categories";
 import { getSkillsByCategoryId } from "@/data/skills";
@@ -33,6 +34,8 @@ interface TreeClientProps {
 export default function TreeClient({ directionId, slug }: TreeClientProps) {
   const { progress, loading: progressLoading } = useUserProgress();
   const { assessmentMap, loading: assessmentsLoading } = useAssessments();
+  const { uid, loading: authLoading } = useFirebaseAuth();
+  const isAuthenticated = !authLoading && Boolean(uid);
 
   const directionLevels = getLevelsByDirection(directionId);
   const currentLevel = getLevelByDirectionAndSlug(directionId, slug);
@@ -144,7 +147,7 @@ export default function TreeClient({ directionId, slug }: TreeClientProps) {
         <TreeToolbar
           levels={directionLevels}
           directionId={directionId}
-          isAuthenticated
+          isAuthenticated={isAuthenticated}
         />
         <AnimatePresence mode="wait">
           <motion.div
@@ -173,7 +176,7 @@ export default function TreeClient({ directionId, slug }: TreeClientProps) {
       <TreeToolbar
         levels={directionLevels}
         directionId={directionId}
-        isAuthenticated
+        isAuthenticated={isAuthenticated}
       />
 
       <AnimatePresence mode="wait">

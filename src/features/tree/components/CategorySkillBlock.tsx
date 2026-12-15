@@ -6,6 +6,7 @@ import type { Skill } from "@/data";
 import { lessonStudyHref, topicStudyHref } from "@/shared/lib/topic-anchor";
 import { BookOpen } from "lucide-react";
 import { useSkillDetail } from "@/hooks/useSkillDetail";
+import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import CelebrationModal from "@/shared/ui/CelebrationModal";
 import SkillDetailContent from "./SkillDetailContent";
 import TopicInterviewQuestions from "./TopicInterviewQuestions";
@@ -37,6 +38,7 @@ export default function CategorySkillBlock({
     levelUp,
     clearLevelUp,
   } = useSkillDetail(skill.id);
+  const { uid, loading: authLoading } = useFirebaseAuth();
 
   const materialId = getModuleById(skill.categoryId)?.materialId;
   const materialHref = topicStudyHref({
@@ -89,9 +91,11 @@ export default function CategorySkillBlock({
             Учебный материал
           </Link>
         )}
-        <div className="mt-4">
-          <TopicInterviewQuestions topicId={skill.id} />
-        </div>
+        {!authLoading && uid && (
+          <div className="mt-4">
+            <TopicInterviewQuestions topicId={skill.id} />
+          </div>
+        )}
       </section>
 
       {levelUp && (

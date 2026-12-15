@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { motion } from "motion/react";
 import { auth } from "@/lib/firebase";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
 } from "firebase/auth";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { login } from "@/features/auth/actions/login";
+import { safeRedirectPath } from "@/shared/lib/safe-redirect";
 import BrandMark from "@/shared/ui/BrandMark";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
@@ -27,6 +28,14 @@ const item = {
 };
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -35,6 +44,8 @@ export default function LoginPage() {
   const [shakeKey, setShakeKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = safeRedirectPath(searchParams.get("redirect"));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,8 +57,8 @@ export default function LoginPage() {
         ? await createUserWithEmailAndPassword(auth, email, password)
         : await signInWithEmailAndPassword(auth, email, password);
 
-      await login(userCredential.user.uid, userCredential.user.email);
-      router.push("/dashboard");
+      await login(await userCredential.user.getIdToken());
+      router.replace(redirectTo);
       router.refresh();
     } catch (err: unknown) {
       const errorMessage =

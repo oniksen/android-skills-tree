@@ -1,6 +1,6 @@
 "use server";
 
-import { serverEnv } from "@/composition/server-services";
+import { requireUid, serverEnv } from "@/composition/server-services";
 
 interface InterviewInput {
   question: string;
@@ -16,6 +16,10 @@ export async function interviewTurn(input: InterviewInput): Promise<{
   done: boolean;
   limits: string;
 }> {
+  // Server actions are public endpoints; only signed-in users may spend
+  // Groq requests (and the server key) through this one.
+  await requireUid();
+
   const key = input.apiKey?.trim() || serverEnv.GROQ_API_KEY;
   if (!key) {
     throw new Error("GROQ_API_KEY is not set. Add it to .env.local or pass via UI.");

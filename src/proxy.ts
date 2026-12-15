@@ -1,25 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifySessionToken } from "@/adapters/auth/session";
-
-const protectedRoutes = [
-  "/dashboard",
-  "/projects",
-  "/roadmap",
-  "/tree",
-  "/shop",
-  "/quiz",
-  "/achievements",
-  "/profile",
-];
+import { isProtectedPath } from "@/shared/lib/access-policy";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isProtected = protectedRoutes.some(
-    (route) => pathname === route || pathname.startsWith(route + "/"),
-  );
-
-  if (!isProtected) {
+  if (!isProtectedPath(pathname)) {
     return NextResponse.next();
   }
 
