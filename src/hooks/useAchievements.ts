@@ -23,7 +23,7 @@ export function useAchievements() {
     void commands.checkAchievementsOnce(uid).catch((error) => {
       console.error("Error syncing achievements:", error);
       if (isPermissionDenied(error)) {
-        showToast("Для отслеживания прогресса обратитесь к администратору.");
+        showToast("Требуется разрешение администратора.");
       }
       if (isQuotaExceeded(error)) {
         showToast("Квота Firestore исчерпана. Повторите позже.");

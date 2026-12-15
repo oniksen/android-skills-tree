@@ -28,7 +28,7 @@ export function useUserProgress() {
     const reportError = (message: string) => (error: unknown) => {
       console.error(message, error);
       if (isPermissionDenied(error)) {
-        showToast("Для отслеживания прогресса обратитесь к администратору.");
+        showToast("Требуется разрешение администратора.");
       }
       if (isQuotaExceeded(error)) {
         showToast("Квота Firestore исчерпана. Повторите позже.");
@@ -59,7 +59,7 @@ export function useUserProgress() {
     } catch (error) {
       console.error("Error updating progress:", error);
       if (isPermissionDenied(error)) {
-        showToast("Для отслеживания прогресса обратитесь к администратору.");
+        showToast("Требуется разрешение администратора.");
       }
       if (isQuotaExceeded(error)) {
         showToast("Квота Firestore исчерпана. Повторите позже.");

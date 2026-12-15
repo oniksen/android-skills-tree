@@ -70,7 +70,7 @@ export function useStreak() {
     } catch (error) {
       console.error("Error syncing streak:", error);
       if (isPermissionDenied(error)) {
-        showToast("Для отслеживания прогресса обратитесь к администратору.");
+        showToast("Требуется разрешение администратора.");
       }
       if (isQuotaExceeded(error)) {
         showToast("Квота Firestore исчерпана. Повторите позже.");
@@ -131,7 +131,7 @@ export function useStreak() {
         .catch((error) => {
           console.error("Error applying auto freezes:", error);
           if (isPermissionDenied(error)) {
-            showToast("Для отслеживания прогресса обратитесь к администратору.");
+            showToast("Требуется разрешение администратора.");
           }
           if (isQuotaExceeded(error)) {
             showToast("Квота Firestore исчерпана. Повторите позже.");

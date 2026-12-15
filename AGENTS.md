@@ -333,9 +333,10 @@ flat `GapList` stays below `xl`.
 
 ## Routing, auth and caching
 
-- Access is enforced in `src/proxy.ts` through `isProtectedPath` in `src/shared/lib/access-policy.ts`, not in page components. The skill tree (`/tree`, levels, modules, topics) is public; `/tree/**/study`, the interview Q&A and every main menu tab (`/dashboard`, `/projects`, `/roadmap`, `/shop`, `/quiz`, `/achievements`, `/profile`) require a session. Pages stay static (○) / SSG (●) so `<Link>` can prefetch the whole page; do not add `cookies()`/`headers()` to a page under `(app)`.
-- Adding a new protected page: extend `isProtectedPath` in `src/shared/lib/access-policy.ts` and its test, then verify the proxy still redirects unauthenticated requests to `/login?redirect=<path>`.
+- Access is enforced in `src/proxy.ts` through `isProtectedPath` in `src/shared/lib/access-policy.ts`, not in page components. The platform is closed to unauthenticated visitors: only `/`, `/login` and `/manifest.webmanifest` are public, everything else (skill tree, study, quiz, Q&A, menu tabs) requires a session. Pages stay static (○) / SSG (●) so `<Link>` can prefetch the whole page; do not add `cookies()`/`headers()` to a page under `(app)`.
+- Adding a new public page: add it to `PUBLIC_PATHS` in `src/shared/lib/access-policy.ts` and its test; everything else is protected by default.
 - The session cookie is only minted from a verified Firebase ID token (`verifyFirebaseIdToken` in `src/adapters/auth/firebase-id-token.ts`); never trust a uid sent by the client.
+- A registered account is not enough: `login` also requires an `allowedUsers/{uid}` document (`checkUserAllowlisted` in `src/adapters/auth/user-allowlist.ts`). Admins create it with the Admin SDK; the login page signs the user out and shows «Требуется разрешение администратора» otherwise.
 - `experimental.staleTimes` (30s dynamic / 300s static) keeps the client router cache warm for dynamic `/tree/**` routes.
 - Server components under `(app)` must not await slow network calls: the layout version lookup is bounded by `AbortSignal.timeout(2s)` and memoized.
 - Study material text is looked up on the server (`fetchStudyMaterial`); never import `study-material.ts` / `study-materials.generated.ts` from a client component — it pulls ~1 MB into the bundle.

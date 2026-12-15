@@ -7,3 +7,4 @@ export {
 } from "@/adapters/auth/session";
 export { dataCatalogRepository } from "@/adapters/catalog/data-catalog-repository";
 export { verifyFirebaseIdToken } from "@/adapters/auth/firebase-id-token";
+export { checkUserAllowlisted } from "@/adapters/auth/user-allowlist";

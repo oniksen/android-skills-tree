@@ -34,7 +34,7 @@ export function useUserState() {
     if (!error) return;
     console.error("Error listening to user state:", error);
     if (isPermissionDenied(error)) {
-      showToast("Для отслеживания прогресса обратитесь к администратору.");
+      showToast("Требуется разрешение администратора.");
     }
     if (isQuotaExceeded(error)) {
       showToast("Квота Firestore исчерпана. Повторите позже.");

@@ -24,7 +24,7 @@ export default function ProjectCard({ projectId, name, description, requiredTech
     } catch (error) {
       setDone(!newVal);
       if (isPermissionDenied(error)) {
-        toast.show("Для отслеживания прогресса обратитесь к администратору.");
+        toast.show("Требуется разрешение администратора.");
       }
     } finally {
       setSaving(false);

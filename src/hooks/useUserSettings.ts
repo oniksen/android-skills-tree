@@ -48,7 +48,7 @@ export function useUserSettings() {
     } catch (error) {
       console.error("Error incrementing daily count:", error);
       if (isPermissionDenied(error)) {
-        showToast("Для отслеживания прогресса обратитесь к администратору.");
+        showToast("Требуется разрешение администратора.");
       }
       if (isQuotaExceeded(error)) {
         showToast("Квота Firestore исчерпана. Повторите позже.");
@@ -76,7 +76,7 @@ export function useUserSettings() {
       } catch (error) {
         console.error("Error saving settings:", error);
         if (isPermissionDenied(error)) {
-          showToast("Для отслеживания прогресса обратитесь к администратору.");
+          showToast("Требуется разрешение администратора.");
         }
         if (isQuotaExceeded(error)) {
           showToast("Квота Firestore исчерпана. Повторите позже.");

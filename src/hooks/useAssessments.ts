@@ -74,7 +74,7 @@ export function useAssessments() {
       } catch (error) {
         console.error("Error saving assessment:", error);
         if (isPermissionDenied(error)) {
-          showToast("Для отслеживания прогресса обратитесь к администратору.");
+          showToast("Требуется разрешение администратора.");
         }
         return null;
       }

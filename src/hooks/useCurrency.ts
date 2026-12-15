@@ -29,7 +29,7 @@ export function useCurrency() {
     try {
       const result = await commands.buyItem(STREAK_FREEZE_ITEM_ID);
       if (result && (result as { reason?: string }).reason === "permission-denied") {
-        showToast("Для отслеживания прогресса обратитесь к администратору.");
+        showToast("Требуется разрешение администратора.");
       }
       return result;
     } finally {

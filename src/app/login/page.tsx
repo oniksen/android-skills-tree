@@ -6,6 +6,7 @@ import { auth } from "@/lib/firebase";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  signOut,
 } from "firebase/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { login } from "@/features/auth/actions/login";
@@ -57,7 +58,20 @@ function LoginForm() {
         ? await createUserWithEmailAndPassword(auth, email, password)
         : await signInWithEmailAndPassword(auth, email, password);
 
-      await login(await userCredential.user.getIdToken());
+      const result = await login(await userCredential.user.getIdToken());
+      if (!result.ok) {
+        // A registered account without an allowlist entry is signed out
+        // again; the Firestore rules would not let it read anything anyway.
+        await signOut(auth);
+        setError(
+          result.reason === "not-allowed"
+            ? "Требуется разрешение администратора"
+            : "Не удалось проверить доступ. Попробуйте позже",
+        );
+        setShakeKey((k) => k + 1);
+        return;
+      }
+
       router.replace(redirectTo);
       router.refresh();
     } catch (err: unknown) {
