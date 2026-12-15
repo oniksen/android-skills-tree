@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { collectMissedDays, computeStreaks } from "@/core/domain/streak";
+import {
+  collectMissedDays,
+  computeStreaks,
+  isDayCovered,
+} from "@/core/domain/streak";
 
 // Опорный день — середина января: за пределами этого диапазона в некоторых
 // странах меняется переход на летнее время, а shiftDay работает по локальному календарю.
@@ -13,6 +17,19 @@ function day(offset: number): string {
 }
 
 const TODAY = day(0);
+
+describe("isDayCovered", () => {
+  it("считает день покрытым, если он активен или заморожен", () => {
+    expect(isDayCovered({ activeDays: [TODAY], frozenDays: [] }, TODAY)).toBe(true);
+    expect(isDayCovered({ activeDays: [], frozenDays: [TODAY] }, TODAY)).toBe(true);
+    expect(isDayCovered({ activeDays: [day(-1)], frozenDays: [] }, TODAY)).toBe(false);
+  });
+
+  it("не падает без данных", () => {
+    expect(isDayCovered(null, TODAY)).toBe(false);
+    expect(isDayCovered(undefined, TODAY)).toBe(false);
+  });
+});
 
 describe("computeStreaks", () => {
   it("считает стрик подряд идущих активных дней до сегодня", () => {

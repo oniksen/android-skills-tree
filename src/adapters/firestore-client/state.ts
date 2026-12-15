@@ -517,10 +517,12 @@ export async function migrateUserState(uid: string): Promise<UserState> {
 
 const userStateCache = new Map<string, UserState>();
 const userStateInFlight = new Map<string, Promise<UserState>>();
+const userStateReads = new Map<string, Promise<UserState>>();
 
 export function clearUserStateCache(): void {
   userStateCache.clear();
   userStateInFlight.clear();
+  userStateReads.clear();
 }
 
 export async function ensureUserState(uid: string): Promise<UserState> {
@@ -544,7 +546,22 @@ export async function ensureUserState(uid: string): Promise<UserState> {
   return promise;
 }
 
+/**
+ * Concurrent callers (dashboard hooks, achievement check, backfill) share one
+ * network read instead of each fetching the same state document.
+ */
 export async function readUserState(uid: string): Promise<UserState> {
+  const pending = userStateReads.get(uid);
+  if (pending) return pending;
+
+  const promise = readUserStateUncached(uid).finally(() => {
+    userStateReads.delete(uid);
+  });
+  userStateReads.set(uid, promise);
+  return promise;
+}
+
+async function readUserStateUncached(uid: string): Promise<UserState> {
   try {
     const snap = await getDoc(doc(db, ...userStatePath(uid)));
     recordRead("readUserState", 1);

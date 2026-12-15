@@ -8,6 +8,21 @@ function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
+/**
+ * A day already counted as active or frozen cannot change the streak any more,
+ * so callers can skip a sync that would only re-read the same document.
+ */
+export function isDayCovered(
+  streak: Pick<StreakData, "activeDays" | "frozenDays"> | null | undefined,
+  day: string,
+): boolean {
+  if (!streak) return false;
+  return (
+    (streak.activeDays ?? []).includes(day) ||
+    (streak.frozenDays ?? []).includes(day)
+  );
+}
+
 export function getLocalDayString(date: Date = new Date()): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }

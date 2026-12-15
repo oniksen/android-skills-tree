@@ -5,6 +5,7 @@ import { useServices } from "@/composition/services-context";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useUserState } from "./useUserState";
 import { calcTotalScore } from "@/core/domain/scoring";
+import { getLocalDayString, isDayCovered } from "@/core/domain/streak";
 import {
   ASSESSMENT_AWARD_TYPES,
   achievementKey,
@@ -96,7 +97,9 @@ export function useAssessments() {
           ...(awarded > 0 && nextCurrency ? { currency: { ...nextCurrency, updatedAt: new Date() } } : {}),
         });
 
-        if (nextValue) {
+        // The first lesson of the day changes the streak; the rest would only
+        // re-read the same document, so skip the sync once today is counted.
+        if (nextValue && !isDayCovered(state?.streak, getLocalDayString())) {
           void commands.syncStreak().then((res) => {
             if (res === null) return;
           }).catch((error) => {

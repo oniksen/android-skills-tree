@@ -388,6 +388,25 @@ describe("state", () => {
     });
   });
 
+  describe("readUserState", () => {
+    it("dedupes concurrent reads of the same user document", async () => {
+      let resolveRead!: (value: unknown) => void;
+      mocks.getDoc.mockReturnValue(
+        new Promise((resolve) => {
+          resolveRead = resolve;
+        }),
+      );
+
+      const first = readUserState("u-dedupe");
+      const second = readUserState("u-dedupe");
+
+      expect(mocks.getDoc).toHaveBeenCalledTimes(1);
+      resolveRead({ exists: () => true, data: () => ({}) });
+      const [a, b] = await Promise.all([first, second]);
+      expect(a).toBe(b);
+    });
+  });
+
   describe("subscribeUserState", () => {
     it("shares one onSnapshot and forwards updates", async () => {
       const unsubFirestore = vi.fn();

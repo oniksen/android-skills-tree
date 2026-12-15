@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { Loader2, LogOut } from "lucide-react";
 import { motion } from "motion/react";
-import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
+import { clearFirestorePersistence } from "@/lib/firestore-persistence";
 import { logout } from "@/features/auth";
 import { useUserProgress, useUserSettings } from "@/hooks";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
@@ -34,7 +34,6 @@ export default function ProfileContent({
   headingId = "profile-heading",
   variant = "page",
 }: ProfileContentProps) {
-  const router = useRouter();
   const { email, loading: authLoading } = useFirebaseAuth();
   const { progress, loading: progressLoading } = useUserProgress();
   const { loading: settingsLoading } = useUserSettings();
@@ -46,8 +45,10 @@ export default function ProfileContent({
       await signOut(auth);
       await logout();
       onClose?.();
-      router.push("/");
-      router.refresh();
+      // Wipes the previous account's cached documents; a full reload is
+      // required because the terminated Firestore client cannot be reused.
+      await clearFirestorePersistence();
+      window.location.assign("/");
     } finally {
       setLoggingOut(false);
     }

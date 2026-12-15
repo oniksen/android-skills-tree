@@ -18,6 +18,7 @@ import { computeStreakSync } from "@/core/use-cases/compute-streak-sync";
 import type { CurrencyData } from "@/types";
 import { runExclusive } from "@/shared/lib/user-state-lock";
 import { recordWrite } from "@/shared/lib/firestore-metrics";
+import { patchCachedUserState } from "@/shared/lib/user-state-store";
 
 export async function applyAutoFreezes(): Promise<AutoFreezeReport | null> {
   const user = auth.currentUser;
@@ -197,28 +198,25 @@ export async function syncStreak(): Promise<StreakData | null> {
   });
 }
 
-async function addStreakAchievementIfNotExists(uid: string, days: number) {
-  const type = `streak_${days}`;
-  const state = await ensureUserState(uid);
-
-  if (state?.achievements && state.achievements[type]) return;
-
-  const stateRef = doc(db, ...userStatePath(uid));
-  const achievedAt = serverTimestamp() as unknown as Date; // Firestore resolves this server-side; normalizeUserState converts it back to Date on read.
-  const achievement = {
-    id: `streak_${days}`,
-    type,
-    metadata: { days },
-    achievedAt,
-  };
-  await setDoc(stateRef, { achievements: { [type]: achievement } }, { merge: true });
-}
-
 async function checkStreakAchievements(uid: string, longestStreak: number) {
   if (longestStreak < STREAK_ACHIEVEMENT_DAYS[0]) return;
+
+  const state = await ensureUserState(uid);
+  const existing = state?.achievements ?? {};
+  const achievedAt = serverTimestamp() as unknown as Date; // Firestore resolves this server-side; normalizeUserState converts it back to Date on read.
+
+  // One merged write for every crossed threshold instead of one write per
+  // achievement (each write also costs a listener read).
+  const missing: Record<string, { id: string; type: string; metadata: { days: number }; achievedAt: Date }> = {};
   for (const days of STREAK_ACHIEVEMENT_DAYS) {
-    if (longestStreak >= days) {
-      await addStreakAchievementIfNotExists(uid, days);
-    }
+    if (longestStreak < days) continue;
+    const type = `streak_${days}`;
+    if (existing[type]) continue;
+    missing[type] = { id: type, type, metadata: { days }, achievedAt };
   }
+
+  if (Object.keys(missing).length === 0) return;
+
+  await setDoc(doc(db, ...userStatePath(uid)), { achievements: missing }, { merge: true });
+  patchCachedUserState(uid, { achievements: { ...existing, ...missing } });
 }

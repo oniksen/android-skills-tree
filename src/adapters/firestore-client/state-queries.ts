@@ -136,10 +136,14 @@ export async function reconcileAchievements(
       };
     }
 
-    tx.update(stateRef, { achievements: nextMap });
+    if (result.added > 0 || result.removed > 0 || result.updated > 0) {
+      tx.update(stateRef, { achievements: nextMap });
+    }
     return result;
   });
 
-  recordWrite("reconcileAchievements", 1);
+  if (resultCounts.added + resultCounts.removed + resultCounts.updated > 0) {
+    recordWrite("reconcileAchievements", 1);
+  }
   return resultCounts;
 }

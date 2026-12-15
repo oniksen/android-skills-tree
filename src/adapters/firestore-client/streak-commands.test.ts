@@ -132,6 +132,23 @@ describe("streak achievements", () => {
     });
   });
 
+  it("начисляет все достигнутые пороги одной записью", async () => {
+    mocks.runTransaction.mockResolvedValue({
+      currentStreak: 0,
+      longestStreak: 30,
+      activeDays: ["2026-01-01"],
+      frozenDays: [],
+      lastActiveDate: "2026-01-01",
+      updatedAt: new Date(),
+    });
+
+    await syncStreak();
+
+    expect(mocks.setDoc).toHaveBeenCalledTimes(1);
+    const [, payload] = mocks.setDoc.mock.calls[0];
+    expect(Object.keys(payload.achievements)).toEqual(["streak_7", "streak_30"]);
+  });
+
   it("не начисляет стрик ниже первого порога", async () => {
     mocks.runTransaction.mockResolvedValue({
       currentStreak: 6,

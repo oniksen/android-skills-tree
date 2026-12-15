@@ -310,7 +310,9 @@ flat `GapList` stays below `xl`.
 - Before adding a new listener, check if the read can be merged with the existing
   state listener.
 - Firestore uses persistent IndexedDB cache with multi-tab support
-  (`persistentLocalCache` + `persistentMultipleTabManager`).
+  (`persistentLocalCache` + `persistentMultipleTabManager`). Sign-out terminates
+  the client and clears that cache (`src/lib/firestore-persistence.ts`), then
+  reloads the page; local cache reads are not re-checked against security rules.
 - App Check is optional and activates only when
   `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` is set; enforce App Check in the Firebase
   console before relying on it.

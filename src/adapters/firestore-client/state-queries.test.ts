@@ -173,6 +173,7 @@ describe("reconcileAchievements", () => {
     expect(result).toEqual({ added: 0, removed: 0, updated: 0 });
     expect(batchMock.set).not.toHaveBeenCalled();
     expect(batchMock.delete).not.toHaveBeenCalled();
+    expect(mocks.updateDoc).not.toHaveBeenCalled();
   });
 
   it("удаляет документ, чей ключ не входит в желаемый набор", async () => {
