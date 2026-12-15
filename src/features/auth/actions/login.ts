@@ -14,7 +14,7 @@ export type LoginResult =
 /**
  * The client only proves *who* it is with a Firebase ID token; the server
  * derives the uid from the verified token and never trusts a uid sent as-is.
- * A registered account still needs an `allowedUsers/{uid}` document, so
+ * A registered account still has to be admitted by the Firestore rules, so
  * unknown users cannot open the platform by signing up.
  */
 export async function login(idToken: string): Promise<LoginResult> {

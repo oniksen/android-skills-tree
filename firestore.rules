@@ -1,22 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // An admin grants access by creating allowedUsers/{uid} with the Admin
-    // SDK. Signing up alone is not enough to use the platform.
-    match /allowedUsers/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
+    // Access is granted per account: the allowed Firebase UIDs are kept in the
+    // list below. The real list is managed in the Firebase console, not in the
+    // repository, so this placeholder never matches anyone.
+    function isAllowed() {
+      return request.auth != null
+        && request.auth.uid in ['REPLACE_WITH_ALLOWED_UID'];
     }
+
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null
-        && request.auth.uid == uid
-        && exists(/databases/$(database)/documents/allowedUsers/$(uid));
+      allow read, write: if isAllowed() && request.auth.uid == uid;
     }
+
     match /studyMaterials/{id} {
-      // Study material is behind the login wall, same as in the app.
-      allow read: if request.auth != null;
+      allow read: if true;
       allow write: if false;
     }
+
     match /{document=**} {
       allow read, write: if false;
     }

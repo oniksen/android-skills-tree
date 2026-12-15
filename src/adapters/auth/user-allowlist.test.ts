@@ -6,7 +6,7 @@ function response(status: number): Response {
 }
 
 describe("checkUserAllowlisted", () => {
-  it("reads the user's allowlist document with the ID token", async () => {
+  it("probes the user's own document with the ID token", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(response(200));
 
     await expect(checkUserAllowlisted("user-1", "id-token", fetchImpl)).resolves.toBe(
@@ -14,12 +14,20 @@ describe("checkUserAllowlisted", () => {
     );
 
     const [url, init] = fetchImpl.mock.calls[0];
-    expect(String(url)).toContain("/allowedUsers/user-1");
+    expect(String(url)).toContain("/users/user-1/state/current");
     expect(init.headers.Authorization).toBe("Bearer id-token");
   });
 
-  it.each([403, 404])("treats HTTP %s as not allowed", async (status) => {
-    const fetchImpl = vi.fn().mockResolvedValue(response(status));
+  it("treats a missing document as allowed: the rules let the read through", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(response(404));
+
+    await expect(checkUserAllowlisted("user-1", "id-token", fetchImpl)).resolves.toBe(
+      "allowed",
+    );
+  });
+
+  it("treats a permission denial as not allowed", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(response(403));
 
     await expect(checkUserAllowlisted("user-1", "id-token", fetchImpl)).resolves.toBe(
       "not-allowed",
