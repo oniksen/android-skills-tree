@@ -1,15 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useServices } from "@/composition/services-context";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useUserState } from "./useUserState";
-import { calcTotalScore } from "@/core/domain/scoring";
+import { mergeAssessmentIntoState } from "@/core/domain/assessment-cache-merge";
 
 import { useToast } from "@/shared/lib/toast-context";
 import { isPermissionDenied } from "@/shared/lib/permission-denied";
-import { patchCachedUserState } from "@/shared/lib/user-state-store";
-import type { AssessmentData, UserProgress } from "@/types";
+import { updateCachedUserState } from "@/shared/lib/user-state-store";
+import type { AssessmentData } from "@/types";
 
 export interface CrystalAward {
   skillId: string;
@@ -26,13 +26,8 @@ export function useAssessments() {
   const toast = useToast();
   const showToast = toast.show;
   const [lastAwarded, setLastAwarded] = useState<CrystalAward | null>(null);
-  const mapRef = useRef<Record<string, AssessmentData>>(EMPTY_ASSESSMENT_MAP);
 
   const assessmentMap = state?.assessments ?? EMPTY_ASSESSMENT_MAP;
-
-  useEffect(() => {
-    if (state?.assessments) mapRef.current = state.assessments;
-  }, [state?.assessments]);
 
   const signedOut = !authLoading && !uid;
   const loading = signedOut ? false : stateLoading;
@@ -43,32 +38,29 @@ export function useAssessments() {
 
       try {
         // The toggle transaction already settles achievements, streak and
-        // level-up, so this hook only mirrors the result into the live cache.
+        // level-up, so this hook only mirrors the assessment into the live
+        // cache. The merge runs against the latest snapshot: the listener may
+        // already have delivered the level-up or another toggle, and a blind
+        // overwrite would roll the roadmap and the grade gate back.
         const {
           nextSubtopics,
           newScore,
           awarded,
           justCompleted,
           completionChanged,
-          nextCurrency,
           levelUp,
         } = await commands.toggleSubtopic(uid, skillId, subtopicName);
 
-        const nextMap = {
-          ...mapRef.current,
-          [skillId]: { score: newScore, subtopics: nextSubtopics },
-        };
-        mapRef.current = nextMap;
+        updateCachedUserState(uid, (current) =>
+          mergeAssessmentIntoState(current, skillId, {
+            score: newScore,
+            subtopics: nextSubtopics,
+          }),
+        );
 
         if (awarded > 0) {
           setLastAwarded({ skillId, amount: awarded, id: Date.now() });
         }
-
-        patchCachedUserState(uid, {
-          assessments: nextMap,
-          progress: { ...(state?.progress ?? {}), totalScore: calcTotalScore(nextMap) } as UserProgress,
-          ...(awarded > 0 && nextCurrency ? { currency: { ...nextCurrency, updatedAt: new Date() } } : {}),
-        });
 
         return { justCompleted, completionChanged, levelUp };
       } catch (error) {
@@ -79,7 +71,7 @@ export function useAssessments() {
         return null;
       }
     },
-    [commands, uid, showToast, state],
+    [commands, uid, showToast],
   );
 
   return {

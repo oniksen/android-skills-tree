@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useServices } from "@/composition/services-context";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useUserState } from "./useUserState";
-import { patchCachedUserState } from "@/shared/lib/user-state-store";
+import { updateCachedUserState } from "@/shared/lib/user-state-store";
 import { useToast } from "@/shared/lib/toast-context";
 import { isPermissionDenied } from "@/shared/lib/permission-denied";
 import { isQuotaExceeded } from "@/shared/lib/quota";
@@ -53,9 +53,10 @@ export function useUserProgress() {
     if (!uid) return;
     try {
       await commands.patchProgress(uid, data);
-      patchCachedUserState(uid, {
-        progress: { ...(state?.progress ?? {}), ...data } as UserProgress,
-      });
+      updateCachedUserState(uid, (current) => ({
+        ...current,
+        progress: { ...current.progress, ...data },
+      }));
     } catch (error) {
       console.error("Error updating progress:", error);
       if (isPermissionDenied(error)) {
