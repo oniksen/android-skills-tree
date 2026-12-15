@@ -13,9 +13,11 @@ import {
   syncStreak,
 } from "@/adapters/firestore-client/streak-commands";
 import { recordWrite } from "@/shared/lib/firestore-metrics";
-import { calcSkillScore, calcTotalScore } from "@/core/domain/scoring";
-import { computeAssessmentToggle } from "@/core/use-cases/compute-assessment-toggle";
-import type { CurrencyData } from "@/types";
+import { getLocalDayString } from "@/core/domain/streak";
+import { computeLessonToggle } from "@/core/use-cases/compute-lesson-toggle";
+import { levels } from "@/data/levels";
+import { categories } from "@/data/categories";
+import { skills } from "@/data/skills";
 import {
   backfillTotalScore,
   checkAchievements,
@@ -28,6 +30,7 @@ import type {
   AssessmentMap,
   AchievementAward,
 } from "@/core/domain/achievement-conditions";
+import type { UserState } from "@/types";
 import type { StateCommands, ToggleSubtopicResult } from "@/ports/state-commands";
 
 export function createStateCommands(): StateCommands {
@@ -62,81 +65,56 @@ export function createStateCommands(): StateCommands {
 
       const result = await runTransaction(db, async (tx) => {
         const stateSnap = await tx.get(stateRef);
-        const state = normalizeUserState(stateSnap.data());
+        const state = normalizeUserState(
+          typeof stateSnap?.data === "function" ? stateSnap.data() : undefined,
+        );
 
-        const assessment = (state.assessments?.[skillId] ?? {}) as {
-          subtopics?: Record<string, boolean>;
-        };
-        const storedSubtopics =
-          (assessment.subtopics as Record<string, boolean> | undefined) ?? {};
-        const currency = state.currency ?? ({} as Partial<CurrencyData>);
-        const balance = typeof currency.balance === "number" ? currency.balance : 0;
-        const claimedSkills =
-          currency.claimedSkills && typeof currency.claimedSkills === "object"
-            ? (currency.claimedSkills as Record<string, string>)
-            : {};
-        const items =
-          currency.items &&
-          typeof currency.items === "object" &&
-          !Array.isArray(currency.items)
-            ? (currency.items as Record<string, number>)
-            : {};
-
-        const {
-          nextSubtopics,
-          nextValue,
-          complete,
-          justCompleted,
-          completionChanged,
-          awarded,
-        } = computeAssessmentToggle({
+        // One snapshot in, one merged write out: assessment, XP, crystals,
+        // streak, level-up and achievements are all settled here instead of
+        // in follow-up transactions.
+        const plan = computeLessonToggle({
+          state,
           skillId,
           subtopicName,
-          storedSubtopics,
-          claimedSkills,
+          today: getLocalDayString(),
+          levels,
+          categories,
+          skills,
         });
-        const newScore = calcSkillScore(skillId, nextSubtopics);
 
-        let nextCurrency: CurrencyData | undefined;
-        if (awarded > 0) {
-          nextCurrency = {
-            balance: balance + awarded,
-            items,
-            claimedSkills: { ...claimedSkills, [skillId]: new Date().toISOString() },
-            updatedAt: serverTimestamp() as unknown as Date,
+        const achievements = { ...plan.state.achievements };
+        for (const key of plan.addedAchievementKeys) {
+          achievements[key] = {
+            ...achievements[key],
+            achievedAt: serverTimestamp() as unknown as Date,
           };
         }
-
-        const totalScore = calcTotalScore({
-          ...(state.assessments ?? {}),
-          [skillId]: { score: newScore, subtopics: nextSubtopics },
-        } as Record<string, { subtopics?: Record<string, boolean> }>);
 
         const statePayload: Record<string, unknown> = {
           assessments: {
             [skillId]: {
-              score: newScore,
-              subtopics: nextSubtopics,
+              ...plan.state.assessments[skillId],
               updatedAt: serverTimestamp() as unknown as Date,
             },
           },
-          progress: { totalScore },
+          progress: plan.state.progress,
+          achievements,
         };
-        if (awarded > 0 && nextCurrency) {
-          statePayload.currency = nextCurrency;
+        if (plan.streakChanged) {
+          statePayload.streak = {
+            ...plan.state.streak,
+            updatedAt: serverTimestamp() as unknown as Date,
+          };
         }
-        tx.set(stateRef, statePayload, { merge: true });
+        if (plan.result.nextCurrency) {
+          statePayload.currency = {
+            ...plan.result.nextCurrency,
+            updatedAt: serverTimestamp() as unknown as Date,
+          };
+        }
 
-        return {
-          nextValue,
-          nextSubtopics,
-          newScore,
-          complete,
-          justCompleted,
-          completionChanged,
-          awarded,
-          nextCurrency,
-        };
+        tx.set(stateRef, statePayload, { merge: true });
+        return plan.result;
       });
 
       recordWrite("toggleSubtopic", 1);
@@ -153,6 +131,7 @@ export function createStateCommands(): StateCommands {
     checkAchievements: checkAchievements as (
       uid: string,
       preloadedMap?: AssessmentMap | Promise<AssessmentMap>,
+      preloadedState?: UserState,
     ) => Promise<AchievementAward[]>,
     checkAchievementsOnce: checkAchievementsOnce as (
       uid: string,

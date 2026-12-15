@@ -5,12 +5,6 @@ import { useServices } from "@/composition/services-context";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useUserState } from "./useUserState";
 import { calcTotalScore } from "@/core/domain/scoring";
-import { getLocalDayString, isDayCovered } from "@/core/domain/streak";
-import {
-  ASSESSMENT_AWARD_TYPES,
-  achievementKey,
-  getAssessmentAwardKeys,
-} from "@/core/domain/achievement-conditions";
 
 import { useToast } from "@/shared/lib/toast-context";
 import { isPermissionDenied } from "@/shared/lib/permission-denied";
@@ -48,14 +42,16 @@ export function useAssessments() {
       if (!uid) return null;
 
       try {
+        // The toggle transaction already settles achievements, streak and
+        // level-up, so this hook only mirrors the result into the live cache.
         const {
-          nextValue,
           nextSubtopics,
           newScore,
           awarded,
           justCompleted,
           completionChanged,
           nextCurrency,
+          levelUp,
         } = await commands.toggleSubtopic(uid, skillId, subtopicName);
 
         const nextMap = {
@@ -63,29 +59,6 @@ export function useAssessments() {
           [skillId]: { score: newScore, subtopics: nextSubtopics },
         };
         mapRef.current = nextMap;
-
-        const desiredKeys = getAssessmentAwardKeys(nextMap);
-        const cached = state ? Object.values(state.achievements) : null;
-        let shouldCheckAchievements = cached === null;
-        if (!shouldCheckAchievements && cached) {
-          const cachedKeys = new Set(
-            cached
-              .filter((a) => ASSESSMENT_AWARD_TYPES.has(a.type))
-              .map((a) => achievementKey(a.type, a.metadata)),
-          );
-          shouldCheckAchievements =
-            desiredKeys.size !== cachedKeys.size ||
-            [...desiredKeys].some((key) => !cachedKeys.has(key));
-        }
-
-        if (shouldCheckAchievements) {
-          void commands.checkAchievements(uid, nextMap).catch((error) => {
-            console.error("Error syncing achievements:", error);
-            if (isPermissionDenied(error)) {
-              showToast("Для отслеживания прогресса обратитесь к администратору.");
-            }
-          });
-        }
 
         if (awarded > 0) {
           setLastAwarded({ skillId, amount: awarded, id: Date.now() });
@@ -97,20 +70,7 @@ export function useAssessments() {
           ...(awarded > 0 && nextCurrency ? { currency: { ...nextCurrency, updatedAt: new Date() } } : {}),
         });
 
-        // The first lesson of the day changes the streak; the rest would only
-        // re-read the same document, so skip the sync once today is counted.
-        if (nextValue && !isDayCovered(state?.streak, getLocalDayString())) {
-          void commands.syncStreak().then((res) => {
-            if (res === null) return;
-          }).catch((error) => {
-            console.error("Error syncing streak:", error);
-            if (isPermissionDenied(error)) {
-              showToast("Для отслеживания прогресса обратитесь к администратору.");
-            }
-          });
-        }
-
-        return { justCompleted, completionChanged };
+        return { justCompleted, completionChanged, levelUp };
       } catch (error) {
         console.error("Error saving assessment:", error);
         if (isPermissionDenied(error)) {

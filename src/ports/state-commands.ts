@@ -1,7 +1,7 @@
 import type { AchievementAward, AssessmentMap } from "@/core/domain/achievement-conditions";
 import type { BuyResult } from "@/core/domain/currency";
 import type { AutoFreezeReport, StreakData } from "@/core/domain/streak";
-import type { CurrencyData, UserProgress, UserSettings } from "@/types";
+import type { CurrencyData, UserProgress, UserSettings, UserState } from "@/types";
 
 export interface ToggleSubtopicResult {
   nextValue: boolean;
@@ -12,6 +12,11 @@ export interface ToggleSubtopicResult {
   completionChanged: boolean;
   awarded: number;
   nextCurrency?: CurrencyData;
+  levelUp: {
+    fromLevel: string;
+    toLevel: string;
+    score: number;
+  } | null;
 }
 
 /** Write-side of the state boundary. All persistence goes through this port. */
@@ -41,6 +46,7 @@ export interface StateCommands {
   checkAchievements(
     uid: string,
     preloadedMap?: AssessmentMap | Promise<AssessmentMap>,
+    preloadedState?: UserState,
   ): Promise<AchievementAward[]>;
   checkAchievementsOnce(
     uid: string,

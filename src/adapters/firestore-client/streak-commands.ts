@@ -133,7 +133,7 @@ export function applyAutoFreezesOnce(force = false): Promise<AutoFreezeReport | 
 }
 
 export async function getStreak(uid: string): Promise<StreakData | null> {
-  const state = await readUserState(uid);
+  const state = await readUserState(uid, { preferCache: true });
   const streak = state?.streak;
   if (!streak) return null;
   if (

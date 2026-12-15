@@ -546,11 +546,28 @@ export async function ensureUserState(uid: string): Promise<UserState> {
   return promise;
 }
 
+export interface ReadUserStateOptions {
+  /**
+   * Serve the last known snapshot when one exists. Use it for display and
+   * background work that tolerates being one snapshot behind; keep the default
+   * for decisions taken right after a write.
+   */
+  preferCache?: boolean;
+}
+
 /**
  * Concurrent callers (dashboard hooks, achievement check, backfill) share one
  * network read instead of each fetching the same state document.
  */
-export async function readUserState(uid: string): Promise<UserState> {
+export async function readUserState(
+  uid: string,
+  options: ReadUserStateOptions = {},
+): Promise<UserState> {
+  if (options.preferCache) {
+    const cached = userStateCache.get(uid);
+    if (cached) return cached;
+  }
+
   const pending = userStateReads.get(uid);
   if (pending) return pending;
 

@@ -405,6 +405,25 @@ describe("state", () => {
       const [a, b] = await Promise.all([first, second]);
       expect(a).toBe(b);
     });
+
+    it("returns the cached state without a read when preferCache is set", async () => {
+      mocks.getDoc.mockResolvedValue({ exists: () => true, data: () => ({}) });
+      const first = await readUserState("u-cache");
+      const calls = mocks.getDoc.mock.calls.length;
+
+      const second = await readUserState("u-cache", { preferCache: true });
+
+      expect(second).toBe(first);
+      expect(mocks.getDoc).toHaveBeenCalledTimes(calls);
+    });
+
+    it("still reads from the network when preferCache is not set", async () => {
+      mocks.getDoc.mockResolvedValue({ exists: () => true, data: () => ({}) });
+      await readUserState("u-fresh");
+      await readUserState("u-fresh");
+
+      expect(mocks.getDoc).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe("subscribeUserState", () => {

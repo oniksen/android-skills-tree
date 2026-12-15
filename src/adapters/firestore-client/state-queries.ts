@@ -1,12 +1,10 @@
 import { doc, setDoc, runTransaction, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import {
-  achievementKey,
-  type AchievementAward,
-} from "@/core/domain/achievement-conditions";
+import type { AchievementAward } from "@/core/domain/achievement-conditions";
+import { planAchievementReconcile } from "@/core/domain/achievement-reconcile";
 import { userStatePath } from "@/adapters/firestore-client/paths";
 import { readUserState, ensureUserState, normalizeUserState } from "@/adapters/firestore-client/state";
-import type { Achievement, UserProgress, UserState } from "@/types";
+import type { UserProgress, UserState } from "@/types";
 import { recordWrite } from "@/shared/lib/firestore-metrics";
 
 const DEFAULT_USER_PROGRESS: UserProgress = {
@@ -61,85 +59,23 @@ export async function reconcileAchievements(
     const snapData = typeof snap?.data === "function" ? snap.data() : undefined;
     const userState = normalizeUserState(snapData);
 
-    const desired = new Map<string, AchievementAward>();
-    for (const award of awards) {
-      desired.set(achievementKey(award.type, award.metadata), award);
-    }
+    const plan = planAchievementReconcile({
+      existing: userState?.achievements,
+      awards,
+      longestStreak: userState?.streak?.longestStreak ?? 0,
+    });
 
-    const longestStreak = userState?.streak?.longestStreak ?? 0;
-    const existingAchievements = userState?.achievements ?? {};
-    for (const ach of Object.values(existingAchievements)) {
-      if (typeof ach?.type !== "string" || !ach.type.startsWith("streak_")) continue;
-      const n = Number(ach.type.slice("streak_".length));
-      if (!Number.isFinite(n) || n > longestStreak) continue;
-      const key = achievementKey(ach.type, ach.metadata ?? {});
-      if (!desired.has(key)) {
-        desired.set(key, { type: ach.type, metadata: ach.metadata ?? {} });
-      }
-    }
-
-    const result: ReconcileAchievementsResult = { added: 0, removed: 0, updated: 0 };
-    const kept = new Map<string, { key: string; ach: Achievement }>();
-
-    for (const [entryKey, ach] of Object.entries(existingAchievements)) {
-      if (typeof ach?.type !== "string" || !ach.type) {
-        result.removed += 1;
-        continue;
-      }
-      const key = achievementKey(ach.type, ach.metadata);
-      if (!desired.has(key) || kept.has(key)) {
-        result.removed += 1;
-        continue;
-      }
-      kept.set(key, { key: entryKey, ach });
-    }
-
-    const nextMap: Record<string, Achievement> = {};
-
-    for (const [key, award] of desired) {
-      const existing = kept.get(key);
-      if (!existing) {
-        result.added += 1;
+    if (plan.result.added > 0 || plan.result.removed > 0 || plan.result.updated > 0) {
+      const nextMap = { ...plan.nextMap };
+      for (const key of plan.addedKeys) {
         nextMap[key] = {
-          id: key,
-          type: award.type,
-          metadata: award.metadata,
+          ...nextMap[key],
           achievedAt: serverTimestamp() as unknown as Date,
         };
-        continue;
       }
-      const existingAch = existing.ach;
-      const existingMetadata = existingAch.metadata ?? {};
-      const metadataChanged = Object.entries(award.metadata).some(
-        ([field, value]) => existingMetadata[field] !== value,
-      );
-      const needsMove = existingAch.id !== key;
-      const achievedAt = (existingAch.achievedAt ?? new Date()) as Date;
-
-      if (!metadataChanged && !needsMove) {
-        nextMap[key] = {
-          id: key,
-          type: award.type,
-          metadata: existingMetadata,
-          achievedAt,
-        };
-        continue;
-      }
-
-      result.updated += 1;
-      if (needsMove) result.removed += 1;
-      nextMap[key] = {
-        id: key,
-        type: award.type,
-        metadata: { ...existingMetadata, ...award.metadata },
-        achievedAt,
-      };
-    }
-
-    if (result.added > 0 || result.removed > 0 || result.updated > 0) {
       tx.update(stateRef, { achievements: nextMap });
     }
-    return result;
+    return plan.result;
   });
 
   if (resultCounts.added + resultCounts.removed + resultCounts.updated > 0) {

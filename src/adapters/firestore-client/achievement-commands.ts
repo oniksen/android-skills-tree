@@ -24,6 +24,7 @@ import {
 } from "@/adapters/firestore-client/state-queries";
 import { patchCachedUserState, userStateStore } from "@/shared/lib/user-state-store";
 import { runExclusive } from "@/shared/lib/user-state-lock";
+import type { UserState } from "@/types";
 
 function getUid(): string {
   const user = auth.currentUser;
@@ -34,7 +35,8 @@ function getUid(): string {
 export async function readAssessmentMap(
   uid: string,
 ): Promise<Record<string, { score: number; subtopics?: Record<string, boolean> }>> {
-  const state = await readUserState(uid);
+  // The live listener keeps this snapshot current; no need to re-read it.
+  const state = await readUserState(uid, { preferCache: true });
   const map: Record<string, { score: number; subtopics?: Record<string, boolean> }> = {};
   if (state?.assessments) {
     for (const [id, data] of Object.entries(state.assessments)) {
@@ -50,7 +52,7 @@ export async function backfillTotalScore(
   uid: string,
   preloadedMap?: PreloadedAssessments,
 ): Promise<number> {
-  const state = await readUserState(uid);
+  const state = await readUserState(uid, { preferCache: true });
   const resolvedPreloaded = preloadedMap ? await preloadedMap : null;
   const assessmentMap = (resolvedPreloaded ?? state?.assessments ?? {}) as AssessmentMap;
   const totalScore = calcTotalScore(assessmentMap);
@@ -64,9 +66,11 @@ export async function backfillTotalScore(
 export async function checkAchievements(
   uid: string,
   preloadedMap?: PreloadedAssessments,
+  preloadedState?: UserState,
 ): Promise<AchievementAward[]> {
   return runExclusive(uid, async () => {
-    const state = await readUserState(uid);
+    const state =
+      preloadedState ?? (await readUserState(uid, { preferCache: true }));
     const resolvedPreloaded = preloadedMap ? await preloadedMap : null;
     const assessmentMap = (resolvedPreloaded ?? state?.assessments ?? {}) as AssessmentMap;
 
@@ -110,12 +114,18 @@ export async function checkLevelUp() {
     nextLevel.id,
     state?.progress?.currentLevelId ?? "junior",
   ];
-  await updateUserProgress(uid, {
+  const nextProgress = {
     currentLevelId: nextLevel.id,
     unlockedLevelIds: [...new Set(unlockedIds)],
     totalScore,
+  };
+  await updateUserProgress(uid, nextProgress);
+  // The progress just written is passed along, so the achievement check does
+  // not have to re-read the document it already has.
+  await checkAchievements(uid, (state?.assessments ?? {}) as AssessmentMap, {
+    ...state,
+    progress: nextProgress,
   });
-  await checkAchievements(uid, (state?.assessments ?? {}) as AssessmentMap);
 
   return {
     fromLevel: levels.find((l) => l.id === state?.progress?.currentLevelId)?.name ?? "",

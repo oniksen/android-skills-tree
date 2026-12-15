@@ -6,16 +6,7 @@ const mocks = vi.hoisted(() => ({
   serverTimestamp: vi.fn(() => "SERVER_TS"),
   ensureUserState: vi.fn().mockResolvedValue({}),
   normalizeUserState: vi.fn((value: unknown) => value ?? {}),
-  calcSkillScore: vi.fn(() => 10),
-  calcTotalScore: vi.fn(() => 10),
-  computeAssessmentToggle: vi.fn(() => ({
-    nextSubtopics: { a: true },
-    nextValue: true,
-    complete: true,
-    justCompleted: true,
-    completionChanged: true,
-    awarded: 5,
-  })),
+  computeLessonToggle: vi.fn(),
   buyItem: vi.fn(),
   syncStreak: vi.fn(),
   applyAutoFreezesOnce: vi.fn(),
@@ -43,12 +34,8 @@ vi.mock("@/adapters/firestore-client/streak-commands", () => ({
   syncStreak: mocks.syncStreak,
   applyAutoFreezesOnce: mocks.applyAutoFreezesOnce,
 }));
-vi.mock("@/core/domain/scoring", () => ({
-  calcSkillScore: mocks.calcSkillScore,
-  calcTotalScore: mocks.calcTotalScore,
-}));
-vi.mock("@/core/use-cases/compute-assessment-toggle", () => ({
-  computeAssessmentToggle: mocks.computeAssessmentToggle,
+vi.mock("@/core/use-cases/compute-lesson-toggle", () => ({
+  computeLessonToggle: mocks.computeLessonToggle,
 }));
 vi.mock("@/adapters/firestore-client/achievement-commands", () => ({
   backfillTotalScore: mocks.backfillTotalScore,
@@ -77,7 +64,7 @@ describe("StateCommands adapter", () => {
     );
   });
 
-  it("toggleSubtopic сохраняет сабтопики, очки и награду одним обновлением", async () => {
+  it("toggleSubtopic применяет весь план одной транзакцией и одной записью", async () => {
     const set = vi.fn();
     mocks.runTransaction.mockImplementation(
       async (_db: unknown, cb: (tx: unknown) => unknown) =>
@@ -87,22 +74,115 @@ describe("StateCommands adapter", () => {
         }),
     );
 
+    mocks.computeLessonToggle.mockReturnValue({
+      result: {
+        nextValue: true,
+        nextSubtopics: { a: true },
+        newScore: 10,
+        complete: true,
+        justCompleted: true,
+        completionChanged: true,
+        awarded: 5,
+        nextCurrency: { balance: 5, items: {}, updatedAt: new Date() },
+        levelUp: { fromLevel: "Junior", toLevel: "Middle", score: 10 },
+      },
+      state: {
+        assessments: {
+          s1: { score: 10, subtopics: { a: true }, updatedAt: new Date() },
+        },
+        progress: {
+          currentLevelId: "middle",
+          unlockedLevelIds: ["junior", "middle"],
+          totalScore: 10,
+        },
+        achievements: {
+          "level_master::junior": {
+            id: "level_master::junior",
+            type: "level_master",
+            metadata: { level_id: "junior" },
+            achievedAt: new Date(),
+          },
+        },
+        streak: {
+          activeDays: ["2026-01-15"],
+          frozenDays: [],
+          lastActiveDate: "2026-01-15",
+          currentStreak: 1,
+          longestStreak: 1,
+          updatedAt: new Date(),
+        },
+        currency: { balance: 5, items: {}, updatedAt: new Date() },
+      },
+      streakChanged: true,
+      addedAchievementKeys: ["level_master::junior"],
+    });
+
     const result = await commands.toggleSubtopic("u1", "s1", "a");
 
-    expect(result).toMatchObject({
-      newScore: 10,
-      awarded: 5,
-      nextSubtopics: { a: true },
+    expect(result.levelUp).toEqual({
+      fromLevel: "Junior",
+      toLevel: "Middle",
+      score: 10,
     });
-    expect(set).toHaveBeenCalledWith(
-      { path: "state" },
-      expect.objectContaining({
-        assessments: { s1: { score: 10, subtopics: { a: true }, updatedAt: "SERVER_TS" } },
-        progress: { totalScore: 10 },
-      }),
-      { merge: true },
+    expect(set).toHaveBeenCalledTimes(1);
+
+    const [, patch, options] = set.mock.calls[0];
+    expect(options).toEqual({ merge: true });
+    expect(patch.assessments.s1).toMatchObject({
+      score: 10,
+      subtopics: { a: true },
+      updatedAt: "SERVER_TS",
+    });
+    expect(patch.progress.currentLevelId).toBe("middle");
+    expect(patch.achievements["level_master::junior"].achievedAt).toBe("SERVER_TS");
+    expect(patch.streak.updatedAt).toBe("SERVER_TS");
+    expect(patch.currency).toMatchObject({ balance: 5, updatedAt: "SERVER_TS" });
+  });
+
+  it("toggleSubtopic не пишет стрик и валюту, если они не изменились", async () => {
+    const set = vi.fn();
+    mocks.runTransaction.mockImplementation(
+      async (_db: unknown, cb: (tx: unknown) => unknown) =>
+        cb({
+          get: vi.fn().mockResolvedValue({ data: () => ({ assessments: {} }) }),
+          set,
+        }),
     );
-    expect(set.mock.calls[0][1].currency.balance).toBe(5);
+
+    mocks.computeLessonToggle.mockReturnValue({
+      result: {
+        nextValue: false,
+        nextSubtopics: { a: false },
+        newScore: 0,
+        complete: false,
+        justCompleted: false,
+        completionChanged: false,
+        awarded: 0,
+        levelUp: null,
+      },
+      state: {
+        assessments: { s1: { score: 0, subtopics: { a: false }, updatedAt: new Date() } },
+        progress: { currentLevelId: "junior", unlockedLevelIds: ["junior"], totalScore: 0 },
+        achievements: {},
+        streak: {
+          activeDays: [],
+          frozenDays: [],
+          lastActiveDate: "",
+          currentStreak: 0,
+          longestStreak: 0,
+          updatedAt: new Date(),
+        },
+        currency: { balance: 0, items: {}, updatedAt: new Date() },
+      },
+      streakChanged: false,
+      addedAchievementKeys: [],
+    });
+
+    await commands.toggleSubtopic("u1", "s1", "a");
+
+    const [, patch] = set.mock.calls[0];
+    expect(patch).not.toHaveProperty("streak");
+    expect(patch).not.toHaveProperty("currency");
   });
 
   it("делегирует команды достижений адаптеру", async () => {

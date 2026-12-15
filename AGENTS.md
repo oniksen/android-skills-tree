@@ -309,6 +309,13 @@ flat `GapList` stays below `xl`.
   `refetchOnWindowFocus`.
 - Before adding a new listener, check if the read can be merged with the existing
   state listener.
+- A lesson toggle is one transaction: `src/core/use-cases/compute-lesson-toggle.ts`
+  plans assessment, XP, crystals, streak, level-up and achievement reconciliation
+  from one snapshot, and `state-commands.ts` writes the plan with a single merged
+  `tx.set`. Do not add follow-up reads/writes to that path.
+- `readUserState(uid, { preferCache: true })` is for display and background reads
+  (the live listener keeps the cache current); decisions taken right after a write
+  use the default network read.
 - Firestore uses persistent IndexedDB cache with multi-tab support
   (`persistentLocalCache` + `persistentMultipleTabManager`). Sign-out terminates
   the client and clears that cache (`src/lib/firestore-persistence.ts`), then

@@ -2,11 +2,8 @@
 
 import { useCallback, useState } from "react";
 import { getSkillById } from "@/data";
-import { useServices } from "@/composition/services-context";
 import { calcSkillCompletionPercent } from "@/core/domain/scoring";
 import { useAssessments } from "./useAssessments";
-import { useToast } from "@/shared/lib/toast-context";
-import { isPermissionDenied } from "@/shared/lib/permission-denied";
 
 export interface LevelUpResult {
   fromLevel: string;
@@ -15,9 +12,7 @@ export interface LevelUpResult {
 }
 
 export function useSkillDetail(skillId: string) {
-  const { commands } = useServices();
   const { assessmentMap, toggleSubtopic, lastAwarded } = useAssessments();
-  const toast = useToast();
   const [levelUp, setLevelUp] = useState<LevelUpResult | null>(null);
 
   const skill = getSkillById(skillId);
@@ -30,18 +25,10 @@ export function useSkillDetail(skillId: string) {
   const toggle = useCallback(
     async (subtopicName: string) => {
       const result = await toggleSubtopic(skillId, subtopicName);
-      if (!result?.justCompleted) return;
-
-      try {
-        const levelResult = await commands.checkLevelUp();
-        if (levelResult) setLevelUp(levelResult);
-      } catch (error) {
-        if (isPermissionDenied(error)) {
-          toast.show("Для отслеживания прогресса обратитесь к администратору.");
-        }
-      }
+      // Level-up is decided inside the same transaction as the toggle.
+      if (result?.levelUp) setLevelUp(result.levelUp);
     },
-    [commands, skillId, toggleSubtopic, toast],
+    [toggleSubtopic, skillId],
   );
 
   const clearLevelUp = useCallback(() => setLevelUp(null), []);
