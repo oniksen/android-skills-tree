@@ -30,21 +30,14 @@ const LEGEND: { label: string; swatch: string }[] = [
   { label: "Дополнительный", swatch: "border-dashed border-slate-600 bg-transparent" },
 ];
 
-const EDGE_CLASS: Record<RoadmapLinkKind, string> = {
-  prerequisite: "stroke-slate-400",
-  progression: "stroke-cyan-500/70",
-  recommended_before: "stroke-slate-500",
-  related_to: "stroke-purple-400/70",
+const EDGE_STYLE: Record<RoadmapLinkKind, { line: string; marker: string }> = {
+  prerequisite: { line: "stroke-slate-400", marker: "fill-slate-400" },
+  progression: { line: "stroke-cyan-500/70", marker: "fill-cyan-500/70" },
+  recommended_before: { line: "stroke-slate-500", marker: "fill-slate-500" },
+  related_to: { line: "stroke-purple-400/70", marker: "fill-purple-400/70" },
 };
 
-const EDGE_MARKER_FILL: Record<RoadmapLinkKind, string> = {
-  prerequisite: "fill-slate-400",
-  progression: "fill-cyan-500/70",
-  recommended_before: "fill-slate-500",
-  related_to: "fill-purple-400/70",
-};
-
-const EDGE_KINDS = Object.keys(EDGE_MARKER_FILL) as RoadmapLinkKind[];
+const EDGE_KINDS = Object.keys(EDGE_STYLE) as RoadmapLinkKind[];
 
 export function edgeKey(edge: { from: string; to: string; kind: RoadmapLinkKind }): string {
   return `${edge.kind}:${edge.from}->${edge.to}`;
@@ -53,6 +46,39 @@ export function edgeKey(edge: { from: string; to: string; kind: RoadmapLinkKind 
 /** 1 for the hovered edge (or none hovered), a dimmed value for the rest. */
 export function edgeOpacity(activeKey: string | null, key: string): number {
   return activeKey === null || activeKey === key ? 1 : 0.15;
+}
+
+export interface EdgeViewState {
+  visible: boolean;
+  active: boolean;
+  opacity: number;
+}
+
+export function edgeViewState(
+  edge: { from: string; to: string; kind: RoadmapLinkKind },
+  options: {
+    activeKey: string | null;
+    hoveredNode: string | null;
+    strictOnly: boolean;
+  },
+): EdgeViewState {
+  const key = edgeKey(edge);
+  const active = options.activeKey === key;
+  const opacity = edgeOpacity(options.activeKey, key);
+
+  if (options.strictOnly && !isStrict(edge.kind)) {
+    return { visible: false, active, opacity };
+  }
+
+  const relatedVisible =
+    options.hoveredNode === edge.from ||
+    options.hoveredNode === edge.to ||
+    active;
+  if (edge.kind === "related_to" && !relatedVisible) {
+    return { visible: false, active, opacity };
+  }
+
+  return { visible: true, active, opacity };
 }
 
 function isStrict(kind: RoadmapLinkKind): boolean {
@@ -69,8 +95,14 @@ export default function RoadmapDiagram({
   scrollRef?: RefObject<HTMLDivElement | null>;
 }) {
   const router = useRouter();
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
-  const [hoveredEdge, setHoveredEdge] = useState<RoadmapGraphEdge | null>(null);
+  const [hoveredNodeState, setHoveredNodeState] = useState<{
+    graph: RoadmapGraph;
+    skillId: string;
+  } | null>(null);
+  const [hoveredEdgeState, setHoveredEdgeState] = useState<{
+    graph: RoadmapGraph;
+    edge: RoadmapGraphEdge;
+  } | null>(null);
   const hideNodeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Hover re-renders this component; the graph itself does not change.
   const layout = useMemo(() => buildRoadmapLayout(graph), [graph]);
@@ -82,6 +114,13 @@ export default function RoadmapDiagram({
       </p>
     );
   }
+
+  // Hover state is tied to the graph it was captured on, so a filter change
+  // invalidates it without a reset effect.
+  const hoveredNode =
+    hoveredNodeState?.graph === graph ? hoveredNodeState.skillId : null;
+  const hoveredEdge =
+    hoveredEdgeState?.graph === graph ? hoveredEdgeState.edge : null;
 
   const openSkill = (node: RoadmapGraphNode) => {
     router.push(skillDetailHref(node.directionId, node.grade, node.skillId));
@@ -105,7 +144,7 @@ export default function RoadmapDiagram({
 
   const enterNode = (skillId: string) => {
     cancelNodeHide();
-    setHoveredNode(skillId);
+    setHoveredNodeState({ graph, skillId });
   };
 
   // related_to edges disappear with the node; a short grace period lets the
@@ -114,14 +153,14 @@ export default function RoadmapDiagram({
     cancelNodeHide();
     hideNodeTimer.current = setTimeout(() => {
       hideNodeTimer.current = null;
-      setHoveredNode(null);
+      setHoveredNodeState(null);
     }, 160);
   };
 
   const enterEdge = (edge: RoadmapGraphEdge) => {
     cancelNodeHide();
-    setHoveredNode(null);
-    setHoveredEdge(edge);
+    setHoveredNodeState(null);
+    setHoveredEdgeState({ graph, edge });
   };
 
   return (
@@ -172,7 +211,7 @@ export default function RoadmapDiagram({
               >
                 <path
                   d="M 0 0 L 10 5 L 0 10 z"
-                  className={EDGE_MARKER_FILL[kind]}
+                  className={EDGE_STYLE[kind].marker}
                 />
               </marker>
             ))}
@@ -190,31 +229,30 @@ export default function RoadmapDiagram({
           {graph.edges.map((edge) => {
             const route = routeByPair.get(`${edge.from}->${edge.to}`);
             if (!route) return null;
-            const strict = isStrict(edge.kind);
-            if (strictOnly && !strict) return null;
+
+            const view = edgeViewState(edge, {
+              activeKey: activeEdgeKey,
+              hoveredNode,
+              strictOnly,
+            });
+            if (!view.visible) return null;
 
             const key = edgeKey(edge);
-            const active = activeEdgeKey === key;
-            const relatedVisible =
-              hoveredNode === edge.from ||
-              hoveredNode === edge.to ||
-              active;
-            if (edge.kind === "related_to" && !relatedVisible) return null;
-
+            const strict = isStrict(edge.kind);
             const d = routeToPath(route.points);
             const fromName = nameById.get(edge.from) ?? edge.from;
             const toName = nameById.get(edge.to) ?? edge.to;
 
             return (
-              <g key={key} opacity={edgeOpacity(activeEdgeKey, key)}>
+              <g key={key} opacity={view.opacity}>
                 <title>{`${fromName} → ${toName}`}</title>
                 <path
                   d={d}
                   fill="none"
                   markerEnd={`url(#roadmap-arrow-${edge.kind})`}
                   strokeDasharray={strict ? undefined : "4 4"}
-                  strokeWidth={active ? 2.5 : 1.5}
-                  className={EDGE_CLASS[edge.kind]}
+                  strokeWidth={view.active ? 2.5 : 1.5}
+                  className={EDGE_STYLE[edge.kind].line}
                 />
                 <path
                   d={d}
@@ -223,9 +261,9 @@ export default function RoadmapDiagram({
                   strokeWidth={14}
                   pointerEvents="stroke"
                   data-edge-hit="true"
+                  aria-hidden="true"
                   onMouseEnter={() => enterEdge(edge)}
-                  onMouseLeave={() => setHoveredEdge(null)}
-                  className="cursor-pointer"
+                  onMouseLeave={() => setHoveredEdgeState(null)}
                 />
               </g>
             );

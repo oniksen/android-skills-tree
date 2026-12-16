@@ -77,8 +77,14 @@ export function wrapRoadmapName(name: string): string[] {
   return lines.length > 0 ? lines : [name];
 }
 
-const CHANNEL_LANES = 9;
+const CHANNEL_LANES = 15;
 const CHANNEL_LANE_GAP = 8;
+
+interface ChannelUse {
+  lane: number;
+  from: number;
+  to: number;
+}
 
 function columnX(layer: number): number {
   return PADDING + layer * (NODE_W + LAYER_GAP);
@@ -92,9 +98,46 @@ function channelX(channel: number, lane: number): number {
   );
 }
 
-function takeChannelX(channel: number, lanes: Map<number, number>): number {
-  const lane = lanes.get(channel) ?? 0;
-  lanes.set(channel, lane + 1);
+/**
+ * Picks a lane in the channel whose vertical span does not overlap an already
+ * routed run. Every lane busy falls back to the least crowded one.
+ */
+function allocateChannelX(
+  channel: number,
+  fromY: number,
+  toY: number,
+  uses: Map<number, ChannelUse[]>,
+): number {
+  const minY = Math.min(fromY, toY);
+  const maxY = Math.max(fromY, toY);
+  const entries = uses.get(channel) ?? [];
+  const overlaps = (entry: ChannelUse) => entry.to > minY && entry.from < maxY;
+
+  let lane = 0;
+  while (
+    lane < CHANNEL_LANES &&
+    entries.some((entry) => entry.lane === lane && overlaps(entry))
+  ) {
+    lane += 1;
+  }
+
+  if (lane === CHANNEL_LANES) {
+    let bestLane = 0;
+    let bestCount = Number.POSITIVE_INFINITY;
+    for (let candidate = 0; candidate < CHANNEL_LANES; candidate += 1) {
+      const count = entries.filter(
+        (entry) => entry.lane === candidate && overlaps(entry),
+      ).length;
+      if (count < bestCount) {
+        bestCount = count;
+        bestLane = candidate;
+      }
+    }
+    lane = bestLane;
+  }
+
+  entries.push({ lane, from: minY, to: maxY });
+  uses.set(channel, entries);
   return channelX(channel, lane);
 }
 
@@ -103,8 +146,8 @@ function isFreeAt(boxes: RoadmapNodeBox[], y: number): boolean {
 }
 
 /** Horizontal lanes that are free across a whole column: above, between and below its boxes. */
-function columnLanes(boxes: RoadmapNodeBox[], extra: number[]): number[] {
-  if (boxes.length === 0) return extra;
+function columnGapCenters(boxes: RoadmapNodeBox[]): number[] {
+  if (boxes.length === 0) return [];
   const sorted = [...boxes].sort((a, b) => a.y - b.y);
   const lanes: number[] = [sorted[0].y - ROW_GAP / 2];
   for (let index = 1; index < sorted.length; index += 1) {
@@ -113,8 +156,17 @@ function columnLanes(boxes: RoadmapNodeBox[], extra: number[]): number[] {
   }
   const last = sorted[sorted.length - 1];
   lanes.push(last.y + last.h + ROW_GAP / 2);
+  return lanes;
+}
+
+function columnLanes(
+  boxes: RoadmapNodeBox[],
+  extra: number[],
+  base: number[],
+): number[] {
+  const lanes = [...base];
   for (const y of extra) {
-    if (isFreeAt(sorted, y)) lanes.push(y);
+    if (isFreeAt(boxes, y)) lanes.push(y);
   }
   return [...new Set(lanes)].sort((a, b) => a - b);
 }
@@ -130,32 +182,47 @@ function chooseCrossings(
   columns: number[][],
 ): number[] {
   if (columns.length === 0) return [];
-  let states = [{ y: startY, cost: 0, path: [] as number[] }];
+
+  let previousYs = [startY];
+  let previousCosts = [0];
+  const backpointers: number[][] = [];
+
   for (const lanes of columns) {
-    const previousStates = states;
-    states = lanes.map((y) => {
-      let best = previousStates[0];
-      let bestCost = best.cost + Math.abs(y - best.y);
-      for (const state of previousStates) {
-        const cost = state.cost + Math.abs(y - state.y);
+    const bestPrevious: number[] = [];
+    const costs = lanes.map((y) => {
+      let best = 0;
+      let bestCost = previousCosts[0] + Math.abs(y - previousYs[0]);
+      for (let index = 1; index < previousYs.length; index += 1) {
+        const cost = previousCosts[index] + Math.abs(y - previousYs[index]);
         if (cost < bestCost) {
-          best = state;
+          best = index;
           bestCost = cost;
         }
       }
-      return { y, cost: bestCost, path: [...best.path, y] };
+      bestPrevious.push(best);
+      return bestCost;
     });
+    backpointers.push(bestPrevious);
+    previousYs = lanes;
+    previousCosts = costs;
   }
-  let best = states[0];
-  let bestCost = best.cost + Math.abs(endY - best.y);
-  for (const state of states) {
-    const cost = state.cost + Math.abs(endY - state.y);
+
+  let index = 0;
+  let bestCost = previousCosts[0] + Math.abs(endY - previousYs[0]);
+  for (let candidate = 1; candidate < previousYs.length; candidate += 1) {
+    const cost = previousCosts[candidate] + Math.abs(endY - previousYs[candidate]);
     if (cost < bestCost) {
-      best = state;
+      index = candidate;
       bestCost = cost;
     }
   }
-  return best.path;
+
+  const path: number[] = [];
+  for (let column = columns.length - 1; column >= 0; column -= 1) {
+    path.unshift(columns[column][index]);
+    index = backpointers[column][index];
+  }
+  return path;
 }
 
 function simplifyRoute(points: [number, number][]): [number, number][] {
@@ -178,11 +245,6 @@ function simplifyRoute(points: [number, number][]): [number, number][] {
     result.push(deduped[index]);
   }
   result.push(deduped[deduped.length - 1]);
-  const first = result[0];
-  const last = result[result.length - 1];
-  if (result.length > 1 && first[0] === last[0] && first[1] === last[1]) {
-    result.pop();
-  }
   return result;
 }
 
@@ -192,30 +254,22 @@ function routeFor(
   fromLayer: number,
   toLayer: number,
   boxesByLayer: Map<number, RoadmapNodeBox[]>,
-  channelLanes: Map<number, number>,
+  baseLanesByLayer: Map<number, number[]>,
+  channelUses: Map<number, ChannelUse[]>,
 ): [number, number][] {
   const y1 = from.y + from.h / 2;
   const y2 = to.y + to.h / 2;
-
-  if (fromLayer === toLayer) {
-    const x = takeChannelX(fromLayer, channelLanes);
-    return simplifyRoute([
-      [from.x + from.w, y1],
-      [x, y1],
-      [x, y2],
-      [to.x + to.w, y2],
-    ]);
-  }
-
   const forward = toLayer > fromLayer;
-  const startX = forward ? from.x + from.w : from.x;
-  const endX = forward ? to.x : to.x + to.w;
+  const sameLayer = fromLayer === toLayer;
+  const startX = sameLayer || forward ? from.x + from.w : from.x;
+  const endX = sameLayer || forward ? to.x : to.x + to.w;
+
   const crossedLayers: number[] = [];
   if (forward) {
     for (let layer = fromLayer + 1; layer < toLayer; layer += 1) {
       crossedLayers.push(layer);
     }
-  } else {
+  } else if (!sameLayer) {
     for (let layer = fromLayer - 1; layer > toLayer; layer -= 1) {
       crossedLayers.push(layer);
     }
@@ -225,24 +279,34 @@ function routeFor(
     y1,
     y2,
     crossedLayers.map((layer) =>
-      columnLanes(boxesByLayer.get(layer) ?? [], [y1, y2]),
+      columnLanes(
+        boxesByLayer.get(layer) ?? [],
+        [y1, y2],
+        baseLanesByLayer.get(layer) ?? [],
+      ),
     ),
   );
+
+  const ys = [y1, ...crossings, y2];
+  const channels: number[] = [];
+  if (sameLayer) {
+    channels.push(fromLayer);
+  } else if (forward) {
+    channels.push(fromLayer);
+    for (const layer of crossedLayers) channels.push(layer);
+  } else {
+    channels.push(fromLayer - 1);
+    for (const layer of crossedLayers) channels.push(layer - 1);
+  }
 
   // Vertical runs stay in the free channel beside a column; horizontal runs
   // cross one column at a time through a lane that column leaves free.
   const points: [number, number][] = [[startX, y1]];
-  let channel = forward ? fromLayer : fromLayer - 1;
-  let x = takeChannelX(channel, channelLanes);
-  points.push([x, y1]);
-  crossedLayers.forEach((layer, index) => {
-    const y = crossings[index];
-    points.push([x, y]);
-    channel = forward ? layer : layer - 1;
-    x = takeChannelX(channel, channelLanes);
-    points.push([x, y]);
+  channels.forEach((channel, index) => {
+    const x = allocateChannelX(channel, ys[index], ys[index + 1], channelUses);
+    points.push([x, ys[index]]);
+    points.push([x, ys[index + 1]]);
   });
-  points.push([x, y2]);
   points.push([endX, y2]);
   return simplifyRoute(points);
 }
@@ -259,7 +323,7 @@ export function buildRoadmapLayout(graph: RoadmapGraph): RoadmapLayout {
   let maxBottom = PADDING + HEADER_H;
 
   for (const [layer, nodes] of byLayer) {
-    const x = PADDING + layer * (NODE_W + LAYER_GAP);
+    const x = columnX(layer);
     let y = PADDING + HEADER_H;
     const sorted = [...nodes].sort((a, b) => a.row - b.row);
     const layerBoxes: RoadmapNodeBox[] = [];
@@ -281,7 +345,11 @@ export function buildRoadmapLayout(graph: RoadmapGraph): RoadmapLayout {
   const layerBySkill = new Map(
     graph.nodes.map((node) => [node.skillId, node.layer] as const),
   );
-  const channelLanes = new Map<number, number>();
+  const baseLanesByLayer = new Map<number, number[]>();
+  for (const [layer, layerBoxes] of boxesByLayer) {
+    baseLanesByLayer.set(layer, columnGapCenters(layerBoxes));
+  }
+  const channelUses = new Map<number, ChannelUse[]>();
   const routes: RoadmapEdgeRoute[] = [];
   const routed = new Set<string>();
 
@@ -305,7 +373,8 @@ export function buildRoadmapLayout(graph: RoadmapGraph): RoadmapLayout {
       fromLayer,
       toLayer,
       boxesByLayer,
-      channelLanes,
+      baseLanesByLayer,
+      channelUses,
     );
     for (const [x, y] of points) {
       maxRight = Math.max(maxRight, x);

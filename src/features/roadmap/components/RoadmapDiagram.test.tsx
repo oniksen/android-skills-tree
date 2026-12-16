@@ -1,6 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import RoadmapDiagram, { edgeOpacity } from "./RoadmapDiagram";
+import RoadmapDiagram, {
+  edgeKey,
+  edgeOpacity,
+  edgeViewState,
+} from "./RoadmapDiagram";
 import type { RoadmapGraph } from "@/core/domain/roadmap-graph";
 
 vi.mock("next/navigation", () => ({
@@ -139,5 +143,34 @@ describe("RoadmapDiagram", () => {
     expect(edgeOpacity(null, "a")).toBe(1);
     expect(edgeOpacity("a", "a")).toBe(1);
     expect(edgeOpacity("a", "b")).toBe(0.15);
+  });
+
+  it("keeps related_to hidden until its node or itself is hovered", () => {
+    const edge = { from: "a", to: "b", kind: "related_to" as const };
+    const base = { activeKey: null, hoveredNode: null, strictOnly: false };
+    expect(edgeViewState(edge, base).visible).toBe(false);
+    expect(edgeViewState(edge, { ...base, hoveredNode: "a" }).visible).toBe(true);
+    expect(edgeViewState(edge, { ...base, hoveredNode: "b" }).visible).toBe(true);
+    expect(
+      edgeViewState(edge, { ...base, activeKey: edgeKey(edge) }).visible,
+    ).toBe(true);
+  });
+
+  it("hides soft edges in strict-only mode", () => {
+    const edge = { from: "a", to: "b", kind: "recommended_before" as const };
+    expect(
+      edgeViewState(edge, {
+        activeKey: null,
+        hoveredNode: null,
+        strictOnly: true,
+      }).visible,
+    ).toBe(false);
+    expect(
+      edgeViewState(edge, {
+        activeKey: null,
+        hoveredNode: null,
+        strictOnly: false,
+      }).visible,
+    ).toBe(true);
   });
 });
