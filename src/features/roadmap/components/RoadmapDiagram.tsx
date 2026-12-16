@@ -1,9 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { RefObject } from "react";
-import type { RoadmapGraph, RoadmapGraphNode } from "@/core/domain/roadmap-graph";
+import type {
+  RoadmapGraph,
+  RoadmapGraphEdge,
+  RoadmapGraphNode,
+} from "@/core/domain/roadmap-graph";
 import type { RoadmapLinkKind } from "@/data/roadmap-links";
 import {
   LINE_H,
@@ -33,6 +37,24 @@ const EDGE_CLASS: Record<RoadmapLinkKind, string> = {
   related_to: "stroke-purple-400/70",
 };
 
+const EDGE_MARKER_FILL: Record<RoadmapLinkKind, string> = {
+  prerequisite: "fill-slate-400",
+  progression: "fill-cyan-500/70",
+  recommended_before: "fill-slate-500",
+  related_to: "fill-purple-400/70",
+};
+
+const EDGE_KINDS = Object.keys(EDGE_MARKER_FILL) as RoadmapLinkKind[];
+
+export function edgeKey(edge: { from: string; to: string; kind: RoadmapLinkKind }): string {
+  return `${edge.kind}:${edge.from}->${edge.to}`;
+}
+
+/** 1 for the hovered edge (or none hovered), a dimmed value for the rest. */
+export function edgeOpacity(activeKey: string | null, key: string): number {
+  return activeKey === null || activeKey === key ? 1 : 0.15;
+}
+
 function isStrict(kind: RoadmapLinkKind): boolean {
   return kind === "prerequisite" || kind === "progression";
 }
@@ -47,7 +69,11 @@ export default function RoadmapDiagram({
   scrollRef?: RefObject<HTMLDivElement | null>;
 }) {
   const router = useRouter();
-  const [hovered, setHovered] = useState<string | null>(null);
+  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  const [hoveredEdge, setHoveredEdge] = useState<RoadmapGraphEdge | null>(null);
+  const hideNodeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Hover re-renders this component; the graph itself does not change.
+  const layout = useMemo(() => buildRoadmapLayout(graph), [graph]);
 
   if (graph.nodes.length === 0) {
     return (
@@ -61,8 +87,42 @@ export default function RoadmapDiagram({
     router.push(skillDetailHref(node.directionId, node.grade, node.skillId));
   };
 
-  const layout = buildRoadmapLayout(graph);
   const { boxes, width, height } = layout;
+  const activeEdgeKey = hoveredEdge ? edgeKey(hoveredEdge) : null;
+  const nameById = new Map(
+    graph.nodes.map((node) => [node.skillId, node.name] as const),
+  );
+  const routeByPair = new Map(
+    layout.routes.map((route) => [`${route.from}->${route.to}`, route] as const),
+  );
+
+  const cancelNodeHide = () => {
+    if (hideNodeTimer.current !== null) {
+      clearTimeout(hideNodeTimer.current);
+      hideNodeTimer.current = null;
+    }
+  };
+
+  const enterNode = (skillId: string) => {
+    cancelNodeHide();
+    setHoveredNode(skillId);
+  };
+
+  // related_to edges disappear with the node; a short grace period lets the
+  // pointer travel from the node onto its edge before it is unmounted.
+  const leaveNode = () => {
+    cancelNodeHide();
+    hideNodeTimer.current = setTimeout(() => {
+      hideNodeTimer.current = null;
+      setHoveredNode(null);
+    }, 160);
+  };
+
+  const enterEdge = (edge: RoadmapGraphEdge) => {
+    cancelNodeHide();
+    setHoveredNode(null);
+    setHoveredEdge(edge);
+  };
 
   return (
     <div className="space-y-3">
@@ -75,8 +135,9 @@ export default function RoadmapDiagram({
         ))}
       </ul>
       <p className="text-xs text-slate-500">
-        Сплошная стрелка — строгая зависимость, пунктир — рекомендация. Связи
-        related_to подсвечиваются по наведению.
+        Сплошная стрелка — строгая зависимость, пунктир — рекомендация. Наведите
+        на стрелку, чтобы подсветить связь и приглушить остальные; related_to
+        показывается при наведении на тему.
       </p>
 
       <div
@@ -98,28 +159,23 @@ export default function RoadmapDiagram({
           className="block max-w-none"
         >
           <defs>
-            <marker
-              id="roadmap-arrow"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 0 L 10 5 L 0 10 z" className="fill-slate-500" />
-            </marker>
-            <marker
-              id="roadmap-arrow-soft"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 0 L 10 5 L 0 10 z" className="fill-purple-400/70" />
-            </marker>
+            {EDGE_KINDS.map((kind) => (
+              <marker
+                key={kind}
+                id={`roadmap-arrow-${kind}`}
+                viewBox="0 0 10 10"
+                refX="10"
+                refY="5"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto-start-reverse"
+              >
+                <path
+                  d="M 0 0 L 10 5 L 0 10 z"
+                  className={EDGE_MARKER_FILL[kind]}
+                />
+              </marker>
+            ))}
           </defs>
 
           <text
@@ -132,28 +188,46 @@ export default function RoadmapDiagram({
           </text>
 
           {graph.edges.map((edge) => {
-            const route = layout.routes.find(
-              (item) => item.from === edge.from && item.to === edge.to,
-            );
+            const route = routeByPair.get(`${edge.from}->${edge.to}`);
             if (!route) return null;
             const strict = isStrict(edge.kind);
             if (strictOnly && !strict) return null;
-            if (edge.kind === "related_to" && hovered !== edge.from && hovered !== edge.to) {
-              return null;
-            }
+
+            const key = edgeKey(edge);
+            const active = activeEdgeKey === key;
+            const relatedVisible =
+              hoveredNode === edge.from ||
+              hoveredNode === edge.to ||
+              active;
+            if (edge.kind === "related_to" && !relatedVisible) return null;
+
+            const d = routeToPath(route.points);
+            const fromName = nameById.get(edge.from) ?? edge.from;
+            const toName = nameById.get(edge.to) ?? edge.to;
+
             return (
-              <path
-                key={`${edge.from}->${edge.to}`}
-                d={routeToPath(route.points)}
-                fill="none"
-                markerEnd={
-                  edge.kind === "related_to"
-                    ? "url(#roadmap-arrow-soft)"
-                    : "url(#roadmap-arrow)"
-                }
-                strokeDasharray={strict ? undefined : "4 4"}
-                className={EDGE_CLASS[edge.kind]}
-              />
+              <g key={key} opacity={edgeOpacity(activeEdgeKey, key)}>
+                <title>{`${fromName} → ${toName}`}</title>
+                <path
+                  d={d}
+                  fill="none"
+                  markerEnd={`url(#roadmap-arrow-${edge.kind})`}
+                  strokeDasharray={strict ? undefined : "4 4"}
+                  strokeWidth={active ? 2.5 : 1.5}
+                  className={EDGE_CLASS[edge.kind]}
+                />
+                <path
+                  d={d}
+                  fill="none"
+                  stroke="transparent"
+                  strokeWidth={14}
+                  pointerEvents="stroke"
+                  data-edge-hit="true"
+                  onMouseEnter={() => enterEdge(edge)}
+                  onMouseLeave={() => setHoveredEdge(null)}
+                  className="cursor-pointer"
+                />
+              </g>
             );
           })}
 
@@ -164,6 +238,9 @@ export default function RoadmapDiagram({
             const label = `${node.name}, ${node.completionPercent}%${
               node.requiredForLevelUp ? "" : ", дополнительный навык"
             }`;
+            const connected =
+              hoveredEdge !== null &&
+              (hoveredEdge.from === node.skillId || hoveredEdge.to === node.skillId);
             return (
               <g
                 key={node.skillId}
@@ -171,8 +248,8 @@ export default function RoadmapDiagram({
                 tabIndex={0}
                 aria-label={label}
                 onClick={() => openSkill(node)}
-                onMouseEnter={() => setHovered(node.skillId)}
-                onMouseLeave={() => setHovered(null)}
+                onMouseEnter={() => enterNode(node.skillId)}
+                onMouseLeave={() => leaveNode()}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
@@ -188,7 +265,7 @@ export default function RoadmapDiagram({
                   width={w}
                   height={h}
                   rx={10}
-                  strokeWidth={1.5}
+                  strokeWidth={connected ? 2.5 : 1.5}
                   strokeDasharray={node.requiredForLevelUp ? undefined : "5 4"}
                   className={STATUS_RECT_CLASS[node.status]}
                 />

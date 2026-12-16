@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import RoadmapDiagram from "./RoadmapDiagram";
+import RoadmapDiagram, { edgeOpacity } from "./RoadmapDiagram";
 import type { RoadmapGraph } from "@/core/domain/roadmap-graph";
 
 vi.mock("next/navigation", () => ({
@@ -89,7 +89,7 @@ describe("RoadmapDiagram", () => {
         strictOnly
       />,
     );
-    expect((html.match(/<path/g) ?? []).length).toBe(3); // arrow markers + 1 edge
+    expect((html.match(/data-edge-hit="true"/g) ?? []).length).toBe(1);
     expect(html).not.toContain('stroke-dasharray="4 4"');
   });
 
@@ -115,5 +115,29 @@ describe("RoadmapDiagram", () => {
     expect(html).toContain(`<title>${longName}</title>`);
     expect(html).toContain("…");
     expect((html.match(/<tspan/g) ?? []).length).toBeGreaterThan(1);
+  });
+
+  it("renders a hit area and a title for every edge", () => {
+    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} />);
+    expect(html).toContain('data-edge-hit="true"');
+    expect(html).toContain("Переменные → Типы данных");
+  });
+
+  it("renders one arrow marker per link kind", () => {
+    const html = renderToStaticMarkup(<RoadmapDiagram graph={graph} />);
+    for (const kind of [
+      "prerequisite",
+      "progression",
+      "recommended_before",
+      "related_to",
+    ]) {
+      expect(html).toContain(`id="roadmap-arrow-${kind}"`);
+    }
+  });
+
+  it("dims the edges that are not hovered", () => {
+    expect(edgeOpacity(null, "a")).toBe(1);
+    expect(edgeOpacity("a", "a")).toBe(1);
+    expect(edgeOpacity("a", "b")).toBe(0.15);
   });
 });

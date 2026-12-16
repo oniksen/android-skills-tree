@@ -21,7 +21,7 @@
   "core/domain/roadmap-graph.ts:2 -> @/data/directions",
   "core/domain/roadmap-graph.ts:3 -> @/data/levels",
   "core/domain/roadmap-graph.ts:4 -> @/data/skills",
-  "core/domain/roadmap-layout.test.ts:7 -> @/data/roadmap-links",
+  "core/domain/roadmap-layout.test.ts:8 -> @/data/roadmap-links",
   "core/domain/scoring.test.ts:2 -> @/data/skills",
   "core/domain/scoring.test.ts:3 -> @/data/levels",
   "core/domain/scoring.test.ts:4 -> @/data/categories",
